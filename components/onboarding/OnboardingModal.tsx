@@ -93,7 +93,7 @@ const SKIN: CardOption[] = [
   },
   {
     id: '수부지',
-    title: '수부지',
+    title: '속건조',
     sub: '겉은 번들, 속은 사막',
     chips: ['#속건조', '#겉번들', '#장벽케어'],
     bg: 'bg-brand-mintBg',
@@ -241,7 +241,7 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
       setTimeout(() => {
         setCommitting(false);
         onClose();
-        router.push(`/feed${themeQuery}`);
+        router.push(`/${themeQuery}`);
       }, 1100);
     }
   };
