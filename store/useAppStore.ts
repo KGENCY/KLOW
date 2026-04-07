@@ -12,6 +12,9 @@ export type CartItem = {
 type AppState = {
   skinType: string | null;
   testAnswers: string[];
+  country: string | null;
+  concern: string | null;
+  onboardedAt: number | null;
   cart: CartItem[];
   selectedProducts: Record<string, boolean>;
   wishlist: string[];
@@ -20,6 +23,7 @@ type AppState = {
   followedCreators: string[];
   setSkinType: (t: string) => void;
   setAnswers: (a: string[]) => void;
+  setOnboarding: (data: { country: string; skinType: string; concern: string }) => void;
   addToCart: (productIds: string[], creatorId?: string) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, q: number) => void;
@@ -37,6 +41,9 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       skinType: null,
       testAnswers: [],
+      country: null,
+      concern: null,
+      onboardedAt: null,
       cart: [],
       selectedProducts: {},
       wishlist: [],
@@ -45,6 +52,8 @@ export const useAppStore = create<AppState>()(
       followedCreators: [],
       setSkinType: (t) => set({ skinType: t }),
       setAnswers: (a) => set({ testAnswers: a }),
+      setOnboarding: ({ country, skinType, concern }) =>
+        set({ country, skinType, concern, onboardedAt: Date.now() }),
       addToCart: (productIds, creatorId) =>
         set((state) => {
           const next = [...state.cart];

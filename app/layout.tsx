@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import BottomTabBar from '@/components/layout/BottomTabBar';
+import OnboardingMount from '@/components/onboarding/OnboardingMount';
 
 export const metadata: Metadata = {
   title: 'KLOW · 당신과 닮은 피부, 그 사람의 루틴',
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <BottomTabBar />
+        <OnboardingMount />
       </body>
     </html>
   );
