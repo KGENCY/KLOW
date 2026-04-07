@@ -1,0 +1,865 @@
+// Mock data for KLOW MVP
+// Real K-beauty product data + curated Unsplash imagery
+
+export type Product = {
+  id: string;
+  step: number;
+  category: string;
+  brand: string;
+  name: string;
+  image: string;
+  price: number;
+  salePrice: number;
+  discount: number;
+  tip: string;
+  isLoss?: boolean;
+  isHero?: boolean;
+  sourceUrl?: string;
+  // ── PDP / FOMO 확장 필드 ─────────────────
+  stockLeft: number;
+  viewersNow: number;
+  totalSold: number;
+  rating: number;
+  reviewCount: number;
+  videoClipUrl: string | null;
+  detailImages: string[];
+  ingredients: string;
+  howToUse: string;
+  volume: string;
+  // ── Discover 확장 필드 ─────────────────
+  categoryKey?: ProductCategoryKey;
+  recommendedFor?: string[];
+  concerns?: string[];
+};
+
+export type ProductCategoryKey =
+  | 'cleanser'
+  | 'toner'
+  | 'serum'
+  | 'cream'
+  | 'mist'
+  | 'suncream'
+  | 'mask';
+
+export type TimeOfDay = 'morning' | 'evening' | 'weekend';
+
+export type Routine = {
+  id: string;
+  title: string;
+  subtitle: string;
+  timeOfDay: TimeOfDay;
+  products: string[];
+  thumbnailImage: string;
+  bundlePrice: number;
+  originalTotal: number;
+  savedAmount: number;
+  savedPercent: number;
+  description: string;
+};
+
+export type Creator = {
+  id: string;
+  name: string;
+  handle: string;
+  skinType: string;
+  matchTags: string[];
+  profileImage: string;
+  heroImage: string;
+  story: string;
+  routineTitle: string;
+  routine: string[];
+  followers: string;
+  match: number;
+  isReal?: boolean;
+  // ── 확장 필드 ─────────────────
+  instagram: string;
+  tiktok: string;
+  heroVideoUrl: string;
+  routines: Routine[];
+};
+
+export type Review = {
+  id: string;
+  productId: string;
+  userName: string;
+  userSkinType: string;
+  rating: number;
+  date: string;
+  content: string;
+  images: string[];
+  helpful: number;
+};
+
+// ─────────────────────────────────────────────────────────
+// 닥터오아시스랩 — 실제 자사몰 제품 (c1 지우 루틴)
+// ─────────────────────────────────────────────────────────
+export const droasislabProducts: Product[] = [
+  {
+    id: 'dol1',
+    step: 1,
+    category: '미스트',
+    brand: 'Dr. OASIS LAB',
+    name: '슈퍼겐 트리플 글로우 겔 미스트 100ml',
+    image:
+      'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260303/012434ee677a9388a15b69538cbcd408.png',
+    price: 34000,
+    salePrice: 28900,
+    discount: 15,
+    tip: '결 정리 + 수분 장벽용. 메이크업 위에도 뿌려요. 뿌리면 광이 한 톤 올라와요.',
+    isLoss: false,
+    sourceUrl:
+      'https://droasislab.com/product/new-슈퍼겐-트리플-글로우-겔-미스트-100ml/26/',
+    stockLeft: 47,
+    viewersNow: 184,
+    totalSold: 2840,
+    rating: 4.8,
+    reviewCount: 312,
+    videoClipUrl:
+      'https://videos.pexels.com/video-files/8764858/8764858-uhd_1440_2560_25fps.mp4',
+    detailImages: [
+      'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260303/012434ee677a9388a15b69538cbcd408.png',
+      'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=1200&q=80',
+      'https://images.unsplash.com/photo-1556228720-da4e85bc6c63?w=1200&q=80',
+    ],
+    ingredients:
+      '정제수, 글리세린, 나이아신아마이드, 부틸렌글라이콜, 판테놀, 트레할로스, 알란토인, 마데카소사이드',
+    howToUse:
+      '세안 후 토너 단계에서 얼굴 전체에 20cm 거리에서 가볍게 분사하세요. 메이크업 위에도 사용 가능.',
+    volume: '100ml',
+    categoryKey: 'mist',
+    recommendedFor: ['수부지', '건성', '복합성'],
+    concerns: ['hydration', 'soothing'],
+  },
+  {
+    id: 'dol2',
+    step: 2,
+    category: '니들 세럼',
+    brand: 'Dr. OASIS LAB',
+    name: '슈퍼겐 트리플 스피큘 앰플',
+    image:
+      'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260304/6563a98e6fd36ae30390c75640d0826f.jpg',
+    price: 52000,
+    salePrice: 52000,
+    discount: 0,
+    tip: '이 루틴의 심장. 스피큘이 각질층을 톡톡 자극해서 흡수율이 확 달라져요. 처음엔 이틀에 한 번부터.',
+    isLoss: false,
+    isHero: true,
+    sourceUrl: 'https://droasislab.com/product/슈퍼겐-트리플-스피큘-앰플/11/',
+    stockLeft: 8,
+    viewersNow: 247,
+    totalSold: 5120,
+    rating: 4.9,
+    reviewCount: 681,
+    videoClipUrl:
+      'https://videos.pexels.com/video-files/4612138/4612138-hd_1080_1920_25fps.mp4',
+    detailImages: [
+      'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260304/6563a98e6fd36ae30390c75640d0826f.jpg',
+      'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=1200&q=80',
+      'https://images.unsplash.com/photo-1612817288484-6f916006741a?w=1200&q=80',
+    ],
+    ingredients:
+      '정제수, 부틸렌글라이콜, 글리세린, 펩타이드 콤플렉스, 스피큘, 마데카소사이드, 히알루론산, 나이아신아마이드, 판테놀',
+    howToUse:
+      '미스트 단계 후 2~3방울을 손바닥에 덜어 얼굴 전체에 부드럽게 펴 발라주세요. 처음엔 이틀에 한 번부터 시작.',
+    volume: '30ml',
+    categoryKey: 'serum',
+    recommendedFor: ['수부지', '복합성'],
+    concerns: ['elasticity', 'wrinkle'],
+  },
+  {
+    id: 'dol3',
+    step: 3,
+    category: '진정 크림',
+    brand: 'Dr. OASIS LAB',
+    name: '[NEW] 슈퍼겐 트리플 리밸런싱 크림 50g',
+    image:
+      'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260303/9d80a6f819d0811afc62e104bed94a89.png',
+    price: 56000,
+    salePrice: 47600,
+    discount: 15,
+    tip: '앰플 자극 후 덮어주는 마무리 크림. 아침엔 얇게, 밤엔 듬뿍. 다음 날 유수분 밸런스가 달라요.',
+    isLoss: false,
+    sourceUrl:
+      'https://droasislab.com/product/new-슈퍼겐-트리플-리밸런싱-크림-50g/25/',
+    stockLeft: 24,
+    viewersNow: 156,
+    totalSold: 1980,
+    rating: 4.7,
+    reviewCount: 234,
+    videoClipUrl:
+      'https://videos.pexels.com/video-files/8801062/8801062-hd_1080_1920_25fps.mp4',
+    detailImages: [
+      'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260303/9d80a6f819d0811afc62e104bed94a89.png',
+      'https://images.unsplash.com/photo-1556228841-a3f6c9e72353?w=1200&q=80',
+      'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=1200&q=80',
+    ],
+    ingredients:
+      '정제수, 글리세린, 카프릴릭/카프릭트라이글리세라이드, 스쿠알란, 시어버터, 세라마이드 NP, 콜레스테롤, 판테놀',
+    howToUse:
+      '앰플 흡수 후 적당량을 손에 덜어 얼굴 전체에 부드럽게 발라주세요. 아침엔 얇게, 저녁엔 듬뿍.',
+    volume: '50g',
+    categoryKey: 'cream',
+    recommendedFor: ['수부지', '건성'],
+    concerns: ['hydration', 'soothing'],
+  },
+];
+
+export const droasislabBundle = {
+  title: '닥터오아시스랩 홈에스테틱 3스텝 루틴',
+  products: ['dol1', 'dol2', 'dol3'],
+  originalTotal: 142000,
+  individualSaleTotal: 128500,
+  bundlePrice: 112000,
+  bundleLabel: '루틴 세트가',
+  savedAmount: 30000,
+  savedPercent: 21,
+  sourceUrl:
+    'https://droasislab.com/product/세트할인-슈퍼겐-트리플-자생-케어-3종/22/',
+};
+
+// ─────────────────────────────────────────────────────────
+// 더미 K-뷰티 제품 (c2 하늘, c3 서연 루틴)
+// ─────────────────────────────────────────────────────────
+const stub = (
+  partial: Omit<
+    Product,
+    | 'stockLeft'
+    | 'viewersNow'
+    | 'totalSold'
+    | 'rating'
+    | 'reviewCount'
+    | 'videoClipUrl'
+    | 'detailImages'
+    | 'ingredients'
+    | 'howToUse'
+    | 'volume'
+  > & {
+    stockLeft: number;
+    viewersNow: number;
+    totalSold: number;
+    rating: number;
+    reviewCount: number;
+    videoClipUrl?: string | null;
+    detailImages?: string[];
+    ingredients?: string;
+    howToUse?: string;
+    volume?: string;
+  },
+): Product => ({
+  videoClipUrl: null,
+  detailImages: [partial.image],
+  ingredients: '정제수, 글리세린, 부틸렌글라이콜, 판테놀, 알란토인',
+  howToUse: '적당량을 손에 덜어 얼굴 전체에 부드럽게 발라주세요.',
+  volume: '100ml',
+  ...partial,
+});
+
+export const dummyProducts: Product[] = [
+  stub({
+    id: 'p4',
+    step: 1,
+    category: '클렌징 폼',
+    brand: 'ROUND LAB',
+    name: '라운드랩 1025 독도 클렌저',
+    image:
+      'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=800&q=80',
+    price: 14000,
+    salePrice: 11200,
+    discount: 20,
+    tip: '미네랄 풍부한 독도 해수 베이스. 세안 후에도 안 당겨요.',
+    stockLeft: 62,
+    viewersNow: 98,
+    totalSold: 4210,
+    rating: 4.6,
+    reviewCount: 421,
+    detailImages: [
+      'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=1200&q=80',
+      'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=1200&q=80',
+    ],
+    volume: '150ml',
+    categoryKey: 'cleanser',
+    recommendedFor: ['건성', '복합성'],
+    concerns: ['hydration'],
+  }),
+  stub({
+    id: 'p5',
+    step: 2,
+    category: '히알루론 토너',
+    brand: 'TORRIDEN',
+    name: '토리든 다이브인 저분자 히알루론산 토너',
+    image:
+      'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=800&q=80',
+    price: 20000,
+    salePrice: 990,
+    discount: 95,
+    tip: '5종 히알루론산이 속까지. 이 루틴 구매 시 990원 특가!',
+    isLoss: true,
+    stockLeft: 9,
+    viewersNow: 312,
+    totalSold: 8740,
+    rating: 4.8,
+    reviewCount: 1204,
+    videoClipUrl:
+      'https://videos.pexels.com/video-files/8801062/8801062-hd_1080_1920_25fps.mp4',
+    volume: '300ml',
+    categoryKey: 'toner',
+    recommendedFor: ['건성', '수부지', '복합성'],
+    concerns: ['hydration'],
+  }),
+  stub({
+    id: 'p6',
+    step: 3,
+    category: '수분 크림',
+    brand: 'ISNTREE',
+    name: '이즌트리 히알루론산 모이스트 크림',
+    image:
+      'https://images.unsplash.com/photo-1612817288484-6f916006741a?w=800&q=80',
+    price: 24000,
+    salePrice: 18000,
+    discount: 25,
+    tip: '겔 타입이라 답답함 없이 흡수돼요. 속당김 잡는 마무리.',
+    stockLeft: 28,
+    viewersNow: 142,
+    totalSold: 3210,
+    rating: 4.7,
+    reviewCount: 389,
+    volume: '100ml',
+    categoryKey: 'cream',
+    recommendedFor: ['건성', '수부지'],
+    concerns: ['hydration'],
+  }),
+  stub({
+    id: 'p7',
+    step: 1,
+    category: '약산성 클렌저',
+    brand: 'COSRX',
+    name: '코스알엑스 로우 pH 굿모닝 젤 클렌저',
+    image:
+      'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=800&q=80',
+    price: 13000,
+    salePrice: 9100,
+    discount: 30,
+    tip: '약산성이라 트러블 피부에 자극 없어요. 거품 조밀.',
+    stockLeft: 51,
+    viewersNow: 88,
+    totalSold: 6120,
+    rating: 4.5,
+    reviewCount: 802,
+    volume: '150ml',
+    categoryKey: 'cleanser',
+    recommendedFor: ['지성', '복합성', '수부지'],
+    concerns: ['acne', 'pore'],
+  }),
+  stub({
+    id: 'p8',
+    step: 2,
+    category: '진정 세럼',
+    brand: 'SKIN1004',
+    name: '스킨천사 마다가스카르 센텔라 앰플',
+    image:
+      'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=800&q=80',
+    price: 28000,
+    salePrice: 990,
+    discount: 96,
+    tip: '센텔라 100% 추출. 트러블 올라오는 날 도장 발라요. 990원 특가!',
+    isLoss: true,
+    stockLeft: 6,
+    viewersNow: 287,
+    totalSold: 9870,
+    rating: 4.9,
+    reviewCount: 1521,
+    videoClipUrl:
+      'https://videos.pexels.com/video-files/4612138/4612138-hd_1080_1920_25fps.mp4',
+    volume: '100ml',
+    categoryKey: 'serum',
+    recommendedFor: ['복합성', '지성'],
+    concerns: ['acne', 'soothing'],
+  }),
+  stub({
+    id: 'p9',
+    step: 3,
+    category: '시카 크림',
+    brand: 'MEDIHEAL',
+    name: '메디힐 마다가스카르 시카 카밍 크림',
+    image:
+      'https://images.unsplash.com/photo-1556228841-a3f6c9e72353?w=800&q=80',
+    price: 25000,
+    salePrice: 19500,
+    discount: 22,
+    tip: 'T존엔 얇게, U존엔 듬뿍. 유수분 밸런스 잡아줘요.',
+    stockLeft: 33,
+    viewersNow: 121,
+    totalSold: 2510,
+    rating: 4.6,
+    reviewCount: 287,
+    volume: '70g',
+    categoryKey: 'cream',
+    recommendedFor: ['복합성', '건성'],
+    concerns: ['soothing', 'acne'],
+  }),
+  stub({
+    id: 'p10',
+    step: 4,
+    category: '나이트 마스크',
+    brand: 'LANEIGE',
+    name: '라네즈 워터 슬리핑 마스크',
+    image:
+      'https://images.unsplash.com/photo-1631730486572-226d1f595b68?w=800&q=80',
+    price: 32000,
+    salePrice: 25600,
+    discount: 20,
+    tip: '자기 전 마무리. 다음 날 아침 결이 살아있어요.',
+    stockLeft: 19,
+    viewersNow: 167,
+    totalSold: 4320,
+    rating: 4.8,
+    reviewCount: 612,
+    volume: '70ml',
+    categoryKey: 'mask',
+    recommendedFor: ['건성', '수부지'],
+    concerns: ['hydration'],
+  }),
+  stub({
+    id: 'p11',
+    step: 4,
+    category: '필링 패드',
+    brand: 'COSRX',
+    name: '코스알엑스 원스텝 모이스처 업 패드',
+    image:
+      'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=800&q=80',
+    price: 22000,
+    salePrice: 17600,
+    discount: 20,
+    tip: '주 2회 각질 정리. 부드러운 결로 리셋.',
+    stockLeft: 41,
+    viewersNow: 76,
+    totalSold: 1820,
+    rating: 4.5,
+    reviewCount: 198,
+    volume: '70매',
+    categoryKey: 'mask',
+    recommendedFor: ['복합성', '지성'],
+    concerns: ['pore', 'dead_skin'],
+  }),
+];
+
+export const products: Product[] = [...droasislabProducts, ...dummyProducts];
+
+// ─────────────────────────────────────────────────────────
+// 크리에이터
+// ─────────────────────────────────────────────────────────
+export const creators: Creator[] = [
+  {
+    id: 'c1',
+    name: '지우',
+    handle: '@jiwoo.skin',
+    skinType: '수부지',
+    matchTags: ['#수부지', '#모공고민', '#21호'],
+    profileImage:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80',
+    heroImage:
+      'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1200&q=80',
+    story:
+      '지성인데 속은 건조한 수부지 피부 3년차. 광고 없이 제가 진짜 정착한 아침 루틴만 골랐어요. 닥터오아시스랩 슈퍼겐 트리플 라인으로 결까지 정리됐어요.',
+    routineTitle: '번들거림 없이 촉촉한 아침 7분 루틴',
+    routine: ['dol1', 'dol2', 'dol3'],
+    followers: '12.4만',
+    match: 96,
+    isReal: true,
+    instagram: 'https://instagram.com/jiwoo.skin',
+    tiktok: 'https://tiktok.com/@jiwoo.skin',
+    heroVideoUrl:
+      'https://videos.pexels.com/video-files/8764858/8764858-uhd_1440_2560_25fps.mp4',
+    routines: [
+      {
+        id: 'c1-r1',
+        title: '번들거림 없이 촉촉한 아침 7분 루틴',
+        subtitle: '출근 전 빠른 루틴',
+        timeOfDay: 'morning',
+        products: ['dol1', 'dol2', 'dol3'],
+        thumbnailImage:
+          'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260303/012434ee677a9388a15b69538cbcd408.png',
+        bundlePrice: 112000,
+        originalTotal: 142000,
+        savedAmount: 30000,
+        savedPercent: 21,
+        description:
+          '피부과 관리 끊고 홈케어로 정착한 조합. 미스트 → 앰플 → 크림.',
+      },
+      {
+        id: 'c1-r2',
+        title: '저녁 집중 케어 루틴',
+        subtitle: '자기 전 10분 투자',
+        timeOfDay: 'evening',
+        products: ['dol2', 'dol3', 'p10'],
+        thumbnailImage:
+          'https://images.unsplash.com/photo-1631730486572-226d1f595b68?w=800&q=80',
+        bundlePrice: 135000,
+        originalTotal: 160000,
+        savedAmount: 25000,
+        savedPercent: 15,
+        description: '앰플 두 번, 크림 두껍게. 다음 날 아침이 다릅니다.',
+      },
+      {
+        id: 'c1-r3',
+        title: '주말 스페셜 홈에스테틱',
+        subtitle: '일요일 저녁 30분',
+        timeOfDay: 'weekend',
+        products: ['dol1', 'dol2', 'dol3', 'p11'],
+        thumbnailImage:
+          'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=800&q=80',
+        bundlePrice: 148000,
+        originalTotal: 184000,
+        savedAmount: 36000,
+        savedPercent: 19,
+        description: '필링 패드로 결 리셋 후 풀 코스. 일주일 컨디션 차이 큼.',
+      },
+    ],
+  },
+  {
+    id: 'c2',
+    name: '하늘',
+    handle: '@haneul_glow',
+    skinType: '건성',
+    matchTags: ['#건성', '#탄력', '#속당김'],
+    profileImage:
+      'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=800&q=80',
+    heroImage:
+      'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1200&q=80',
+    story:
+      '세안만 해도 당기는 극건성. 히알루론산 층층이 쌓는 저만의 "도장 레이어링" 공개할게요.',
+    routineTitle: '속당김 잡는 수분 레이어링 루틴',
+    routine: ['p4', 'p5', 'p6'],
+    followers: '8.7만',
+    match: 91,
+    instagram: 'https://instagram.com/haneul_glow',
+    tiktok: 'https://tiktok.com/@haneul_glow',
+    heroVideoUrl:
+      'https://videos.pexels.com/video-files/4612138/4612138-hd_1080_1920_25fps.mp4',
+    routines: [
+      {
+        id: 'c2-r1',
+        title: '속당김 잡는 수분 레이어링 루틴',
+        subtitle: '출근 전 수분 충전',
+        timeOfDay: 'morning',
+        products: ['p4', 'p5', 'p6'],
+        thumbnailImage:
+          'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=800&q=80',
+        bundlePrice: 29200,
+        originalTotal: 58000,
+        savedAmount: 28800,
+        savedPercent: 49,
+        description: '도장 레이어링 3단계. 토너를 손바닥 가득 두 번 더.',
+      },
+      {
+        id: 'c2-r2',
+        title: '저녁 진정 보습 루틴',
+        subtitle: '하루 마무리 5분',
+        timeOfDay: 'evening',
+        products: ['p4', 'p5', 'p10'],
+        thumbnailImage:
+          'https://images.unsplash.com/photo-1631730486572-226d1f595b68?w=800&q=80',
+        bundlePrice: 35400,
+        originalTotal: 66000,
+        savedAmount: 30600,
+        savedPercent: 46,
+        description: '슬리핑 마스크로 밀봉. 다음 날 결이 살아 있어요.',
+      },
+    ],
+  },
+  {
+    id: 'c3',
+    name: '서연',
+    handle: '@seoyeon.daily',
+    skinType: '복합성',
+    matchTags: ['#복합성', '#트러블', '#진정'],
+    profileImage:
+      'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800&q=80',
+    heroImage:
+      'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=1200&q=80',
+    story:
+      '볼은 건조하고 T존은 번들, 주기적으로 올라오는 트러블까지. 진정 + 유수분 밸런스 루틴이에요.',
+    routineTitle: '트러블 진정 & 유수분 밸런스 루틴',
+    routine: ['p7', 'p8', 'p9'],
+    followers: '15.2만',
+    match: 88,
+    instagram: 'https://instagram.com/seoyeon.daily',
+    tiktok: 'https://tiktok.com/@seoyeon.daily',
+    heroVideoUrl:
+      'https://videos.pexels.com/video-files/8801062/8801062-hd_1080_1920_25fps.mp4',
+    routines: [
+      {
+        id: 'c3-r1',
+        title: '트러블 진정 아침 루틴',
+        subtitle: '출근 전 진정 케어',
+        timeOfDay: 'morning',
+        products: ['p7', 'p8', 'p9'],
+        thumbnailImage:
+          'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=800&q=80',
+        bundlePrice: 27800,
+        originalTotal: 66000,
+        savedAmount: 38200,
+        savedPercent: 58,
+        description: '센텔라 100% 도장. 트러블 올라온 날 필수.',
+      },
+      {
+        id: 'c3-r2',
+        title: '저녁 집중 진정 루틴',
+        subtitle: '자기 전 10분',
+        timeOfDay: 'evening',
+        products: ['p7', 'p8', 'p9', 'p10'],
+        thumbnailImage:
+          'https://images.unsplash.com/photo-1556228841-a3f6c9e72353?w=800&q=80',
+        bundlePrice: 49600,
+        originalTotal: 98000,
+        savedAmount: 48400,
+        savedPercent: 49,
+        description: '시카 크림 + 슬리핑 마스크 콤보. 다음 날 가라앉아요.',
+      },
+      {
+        id: 'c3-r3',
+        title: '주말 각질 리셋 루틴',
+        subtitle: '토요일 저녁 20분',
+        timeOfDay: 'weekend',
+        products: ['p7', 'p11', 'p8', 'p9'],
+        thumbnailImage:
+          'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=800&q=80',
+        bundlePrice: 53400,
+        originalTotal: 88000,
+        savedAmount: 34600,
+        savedPercent: 39,
+        description: '필링 패드 후 진정 풀세트. 일주일 컨디션 차이.',
+      },
+    ],
+  },
+];
+
+export const getProductById = (id: string): Product | undefined =>
+  products.find((p) => p.id === id);
+
+export const getCreatorById = (id: string): Creator | undefined =>
+  creators.find((c) => c.id === id);
+
+// ─────────────────────────────────────────────────────────
+// 리뷰
+// ─────────────────────────────────────────────────────────
+export const reviews: Review[] = [
+  {
+    id: 'rv1',
+    productId: 'dol2',
+    userName: '수연님',
+    userSkinType: '수부지',
+    rating: 5,
+    date: '2026.03.28',
+    content:
+      '스피큘이 처음엔 좀 따가웠는데 일주일 쓰니까 탄력이 확 살아났어요. 재구매합니다.',
+    images: [
+      'https://images.unsplash.com/photo-1556228720-da4e85bc6c63?w=600&q=80',
+    ],
+    helpful: 47,
+  },
+  {
+    id: 'rv2',
+    productId: 'dol2',
+    userName: '민지',
+    userSkinType: '건성',
+    rating: 5,
+    date: '2026.03.21',
+    content:
+      '건성인데 자극 없이 흡수가 빨라요. 모공이 많이 줄었고 결이 매끈해진 게 보여요.',
+    images: [],
+    helpful: 32,
+  },
+  {
+    id: 'rv3',
+    productId: 'dol2',
+    userName: '하영',
+    userSkinType: '복합성',
+    rating: 4,
+    date: '2026.03.14',
+    content:
+      'T존만 좀 따끔거렸지만 확실히 흡수율이 다른 앰플과 달라요. 적응되니까 매일 써요.',
+    images: [],
+    helpful: 21,
+  },
+  {
+    id: 'rv4',
+    productId: 'dol2',
+    userName: '지연',
+    userSkinType: '지성',
+    rating: 5,
+    date: '2026.03.05',
+    content:
+      '유분기 잡으면서 속건조도 잡혀요. 끈적임 없는 게 진짜 신기. 가격은 있지만 만족.',
+    images: [
+      'https://images.unsplash.com/photo-1612817288484-6f916006741a?w=600&q=80',
+    ],
+    helpful: 58,
+  },
+  {
+    id: 'rv5',
+    productId: 'dol1',
+    userName: '예나',
+    userSkinType: '수부지',
+    rating: 5,
+    date: '2026.03.30',
+    content:
+      '미스트인데 광이 진짜 한 톤 올라와요. 메이크업 위에도 부담 없어서 데일리템.',
+    images: [],
+    helpful: 41,
+  },
+  {
+    id: 'rv6',
+    productId: 'dol1',
+    userName: '소민',
+    userSkinType: '건성',
+    rating: 4,
+    date: '2026.03.22',
+    content: '겔 미스트라 분사력이 좀 약하지만 보습감은 만족. 휴대용으로 좋아요.',
+    images: [],
+    helpful: 19,
+  },
+  {
+    id: 'rv7',
+    productId: 'dol1',
+    userName: '윤아',
+    userSkinType: '복합성',
+    rating: 5,
+    date: '2026.03.10',
+    content: '결 정리에 진심인 사람들 다 써봐요. 진짜 한 톤 살아납니다.',
+    images: [],
+    helpful: 27,
+  },
+  {
+    id: 'rv8',
+    productId: 'dol3',
+    userName: '서윤',
+    userSkinType: '건성',
+    rating: 5,
+    date: '2026.03.27',
+    content:
+      '아침엔 얇게, 밤엔 듬뿍 발라요. 다음 날 유수분 밸런스가 진짜 다릅니다.',
+    images: [],
+    helpful: 36,
+  },
+  {
+    id: 'rv9',
+    productId: 'dol3',
+    userName: '나연',
+    userSkinType: '복합성',
+    rating: 5,
+    date: '2026.03.18',
+    content: '앰플 흡수 후 덮어주면 진정감이 좋아요. 무겁지 않은 게 장점.',
+    images: [],
+    helpful: 24,
+  },
+  {
+    id: 'rv10',
+    productId: 'dol3',
+    userName: '채원',
+    userSkinType: '지성',
+    rating: 4,
+    date: '2026.03.06',
+    content: '지성도 부담 없이 쓸 수 있어요. 여름엔 살짝 무거울 수도.',
+    images: [],
+    helpful: 15,
+  },
+  {
+    id: 'rv11',
+    productId: 'p5',
+    userName: '하늘',
+    userSkinType: '건성',
+    rating: 5,
+    date: '2026.03.29',
+    content: '5종 히알루론산 진짜 속까지 채워줘요. 도장 레이어링 필수템.',
+    images: [],
+    helpful: 52,
+  },
+  {
+    id: 'rv12',
+    productId: 'p5',
+    userName: '예린',
+    userSkinType: '수부지',
+    rating: 4,
+    date: '2026.03.20',
+    content: '끈적임 없고 빠르게 스며들어요. 가성비 좋은 토너.',
+    images: [],
+    helpful: 28,
+  },
+  {
+    id: 'rv13',
+    productId: 'p8',
+    userName: '서연',
+    userSkinType: '복합성',
+    rating: 5,
+    date: '2026.03.31',
+    content: '트러블 올라온 날 도장 발라요. 다음 날 정말 가라앉아 있어요.',
+    images: [],
+    helpful: 67,
+  },
+  {
+    id: 'rv14',
+    productId: 'p8',
+    userName: '지원',
+    userSkinType: '지성',
+    rating: 5,
+    date: '2026.03.23',
+    content: '센텔라 100% 진정력 짱이에요. 990원 특가일 때 무조건 사세요.',
+    images: [],
+    helpful: 44,
+  },
+];
+
+export const getReviewsByProduct = (productId: string): Review[] =>
+  reviews.filter((r) => r.productId === productId);
+
+export const getCreatorByProduct = (productId: string): Creator | undefined =>
+  creators.find((c) =>
+    c.routines.some((r) => r.products.includes(productId)),
+  );
+
+export const getRoutineById = (
+  creator: Creator,
+  routineId?: string,
+): Routine | undefined =>
+  routineId
+    ? creator.routines.find((r) => r.id === routineId)
+    : creator.routines.find((r) => r.timeOfDay === 'morning') ??
+      creator.routines[0];
+
+// ─────────────────────────────────────────────────────────
+// 브랜드
+// ─────────────────────────────────────────────────────────
+export type Brand = {
+  id: string;
+  name: string;
+  initial: string;
+  tagline: string;
+};
+
+export const brands: Brand[] = [
+  {
+    id: 'dol',
+    name: 'Dr. OASIS LAB',
+    initial: 'DOL',
+    tagline: 'Home Esthetic Cosmetic',
+  },
+  {
+    id: 'anua',
+    name: 'ANUA',
+    initial: 'ANUA',
+    tagline: '어성초 진정 케어',
+  },
+  {
+    id: 'torriden',
+    name: 'TORRIDEN',
+    initial: 'TRD',
+    tagline: '5D 히알루론산',
+  },
+  {
+    id: 'numbuzin',
+    name: 'NUMBUZIN',
+    initial: 'NUM',
+    tagline: '번호로 풀어내는 스킨케어',
+  },
+];
