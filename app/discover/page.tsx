@@ -112,7 +112,7 @@ export default function DiscoverPage() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams?.get('cat') ?? 'all';
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
-  const [viewMode, setViewMode] = useState<'product' | 'video'>('product');
+  const [viewMode, setViewMode] = useState<'product' | 'video'>('video');
 
   useEffect(() => {
     const cat = searchParams?.get('cat');
