@@ -51,7 +51,7 @@ export default function DonePage() {
             ORDER NUMBER
           </p>
           <p className="text-[16px] font-extrabold text-text-black mt-1">
-            #CLOW-{Math.floor(100000 + Math.random() * 900000)}
+            #KLOW-{Math.floor(100000 + Math.random() * 900000)}
           </p>
         </motion.div>
 

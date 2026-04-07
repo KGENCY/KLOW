@@ -126,7 +126,7 @@ export default function Landing() {
       {/* Top bar */}
       <header className="flex items-center justify-between px-5 pt-5 pb-2">
         <h1 className="text-text-black text-[22px] font-extrabold tracking-tight">
-          CLOW
+          KLOW
         </h1>
         <div className="flex gap-2">
           <button
@@ -282,7 +282,7 @@ export default function Landing() {
       <section className="px-5 pt-10">
         <div className="bg-surface-gray rounded-3xl p-6">
           <p className="text-[12px] text-brand-mint font-extrabold tracking-wider">
-            WHY CLOW?
+            WHY KLOW?
           </p>
           <h4 className="text-[18px] font-bold text-text-black mt-1 leading-snug">
             제품이 아닌 사람을 따라사세요.
