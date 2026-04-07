@@ -13,16 +13,21 @@ import {
   Flame,
   Play,
   ChevronRight,
+  Sparkles,
 } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import ProductGallery from '@/components/product/ProductGallery';
 import ReviewCard from '@/components/product/ReviewCard';
 import ReviewFilter from '@/components/product/ReviewFilter';
 import VideoClipModal from '@/components/product/VideoClipModal';
+import VideoCarouselCard from '@/components/video/VideoCarouselCard';
+import SkinCard from '@/components/common/SkinCard';
 import {
   getProductById,
   getReviewsByProduct,
   getCreatorByProduct,
+  getVideosByProduct,
+  getCelebsCountByProduct,
 } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -37,6 +42,7 @@ export default function ProductDetail() {
   const wishlist = useAppStore((s) => s.wishlist);
   const toggleWishlist = useAppStore((s) => s.toggleWishlist);
   const addToCart = useAppStore((s) => s.addToCart);
+  const skinType = useAppStore((s) => s.skinType);
 
   const [tab, setTab] = useState<Tab>('상세 정보');
   const [skinFilter, setSkinFilter] = useState('전체');
@@ -51,6 +57,46 @@ export default function ProductDetail() {
     () => (product ? getCreatorByProduct(product.id) : undefined),
     [product],
   );
+  const productVideos = useMemo(
+    () => (product ? getVideosByProduct(product.id) : []),
+    [product],
+  );
+  const celebsUsing = useMemo(
+    () => (product ? getCelebsCountByProduct(product.id) : 0),
+    [product],
+  );
+
+  // Match score: base 3 stars + 1 if skin type matches recommendedFor + 1 for high rating
+  const matchScore = useMemo<{
+    stars: number;
+    label: string;
+    isMatch: boolean;
+    isMismatch: boolean;
+  }>(() => {
+    if (!product)
+      return { stars: 0, label: '', isMatch: false, isMismatch: false };
+    let s = 3;
+    const isMatch =
+      !!skinType && !!product.recommendedFor?.includes(skinType);
+    const isMismatch =
+      !!skinType &&
+      !!product.recommendedFor &&
+      !product.recommendedFor.includes(skinType);
+    if (isMatch) s += 1;
+    if (product.rating >= 4.7) s += 1;
+    return {
+      stars: Math.min(5, s),
+      label: !skinType
+        ? '진단 후 매칭 점수가 나와요'
+        : isMatch
+          ? `${skinType}에 잘 맞아요`
+          : isMismatch
+            ? `${skinType}에는 추천하지 않아요`
+            : `${skinType}에 무난해요`,
+      isMatch,
+      isMismatch,
+    };
+  }, [product, skinType]);
 
   if (!product) {
     return (
@@ -88,7 +134,8 @@ export default function ProductDetail() {
           >
             <ChevronLeft size={20} className="text-text-black" />
           </button>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
+            <SkinCard variant="light" />
             <button
               onClick={() => toggleWishlist(product.id)}
               className="w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow"
@@ -106,6 +153,15 @@ export default function ProductDetail() {
             </button>
           </div>
         </header>
+
+        {celebsUsing > 0 && (
+          <div className="absolute bottom-5 left-5 z-10 bg-text-black/85 backdrop-blur text-white rounded-full pl-2 pr-3 py-1.5 flex items-center gap-1.5 shadow-lg">
+            <Sparkles size={11} className="text-brand-mint" />
+            <span className="text-[11px] font-extrabold">
+              {celebsUsing}명의 K뷰티 크리에이터가 사용 중
+            </span>
+          </div>
+        )}
 
         {product.videoClipUrl && (
           <button
@@ -139,7 +195,75 @@ export default function ProductDetail() {
         </div>
       </section>
 
-      <div className="mx-5 my-5 border-t border-surface-line" />
+      {/* ── Match score ───────────────────────────────────── */}
+      <section className="px-5 mt-3">
+        <div
+          className={`rounded-2xl p-3 flex items-center gap-3 ${
+            matchScore.isMismatch
+              ? 'bg-brand-coral/10'
+              : matchScore.isMatch
+                ? 'bg-brand-mintBg'
+                : 'bg-surface-gray'
+          }`}
+        >
+          <div className="flex">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star
+                key={i}
+                size={14}
+                className={
+                  i < matchScore.stars
+                    ? matchScore.isMismatch
+                      ? 'fill-brand-coral text-brand-coral'
+                      : 'fill-brand-mint text-brand-mint'
+                    : 'text-text-light/40'
+                }
+              />
+            ))}
+          </div>
+          <p className="text-[12px] font-bold text-text-black flex-1">
+            이 제품, 당신의 피부에{' '}
+            <span
+              className={
+                matchScore.isMismatch ? 'text-brand-coral' : 'text-brand-mint'
+              }
+            >
+              {matchScore.label}
+            </span>
+          </p>
+          {!skinType && (
+            <button
+              onClick={() => router.push('/test')}
+              className="text-[11px] font-extrabold text-brand-mint flex items-center gap-0.5"
+            >
+              진단 <ChevronRight size={11} />
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* ── 셀럽 영상 갤러리 (상품 상세 = 영상이 먼저) ──────── */}
+      {productVideos.length > 0 && (
+        <section className="mt-5">
+          <div className="flex items-end justify-between px-5 mb-3">
+            <h3 className="text-[15px] font-extrabold text-text-black tracking-tight">
+              이 제품을 쓴 셀럽 영상
+            </h3>
+            <span className="text-[11px] text-text-gray font-semibold">
+              {productVideos.length}개
+            </span>
+          </div>
+          <div className="overflow-x-auto no-scrollbar">
+            <div className="flex gap-3 px-5">
+              {productVideos.map((v) => (
+                <VideoCarouselCard key={v.id} video={v} size="md" />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div className="mx-5 my-6 border-t border-surface-line" />
 
       {/* Price */}
       <section className="px-5">

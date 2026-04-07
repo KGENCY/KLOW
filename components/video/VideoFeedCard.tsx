@@ -1,17 +1,27 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, MessageCircle, Share2, Volume2, VolumeX, ShoppingBag } from 'lucide-react';
+import {
+  Heart,
+  MessageCircle,
+  Share2,
+  ShoppingBag,
+  Play,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { motion } from 'framer-motion';
 import type { Video } from '@/data/mock';
 import { getCreatorById, getProductsByVideo } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 
 /**
- * Full-screen vertical feed card. Designed to be stacked inside a
- * snap-scroll container. Plays automatically when in view (prop driven).
+ * Full-screen vertical feed card.
+ * NOTE: We intentionally do NOT load actual video files here — performance
+ * matters more than autoplay for the MVP. The thumbnail + a play badge are
+ * enough to communicate "this is a video".
  */
 export default function VideoFeedCard({
   video,
@@ -24,82 +34,95 @@ export default function VideoFeedCard({
   muted: boolean;
   onToggleMute: () => void;
 }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [failed, setFailed] = useState(false);
-
   const creator = getCreatorById(video.creatorId);
   const products = getProductsByVideo(video.id);
 
   const liked = useAppStore((s) => s.likedVideos.includes(video.id));
   const toggleLike = useAppStore((s) => s.toggleLikeVideo);
+  const followed = useAppStore((s) =>
+    creator ? s.followedCreators.includes(creator.id) : false,
+  );
+  const toggleFollow = useAppStore((s) => s.toggleFollowCreator);
   const markWatched = useAppStore((s) => s.markWatched);
 
-  // Play/pause based on active state
   useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-    if (active) {
-      el.muted = muted;
-      el.play().catch(() => {});
-      markWatched(video.id);
-    } else {
-      el.pause();
-      el.currentTime = 0;
-    }
-  }, [active, muted, video.id, markWatched]);
+    if (active) markWatched(video.id);
+  }, [active, video.id, markWatched]);
 
   return (
     <section className="relative h-full w-full snap-start snap-always bg-black overflow-hidden">
-      {!failed ? (
-        <video
-          ref={videoRef}
-          src={video.videoUrl}
-          poster={video.thumbnailUrl}
-          loop
-          playsInline
-          muted={muted}
-          preload="metadata"
-          className="absolute inset-0 w-full h-full object-cover"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <Image
-          src={video.thumbnailUrl}
-          alt={video.title}
-          fill
-          className="object-cover"
-          sizes="(max-width: 480px) 100vw, 480px"
-        />
-      )}
+      <Image
+        src={video.thumbnailUrl}
+        alt={video.title}
+        fill
+        priority={active}
+        className="object-cover"
+        sizes="(max-width: 480px) 100vw, 480px"
+      />
+      {/* Subtle dark vignette */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
 
-      {/* Top gradient + mute */}
-      <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
+      {/* Center play indicator (visual cue, no real playback) */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={{ opacity: active ? 1 : 0.6, scale: active ? 1 : 0.9 }}
+          transition={{ duration: 0.4 }}
+          className="w-20 h-20 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30"
+        >
+          <Play size={30} className="text-white ml-1" fill="currentColor" />
+        </motion.div>
+      </div>
+
+      {/* Top overlay */}
+      <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-black/55 to-transparent pointer-events-none" />
       <button
         onClick={onToggleMute}
         aria-label={muted ? '소리 켜기' : '소리 끄기'}
-        className="absolute top-5 right-5 z-10 w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center"
+        className="absolute top-5 right-5 z-10 w-9 h-9 rounded-full bg-white/20 backdrop-blur flex items-center justify-center"
       >
         {muted ? (
-          <VolumeX size={18} className="text-white" />
+          <VolumeX size={16} className="text-white" />
         ) : (
-          <Volume2 size={18} className="text-white" />
+          <Volume2 size={16} className="text-white" />
         )}
       </button>
+      <div className="absolute top-5 left-5 z-10 bg-white/15 backdrop-blur rounded-full px-2.5 py-1 flex items-center gap-1">
+        <Play size={9} className="text-white" fill="currentColor" />
+        <span className="text-[10px] font-extrabold text-white">
+          {video.durationSec}s
+        </span>
+      </div>
 
       {/* Right action rail */}
-      <div className="absolute right-3 bottom-32 z-10 flex flex-col items-center gap-5">
+      <div className="absolute right-3 bottom-36 z-10 flex flex-col items-center gap-4">
         {creator && (
-          <Link href={`/creator/${creator.id}`} className="flex flex-col items-center">
-            <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white">
-              <Image
-                src={creator.profileImage}
-                alt={creator.name}
-                fill
-                className="object-cover"
-                sizes="48px"
-              />
-            </div>
-          </Link>
+          <div className="relative">
+            <Link
+              href={`/creator/${creator.id}`}
+              className="block"
+              aria-label={creator.name}
+            >
+              <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-white">
+                <Image
+                  src={creator.profileImage}
+                  alt={creator.name}
+                  fill
+                  className="object-cover"
+                  sizes="48px"
+                />
+              </div>
+            </Link>
+            <button
+              onClick={() => toggleFollow(creator.id)}
+              aria-label={followed ? '팔로우 해제' : '팔로우'}
+              className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full border-2 border-black flex items-center justify-center text-[12px] font-extrabold ${
+                followed ? 'bg-white text-text-black' : 'bg-brand-coral text-white'
+              }`}
+            >
+              {followed ? '✓' : '+'}
+            </button>
+          </div>
         )}
         <button
           onClick={() => toggleLike(video.id)}
@@ -127,7 +150,7 @@ export default function VideoFeedCard({
       </div>
 
       {/* Bottom info + product chips */}
-      <div className="absolute bottom-0 inset-x-0 z-10 bg-gradient-to-t from-black/85 via-black/40 to-transparent pt-16 pb-6 px-4">
+      <div className="absolute bottom-0 inset-x-0 z-10 bg-gradient-to-t from-black/85 via-black/50 to-transparent pt-16 pb-6 px-4">
         {creator && (
           <Link
             href={`/creator/${creator.id}`}
@@ -140,7 +163,7 @@ export default function VideoFeedCard({
           {video.title}
         </p>
         {video.description && (
-          <p className="text-white/70 text-[12px] mt-1 leading-snug line-clamp-2">
+          <p className="text-white/75 text-[12px] mt-1 leading-snug line-clamp-2">
             {video.description}
           </p>
         )}
@@ -166,7 +189,7 @@ export default function VideoFeedCard({
                       sizes="28px"
                     />
                   </div>
-                  <div className="flex items-center gap-1.5 max-w-[150px]">
+                  <div className="flex items-center gap-1.5 max-w-[170px]">
                     <span className="text-[11px] font-bold text-text-black truncate">
                       {p.brand}
                     </span>

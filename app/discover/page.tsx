@@ -4,10 +4,18 @@ import MobileFrame from '@/components/layout/MobileFrame';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState, useEffect } from 'react';
-import { ChevronRight, Search } from 'lucide-react';
+import { ChevronRight, Search, Grid3x3, Play } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { products, brands, type Product } from '@/data/mock';
+import {
+  products,
+  brands,
+  videos as allVideos,
+  getCreatorById,
+  type Product,
+  type Video,
+} from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
+import SkinCard from '@/components/common/SkinCard';
 
 const categories: { id: 'all' | string; label: string }[] = [
   { id: 'all', label: '전체' },
@@ -37,6 +45,40 @@ const skinTypeMap: Record<string, { title: string; subtitle: string }> = {
   지성: { title: '지성', subtitle: '피지가 많고 번들거려요' },
   복합성: { title: '복합성', subtitle: 'T존 유분, U존 건조' },
 };
+
+function DiscoverVideoCard({ video }: { video: Video }) {
+  const creator = getCreatorById(video.creatorId);
+  return (
+    <Link href={`/videos?start=${video.id}`} className="block">
+      <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-surface-gray mb-2">
+        <Image
+          src={video.thumbnailUrl}
+          alt={video.title}
+          fill
+          className="object-cover"
+          sizes="(max-width: 480px) 45vw, 220px"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10" />
+        <div className="absolute top-2 left-2 bg-white/95 rounded-full px-1.5 py-0.5 flex items-center gap-0.5">
+          <Play size={8} className="text-text-black" fill="currentColor" />
+          <span className="text-[9px] font-extrabold text-text-black">
+            {video.durationSec}s
+          </span>
+        </div>
+        <div className="absolute bottom-2 inset-x-2 text-white">
+          {creator && (
+            <p className="text-[10px] font-semibold opacity-85">
+              {creator.handle}
+            </p>
+          )}
+          <p className="text-[11px] font-bold leading-tight line-clamp-2">
+            {video.title}
+          </p>
+        </div>
+      </div>
+    </Link>
+  );
+}
 
 function DiscoverProductCard({ product }: { product: Product }) {
   return (
@@ -70,6 +112,7 @@ export default function DiscoverPage() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams?.get('cat') ?? 'all';
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
+  const [viewMode, setViewMode] = useState<'product' | 'video'>('product');
 
   useEffect(() => {
     const cat = searchParams?.get('cat');
@@ -91,6 +134,27 @@ export default function DiscoverPage() {
     return list;
   }, [activeCategory, skinType]);
 
+  const filteredVideos = useMemo(() => {
+    let list = [...allVideos];
+    if (activeCategory !== 'all') {
+      // 비디오에 등장하는 제품의 categoryKey 기준으로 필터
+      list = list.filter((v) =>
+        v.productIds.some((pid) => {
+          const p = products.find((pp) => pp.id === pid);
+          return p?.categoryKey === activeCategory;
+        }),
+      );
+    }
+    if (skinType) {
+      list = list.sort((a, b) => {
+        const aMatch = a.forSkinTypes.includes(skinType) ? 1 : 0;
+        const bMatch = b.forSkinTypes.includes(skinType) ? 1 : 0;
+        return bMatch - aMatch;
+      });
+    }
+    return list;
+  }, [activeCategory, skinType]);
+
   const popularProducts = useMemo(
     () => [...products].sort((a, b) => b.totalSold - a.totalSold).slice(0, 6),
     [],
@@ -106,9 +170,7 @@ export default function DiscoverPage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center justify-between mb-5">
           <h1 className="text-2xl font-bold text-text-black">탐색</h1>
-          <button className="p-2" aria-label="검색">
-            <Search size={22} className="text-text-black" />
-          </button>
+          <SkinCard variant="light" />
         </div>
 
         <div className="relative">
@@ -183,27 +245,62 @@ export default function DiscoverPage() {
         </div>
       </section>
 
-      {/* Section 3: Filtered product grid */}
+      {/* Section 3: Filtered product / video grid */}
       <section className="px-5 mb-8">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-bold text-text-black">
             {skinType ? `${skinType}에게 추천하는` : '추천'} {activeCatLabel}
           </h3>
-          <span className="text-sm text-text-gray">
-            {filteredProducts.length}개
-          </span>
+          <div className="flex items-center bg-surface-gray rounded-full p-0.5">
+            <button
+              onClick={() => setViewMode('product')}
+              aria-label="상품 보기"
+              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                viewMode === 'product'
+                  ? 'bg-text-black text-white'
+                  : 'text-text-gray'
+              }`}
+            >
+              <Grid3x3 size={12} /> 상품
+            </button>
+            <button
+              onClick={() => setViewMode('video')}
+              aria-label="영상 보기"
+              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                viewMode === 'video'
+                  ? 'bg-text-black text-white'
+                  : 'text-text-gray'
+              }`}
+            >
+              <Play size={11} fill="currentColor" /> 영상
+            </button>
+          </div>
         </div>
 
-        {filteredProducts.length > 0 ? (
+        {viewMode === 'product' ? (
+          filteredProducts.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3">
+              {filteredProducts.map((p) => (
+                <DiscoverProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl bg-surface-gray py-10 text-center">
+              <p className="text-sm text-text-gray">
+                해당 카테고리 제품을 준비 중이에요
+              </p>
+            </div>
+          )
+        ) : filteredVideos.length > 0 ? (
           <div className="grid grid-cols-2 gap-3">
-            {filteredProducts.map((p) => (
-              <DiscoverProductCard key={p.id} product={p} />
+            {filteredVideos.map((v) => (
+              <DiscoverVideoCard key={v.id} video={v} />
             ))}
           </div>
         ) : (
           <div className="rounded-2xl bg-surface-gray py-10 text-center">
             <p className="text-sm text-text-gray">
-              해당 카테고리 제품을 준비 중이에요
+              해당 카테고리 영상을 준비 중이에요
             </p>
           </div>
         )}

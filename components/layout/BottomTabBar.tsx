@@ -2,15 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Compass, Heart } from 'lucide-react';
+import { Home, Store, Compass, Heart } from 'lucide-react';
 
 const tabs = [
-  { href: '/', label: '홈', icon: Home },
+  { href: '/', label: '피드', icon: Home },
+  { href: '/shop', label: '샵', icon: Store },
   { href: '/discover', label: '탐색', icon: Compass },
   { href: '/my', label: '내루틴', icon: Heart },
 ];
 
-const VISIBLE_PATHS = new Set(['/', '/discover', '/my']);
+const VISIBLE_PATHS = new Set(['/', '/shop', '/discover', '/my']);
 
 export default function BottomTabBar() {
   const pathname = usePathname() || '/';

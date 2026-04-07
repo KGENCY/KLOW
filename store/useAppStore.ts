@@ -15,6 +15,9 @@ type AppState = {
   cart: CartItem[];
   selectedProducts: Record<string, boolean>;
   wishlist: string[];
+  likedVideos: string[];
+  watchedVideos: string[];
+  followedCreators: string[];
   setSkinType: (t: string) => void;
   setAnswers: (a: string[]) => void;
   addToCart: (productIds: string[], creatorId?: string) => void;
@@ -24,6 +27,9 @@ type AppState = {
   toggleProduct: (productId: string) => void;
   resetSelection: (productIds: string[]) => void;
   toggleWishlist: (productId: string) => void;
+  toggleLikeVideo: (videoId: string) => void;
+  markWatched: (videoId: string) => void;
+  toggleFollowCreator: (creatorId: string) => void;
 };
 
 export const useAppStore = create<AppState>()(
@@ -34,6 +40,9 @@ export const useAppStore = create<AppState>()(
       cart: [],
       selectedProducts: {},
       wishlist: [],
+      likedVideos: [],
+      watchedVideos: [],
+      followedCreators: [],
       setSkinType: (t) => set({ skinType: t }),
       setAnswers: (a) => set({ testAnswers: a }),
       addToCart: (productIds, creatorId) =>
@@ -81,6 +90,24 @@ export const useAppStore = create<AppState>()(
           wishlist: state.wishlist.includes(productId)
             ? state.wishlist.filter((id) => id !== productId)
             : [...state.wishlist, productId],
+        })),
+      toggleLikeVideo: (videoId) =>
+        set((state) => ({
+          likedVideos: state.likedVideos.includes(videoId)
+            ? state.likedVideos.filter((id) => id !== videoId)
+            : [...state.likedVideos, videoId],
+        })),
+      markWatched: (videoId) =>
+        set((state) =>
+          state.watchedVideos.includes(videoId)
+            ? state
+            : { watchedVideos: [...state.watchedVideos, videoId] },
+        ),
+      toggleFollowCreator: (creatorId) =>
+        set((state) => ({
+          followedCreators: state.followedCreators.includes(creatorId)
+            ? state.followedCreators.filter((id) => id !== creatorId)
+            : [...state.followedCreators, creatorId],
         })),
     }),
     { name: 'klow-store' },

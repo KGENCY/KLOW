@@ -837,6 +837,194 @@ export type Brand = {
   tagline: string;
 };
 
+// ─────────────────────────────────────────────────────────
+// Videos (숏폼 피드용)
+//   * 실제 영상 재생은 하지 않고 썸네일 + 재생 표시만 사용.
+// ─────────────────────────────────────────────────────────
+export type VideoTheme = 'acne' | 'whitening' | 'glow' | 'hydration' | 'pore';
+
+export type Video = {
+  id: string;
+  creatorId: string;
+  title: string;
+  description?: string;
+  thumbnailUrl: string;
+  videoUrl: string; // 표시용 메타데이터(렌더링에는 사용 안 함)
+  durationSec: number;
+  views: number;
+  likes: number;
+  productIds: string[];
+  themes: VideoTheme[];
+  forSkinTypes: string[];
+};
+
+export const videos: Video[] = [
+  {
+    id: 'v1',
+    creatorId: 'c1',
+    title: '광 한 톤 올리는 모닝 미스트 루틴',
+    description: '메이크업 위에도 OK. 결 정리부터 광까지.',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=900&q=80',
+    videoUrl:
+      'https://videos.pexels.com/video-files/8764858/8764858-uhd_1440_2560_25fps.mp4',
+    durationSec: 38,
+    views: 184000,
+    likes: 12400,
+    productIds: ['dol1', 'dol2', 'dol3'],
+    themes: ['glow', 'hydration'],
+    forSkinTypes: ['수부지', '복합성'],
+  },
+  {
+    id: 'v2',
+    creatorId: 'c2',
+    title: '극건성 도장 레이어링 전 vs 후',
+    description: '히알루론 토너를 손바닥에 두 번. 속당김 끝.',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=900&q=80',
+    videoUrl:
+      'https://videos.pexels.com/video-files/4612138/4612138-hd_1080_1920_25fps.mp4',
+    durationSec: 52,
+    views: 211000,
+    likes: 18900,
+    productIds: ['p4', 'p5', 'p6'],
+    themes: ['hydration', 'glow'],
+    forSkinTypes: ['건성', '수부지'],
+  },
+  {
+    id: 'v3',
+    creatorId: 'c3',
+    title: '트러블 도장 진정 루틴 60초',
+    description: '센텔라 100% 앰플로 다음 날 가라앉는 마법.',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=900&q=80',
+    videoUrl:
+      'https://videos.pexels.com/video-files/8801062/8801062-hd_1080_1920_25fps.mp4',
+    durationSec: 47,
+    views: 305000,
+    likes: 28100,
+    productIds: ['p7', 'p8', 'p9'],
+    themes: ['acne'],
+    forSkinTypes: ['복합성', '지성'],
+  },
+  {
+    id: 'v4',
+    creatorId: 'c1',
+    title: '저녁 집중 케어 — 앰플 더블 레이어',
+    description: '앰플 두 번, 크림 듬뿍. 다음 날 컨디션 비교.',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=900&q=80',
+    videoUrl:
+      'https://videos.pexels.com/video-files/8801062/8801062-hd_1080_1920_25fps.mp4',
+    durationSec: 64,
+    views: 92000,
+    likes: 7800,
+    productIds: ['dol2', 'dol3', 'p10'],
+    themes: ['glow', 'hydration'],
+    forSkinTypes: ['수부지'],
+  },
+  {
+    id: 'v5',
+    creatorId: 'c3',
+    title: '주말 각질 리셋 + 진정 풀세트',
+    description: '필링 패드 → 시카 앰플. 일주일 컨디션이 바뀜.',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=900&q=80',
+    videoUrl:
+      'https://videos.pexels.com/video-files/4612138/4612138-hd_1080_1920_25fps.mp4',
+    durationSec: 71,
+    views: 142000,
+    likes: 11200,
+    productIds: ['p11', 'p8', 'p9'],
+    themes: ['pore', 'acne'],
+    forSkinTypes: ['복합성'],
+  },
+  {
+    id: 'v6',
+    creatorId: 'c2',
+    title: '슬리핑 마스크로 하루 마무리',
+    description: '도포 → 마사지 → 밀봉. 다음 날 결이 살아 있음.',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1631730486572-226d1f595b68?w=900&q=80',
+    videoUrl:
+      'https://videos.pexels.com/video-files/8764858/8764858-uhd_1440_2560_25fps.mp4',
+    durationSec: 33,
+    views: 88000,
+    likes: 6900,
+    productIds: ['p10', 'p5'],
+    themes: ['hydration', 'glow'],
+    forSkinTypes: ['건성', '수부지'],
+  },
+  {
+    id: 'v7',
+    creatorId: 'c1',
+    title: '미백 루틴 첫 주 후기',
+    description: '나이아신아마이드 + 비타민C. 톤 차이 인증.',
+    thumbnailUrl:
+      'https://images.unsplash.com/photo-1556228720-da4e85bc6c63?w=900&q=80',
+    videoUrl:
+      'https://videos.pexels.com/video-files/8801062/8801062-hd_1080_1920_25fps.mp4',
+    durationSec: 56,
+    views: 121000,
+    likes: 9500,
+    productIds: ['dol2', 'dol1'],
+    themes: ['whitening', 'glow'],
+    forSkinTypes: ['수부지', '건성'],
+  },
+];
+
+export const getVideoById = (id: string): Video | undefined =>
+  videos.find((v) => v.id === id);
+
+export const getProductsByVideo = (videoId: string): Product[] => {
+  const v = getVideoById(videoId);
+  if (!v) return [];
+  return v.productIds
+    .map((pid) => getProductById(pid))
+    .filter((p): p is Product => !!p);
+};
+
+export const getVideosByProduct = (productId: string): Video[] =>
+  videos.filter((v) => v.productIds.includes(productId));
+
+export const getVideosByCreator = (creatorId: string): Video[] =>
+  videos.filter((v) => v.creatorId === creatorId);
+
+export const getVideosByTheme = (theme: VideoTheme): Video[] =>
+  videos.filter((v) => v.themes.includes(theme));
+
+export const getRecommendedVideos = (skinType: string): Video[] =>
+  videos
+    .filter((v) => v.forSkinTypes.includes(skinType))
+    .sort((a, b) => b.likes - a.likes);
+
+export const getTrendingVideos = (): Video[] =>
+  [...videos].sort((a, b) => b.views - a.views);
+
+export const getCelebsCountByProduct = (productId: string): number => {
+  const creatorIds = new Set<string>();
+  // 비디오에 등장한 크리에이터
+  videos
+    .filter((v) => v.productIds.includes(productId))
+    .forEach((v) => creatorIds.add(v.creatorId));
+  // 루틴에 포함한 크리에이터
+  creators.forEach((c) => {
+    if (c.routines.some((r) => r.products.includes(productId))) {
+      creatorIds.add(c.id);
+    }
+  });
+  // 시그널을 살짝 부풀려서 사회적 증거로 보이게
+  return creatorIds.size === 0 ? 0 : creatorIds.size + 9;
+};
+
+export const FEED_THEMES: { id: VideoTheme; label: string }[] = [
+  { id: 'acne', label: '여드름' },
+  { id: 'whitening', label: '미백' },
+  { id: 'glow', label: '글로우' },
+  { id: 'hydration', label: '수분' },
+  { id: 'pore', label: '모공' },
+];
+
 export const brands: Brand[] = [
   {
     id: 'dol',
