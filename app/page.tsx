@@ -314,10 +314,7 @@ function PersonalizedHero({
   const fits = profile.goodCategories.slice(0, 2);
   const avoid = profile.avoidCategories.slice(0, 1);
   const country = getCountryByCode(countryCode);
-
-  // Pseudo match score — stable per skinType
-  const match =
-    skinType === '건성' ? 94 : skinType === '지성' ? 91 : skinType === '복합성' ? 89 : 92;
+  const topNeed = profile.cautions[0];
 
   return (
     <motion.button
@@ -333,7 +330,7 @@ function PersonalizedHero({
         <div className="flex items-center gap-1.5">
           <Sparkles size={11} className="text-brand-mint" />
           <p className="text-[10px] font-extrabold tracking-[0.18em] text-brand-mint">
-            FOR YOU
+            MY DIAGNOSIS
           </p>
           {country && (
             <>
@@ -345,7 +342,7 @@ function PersonalizedHero({
           )}
         </div>
         <span className="text-[10px] font-extrabold text-text-light">
-          내 루틴 →
+          내 진단 →
         </span>
       </div>
 
@@ -355,24 +352,25 @@ function PersonalizedHero({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] font-bold text-text-light">
-              {profile.title}
+              내가 진단받은 피부
             </p>
-            <h2 className="mt-1 text-text-black text-[22px] font-extrabold leading-[1.2] tracking-tight">
-              {skinType}을 위한
-              <br />
-              오늘의 루틴
+            <h2 className="mt-1 text-text-black text-[21px] font-extrabold leading-[1.2] tracking-tight">
+              {profile.title}
             </h2>
+            <div className="mt-2 inline-flex items-center gap-1.5 bg-surface-gray rounded-full pl-1.5 pr-2 py-[3px]">
+              <span className="text-[9.5px] font-extrabold text-brand-mint tracking-[0.1em]">
+                {profile.letterCode}
+              </span>
+              <span className="w-0.5 h-0.5 rounded-full bg-text-light/60" />
+              <span className="text-[10px] font-bold text-text-gray">
+                {skinType} · {topNeed}
+              </span>
+            </div>
           </div>
 
-          {/* Soft match pill */}
-          <div className="shrink-0 flex flex-col items-center justify-center w-[58px] h-[58px] rounded-full bg-brand-mintBg">
-            <span className="text-text-black text-[18px] font-extrabold leading-none">
-              {match}
-              <span className="text-[9px] align-top">%</span>
-            </span>
-            <span className="text-[8px] font-extrabold tracking-wider text-brand-mint mt-0.5">
-              MATCH
-            </span>
+          {/* Identity badge — emoji bubble (replaces fake match%) */}
+          <div className="shrink-0 flex items-center justify-center w-[58px] h-[58px] rounded-2xl bg-brand-mintBg text-[28px]">
+            {profile.emoji}
           </div>
         </div>
 
@@ -450,12 +448,12 @@ function PersonalizedHero({
               />
             </div>
             <span className="pl-2.5 text-[10.5px] font-bold text-text-gray">
-              맞춤 추천 12개
+              내 피부에 맞춰 12개
             </span>
           </div>
 
           <div className="flex items-center gap-1 rounded-full bg-text-black text-white px-3 py-1.5">
-            <span className="text-[11px] font-extrabold">보러가기</span>
+            <span className="text-[11px] font-extrabold">내 셋업 보기</span>
             <ArrowUpRight size={12} strokeWidth={2.8} />
           </div>
         </div>
