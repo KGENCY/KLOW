@@ -14,6 +14,7 @@ import {
   Play,
   ChevronRight,
   Sparkles,
+  ShoppingBag,
 } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import ProductGallery from '@/components/product/ProductGallery';
@@ -119,6 +120,11 @@ export default function ProductDetail() {
     addToCart([product.id], creator?.id);
     setToast(true);
     setTimeout(() => setToast(false), 1800);
+  };
+
+  const handleBuyNow = () => {
+    addToCart([product.id], creator?.id);
+    router.push('/cart');
   };
 
   return (
@@ -269,7 +275,7 @@ export default function ProductDetail() {
       <section className="px-5">
         <div className="flex items-baseline gap-2">
           <span className="text-[26px] font-extrabold tracking-tight text-text-black">
-            {product.salePrice.toLocaleString()}원
+            ${product.salePrice.toLocaleString()}
           </span>
           <span className="text-[12px] text-text-gray">/ {product.volume}</span>
         </div>
@@ -429,23 +435,34 @@ export default function ProductDetail() {
       </section>
 
       {/* Sticky bottom bar */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-surface-line z-30 px-5 py-3.5 flex items-center gap-3">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-surface-line z-30 px-5 py-3.5 flex items-center gap-2">
         <button
           onClick={() => toggleWishlist(product.id)}
-          className="w-12 h-12 rounded-full border border-surface-line flex items-center justify-center flex-shrink-0"
+          aria-label="찜"
+          className="w-12 h-12 rounded-xl border border-surface-line flex items-center justify-center flex-shrink-0"
         >
           <Heart
-            size={20}
-            className={isWished ? 'text-brand-coral' : 'text-text-gray'}
+            size={18}
+            className={isWished ? 'text-brand-coral' : 'text-text-black'}
             fill={isWished ? 'currentColor' : 'none'}
           />
         </button>
+        <button
+          onClick={handleAdd}
+          aria-label="장바구니 담기"
+          className="h-12 px-3.5 rounded-xl border border-surface-line flex items-center justify-center gap-1.5 flex-shrink-0"
+        >
+          <ShoppingBag size={16} className="text-text-black" />
+          <span className="text-[12px] font-extrabold text-text-black">
+            담기
+          </span>
+        </button>
         <motion.button
           whileTap={{ scale: 0.96 }}
-          onClick={handleAdd}
-          className="flex-1 bg-brand-mint text-white rounded-full py-4 font-extrabold text-[15px] shadow-[0_8px_20px_rgba(62,226,176,0.35)]"
+          onClick={handleBuyNow}
+          className="flex-1 h-12 bg-brand-mint text-white rounded-xl font-extrabold text-[15px] shadow-[0_8px_20px_rgba(62,226,176,0.35)]"
         >
-          바로 담기
+          바로 구매
         </motion.button>
       </div>
 

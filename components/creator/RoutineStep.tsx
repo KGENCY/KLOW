@@ -50,7 +50,7 @@ export default function RoutineStep({
             )}
             {product.isLoss && (
               <span className="text-[10px] font-extrabold bg-brand-coral text-white px-2 py-0.5 rounded-full">
-                990원 특가
+                $0.99 특가
               </span>
             )}
           </div>
@@ -82,12 +82,12 @@ export default function RoutineStep({
                         {product.discount}%
                       </span>
                       <span className="text-text-light text-[11px] line-through">
-                        {product.price.toLocaleString()}
+                        ${product.price.toLocaleString()}
                       </span>
                     </>
                   )}
                   <span className="text-text-black text-[15px] font-extrabold">
-                    {product.salePrice.toLocaleString()}원
+                    ${product.salePrice.toLocaleString()}
                   </span>
                 </div>
               </div>

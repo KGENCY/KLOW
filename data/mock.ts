@@ -103,8 +103,8 @@ export const droasislabProducts: Product[] = [
     name: '슈퍼겐 트리플 글로우 겔 미스트 100ml',
     image:
       'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260303/012434ee677a9388a15b69538cbcd408.png',
-    price: 34000,
-    salePrice: 28900,
+    price: 20,
+    salePrice: 17,
     discount: 15,
     tip: '결 정리 + 수분 장벽용. 메이크업 위에도 뿌려요. 뿌리면 광이 한 톤 올라와요.',
     isLoss: false,
@@ -139,8 +139,8 @@ export const droasislabProducts: Product[] = [
     name: '슈퍼겐 트리플 스피큘 앰플',
     image:
       'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260304/6563a98e6fd36ae30390c75640d0826f.jpg',
-    price: 52000,
-    salePrice: 52000,
+    price: 36,
+    salePrice: 36,
     discount: 0,
     tip: '이 루틴의 심장. 스피큘이 각질층을 톡톡 자극해서 흡수율이 확 달라져요. 처음엔 이틀에 한 번부터.',
     isLoss: false,
@@ -175,8 +175,8 @@ export const droasislabProducts: Product[] = [
     name: '[NEW] 슈퍼겐 트리플 리밸런싱 크림 50g',
     image:
       'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260303/9d80a6f819d0811afc62e104bed94a89.png',
-    price: 56000,
-    salePrice: 47600,
+    price: 40,
+    salePrice: 34,
     discount: 15,
     tip: '앰플 자극 후 덮어주는 마무리 크림. 아침엔 얇게, 밤엔 듬뿍. 다음 날 유수분 밸런스가 달라요.',
     isLoss: false,
@@ -208,11 +208,11 @@ export const droasislabProducts: Product[] = [
 export const droasislabBundle = {
   title: '닥터오아시스랩 홈에스테틱 3스텝 루틴',
   products: ['dol1', 'dol2', 'dol3'],
-  originalTotal: 142000,
-  individualSaleTotal: 128500,
-  bundlePrice: 112000,
+  originalTotal: 96,
+  individualSaleTotal: 87,
+  bundlePrice: 76,
   bundleLabel: '루틴 세트가',
-  savedAmount: 30000,
+  savedAmount: 20,
   savedPercent: 21,
   sourceUrl:
     'https://droasislab.com/product/세트할인-슈퍼겐-트리플-자생-케어-3종/22/',
@@ -264,8 +264,8 @@ export const dummyProducts: Product[] = [
     name: '라운드랩 1025 독도 클렌저',
     image:
       'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=800&q=80',
-    price: 14000,
-    salePrice: 11200,
+    price: 10,
+    salePrice: 8,
     discount: 20,
     tip: '미네랄 풍부한 독도 해수 베이스. 세안 후에도 안 당겨요.',
     stockLeft: 62,
@@ -290,10 +290,10 @@ export const dummyProducts: Product[] = [
     name: '토리든 다이브인 저분자 히알루론산 토너',
     image:
       'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=800&q=80',
-    price: 20000,
-    salePrice: 990,
+    price: 20,
+    salePrice: 0.99,
     discount: 95,
-    tip: '5종 히알루론산이 속까지. 이 루틴 구매 시 990원 특가!',
+    tip: '5종 히알루론산이 속까지. 이 루틴 구매 시 $0.99 특가!',
     isLoss: true,
     stockLeft: 9,
     viewersNow: 312,
@@ -315,8 +315,8 @@ export const dummyProducts: Product[] = [
     name: '이즌트리 히알루론산 모이스트 크림',
     image:
       'https://images.unsplash.com/photo-1612817288484-6f916006741a?w=800&q=80',
-    price: 24000,
-    salePrice: 18000,
+    price: 20,
+    salePrice: 15,
     discount: 25,
     tip: '겔 타입이라 답답함 없이 흡수돼요. 속당김 잡는 마무리.',
     stockLeft: 28,
@@ -337,8 +337,8 @@ export const dummyProducts: Product[] = [
     name: '코스알엑스 로우 pH 굿모닝 젤 클렌저',
     image:
       'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=800&q=80',
-    price: 13000,
-    salePrice: 9100,
+    price: 10,
+    salePrice: 7,
     discount: 30,
     tip: '약산성이라 트러블 피부에 자극 없어요. 거품 조밀.',
     stockLeft: 51,
@@ -359,10 +359,10 @@ export const dummyProducts: Product[] = [
     name: '스킨천사 마다가스카르 센텔라 앰플',
     image:
       'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=800&q=80',
-    price: 28000,
-    salePrice: 990,
+    price: 25,
+    salePrice: 0.99,
     discount: 96,
-    tip: '센텔라 100% 추출. 트러블 올라오는 날 도장 발라요. 990원 특가!',
+    tip: '센텔라 100% 추출. 트러블 올라오는 날 도장 발라요. $0.99 특가!',
     isLoss: true,
     stockLeft: 6,
     viewersNow: 287,
@@ -384,8 +384,8 @@ export const dummyProducts: Product[] = [
     name: '메디힐 마다가스카르 시카 카밍 크림',
     image:
       'https://images.unsplash.com/photo-1556228841-a3f6c9e72353?w=800&q=80',
-    price: 25000,
-    salePrice: 19500,
+    price: 18,
+    salePrice: 14,
     discount: 22,
     tip: 'T존엔 얇게, U존엔 듬뿍. 유수분 밸런스 잡아줘요.',
     stockLeft: 33,
@@ -406,8 +406,8 @@ export const dummyProducts: Product[] = [
     name: '라네즈 워터 슬리핑 마스크',
     image:
       'https://images.unsplash.com/photo-1631730486572-226d1f595b68?w=800&q=80',
-    price: 32000,
-    salePrice: 25600,
+    price: 25,
+    salePrice: 20,
     discount: 20,
     tip: '자기 전 마무리. 다음 날 아침 결이 살아있어요.',
     stockLeft: 19,
@@ -428,8 +428,8 @@ export const dummyProducts: Product[] = [
     name: '코스알엑스 원스텝 모이스처 업 패드',
     image:
       'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=800&q=80',
-    price: 22000,
-    salePrice: 17600,
+    price: 20,
+    salePrice: 16,
     discount: 20,
     tip: '주 2회 각질 정리. 부드러운 결로 리셋.',
     stockLeft: 41,
@@ -481,9 +481,9 @@ export const creators: Creator[] = [
         products: ['dol1', 'dol2', 'dol3'],
         thumbnailImage:
           'https://ecimg.cafe24img.com/pg1627b17501560001/ogmarketing/web/product/medium/20260303/012434ee677a9388a15b69538cbcd408.png',
-        bundlePrice: 112000,
-        originalTotal: 142000,
-        savedAmount: 30000,
+        bundlePrice: 76,
+        originalTotal: 96,
+        savedAmount: 20,
         savedPercent: 21,
         description:
           '피부과 관리 끊고 홈케어로 정착한 조합. 미스트 → 앰플 → 크림.',
@@ -496,9 +496,9 @@ export const creators: Creator[] = [
         products: ['dol2', 'dol3', 'p10'],
         thumbnailImage:
           'https://images.unsplash.com/photo-1631730486572-226d1f595b68?w=800&q=80',
-        bundlePrice: 135000,
-        originalTotal: 160000,
-        savedAmount: 25000,
+        bundlePrice: 86,
+        originalTotal: 101,
+        savedAmount: 15,
         savedPercent: 15,
         description: '앰플 두 번, 크림 두껍게. 다음 날 아침이 다릅니다.',
       },
@@ -510,9 +510,9 @@ export const creators: Creator[] = [
         products: ['dol1', 'dol2', 'dol3', 'p11'],
         thumbnailImage:
           'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=800&q=80',
-        bundlePrice: 148000,
-        originalTotal: 184000,
-        savedAmount: 36000,
+        bundlePrice: 94,
+        originalTotal: 116,
+        savedAmount: 22,
         savedPercent: 19,
         description: '필링 패드로 결 리셋 후 풀 코스. 일주일 컨디션 차이 큼.',
       },
@@ -548,10 +548,10 @@ export const creators: Creator[] = [
         products: ['p4', 'p5', 'p6'],
         thumbnailImage:
           'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=800&q=80',
-        bundlePrice: 29200,
-        originalTotal: 58000,
-        savedAmount: 28800,
-        savedPercent: 49,
+        bundlePrice: 25,
+        originalTotal: 50,
+        savedAmount: 25,
+        savedPercent: 50,
         description: '도장 레이어링 3단계. 토너를 손바닥 가득 두 번 더.',
       },
       {
@@ -562,10 +562,10 @@ export const creators: Creator[] = [
         products: ['p4', 'p5', 'p10'],
         thumbnailImage:
           'https://images.unsplash.com/photo-1631730486572-226d1f595b68?w=800&q=80',
-        bundlePrice: 35400,
-        originalTotal: 66000,
-        savedAmount: 30600,
-        savedPercent: 46,
+        bundlePrice: 30,
+        originalTotal: 55,
+        savedAmount: 25,
+        savedPercent: 45,
         description: '슬리핑 마스크로 밀봉. 다음 날 결이 살아 있어요.',
       },
     ],
@@ -600,9 +600,9 @@ export const creators: Creator[] = [
         products: ['p7', 'p8', 'p9'],
         thumbnailImage:
           'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=800&q=80',
-        bundlePrice: 27800,
-        originalTotal: 66000,
-        savedAmount: 38200,
+        bundlePrice: 22,
+        originalTotal: 53,
+        savedAmount: 31,
         savedPercent: 58,
         description: '센텔라 100% 도장. 트러블 올라온 날 필수.',
       },
@@ -614,9 +614,9 @@ export const creators: Creator[] = [
         products: ['p7', 'p8', 'p9', 'p10'],
         thumbnailImage:
           'https://images.unsplash.com/photo-1556228841-a3f6c9e72353?w=800&q=80',
-        bundlePrice: 49600,
-        originalTotal: 98000,
-        savedAmount: 48400,
+        bundlePrice: 40,
+        originalTotal: 78,
+        savedAmount: 38,
         savedPercent: 49,
         description: '시카 크림 + 슬리핑 마스크 콤보. 다음 날 가라앉아요.',
       },
@@ -628,10 +628,10 @@ export const creators: Creator[] = [
         products: ['p7', 'p11', 'p8', 'p9'],
         thumbnailImage:
           'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=800&q=80',
-        bundlePrice: 53400,
-        originalTotal: 88000,
-        savedAmount: 34600,
-        savedPercent: 39,
+        bundlePrice: 45,
+        originalTotal: 73,
+        savedAmount: 28,
+        savedPercent: 38,
         description: '필링 패드 후 진정 풀세트. 일주일 컨디션 차이.',
       },
     ],
@@ -808,7 +808,7 @@ export const reviews: Review[] = [
     userSkinType: '지성',
     rating: 5,
     date: '2026.03.23',
-    content: '센텔라 100% 진정력 짱이에요. 990원 특가일 때 무조건 사세요.',
+    content: '센텔라 100% 진정력 짱이에요. $0.99 특가일 때 무조건 사세요.',
     images: [],
     helpful: 44,
   },
@@ -845,7 +845,14 @@ export type Brand = {
 // Videos (숏폼 피드용)
 //   * 실제 영상 재생은 하지 않고 썸네일 + 재생 표시만 사용.
 // ─────────────────────────────────────────────────────────
-export type VideoTheme = 'acne' | 'whitening' | 'glow' | 'hydration' | 'pore';
+export type VideoTheme =
+  | 'acne'
+  | 'whitening'
+  | 'brightening'
+  | 'antiaging'
+  | 'glow'
+  | 'hydration'
+  | 'pore';
 
 export type Video = {
   id: string;
@@ -876,7 +883,7 @@ export const videos: Video[] = [
     views: 184000,
     likes: 12400,
     productIds: ['dol1', 'dol2', 'dol3'],
-    themes: ['glow', 'hydration'],
+    themes: ['glow', 'hydration', 'brightening'],
     forSkinTypes: ['수부지', '복합성'],
   },
   {
@@ -924,7 +931,7 @@ export const videos: Video[] = [
     views: 92000,
     likes: 7800,
     productIds: ['dol2', 'dol3', 'p10'],
-    themes: ['glow', 'hydration'],
+    themes: ['glow', 'hydration', 'antiaging'],
     forSkinTypes: ['수부지'],
   },
   {
@@ -956,7 +963,7 @@ export const videos: Video[] = [
     views: 88000,
     likes: 6900,
     productIds: ['p10', 'p5'],
-    themes: ['hydration', 'glow'],
+    themes: ['hydration', 'glow', 'antiaging'],
     forSkinTypes: ['건성', '수부지'],
   },
   {
@@ -972,7 +979,7 @@ export const videos: Video[] = [
     views: 121000,
     likes: 9500,
     productIds: ['dol2', 'dol1'],
-    themes: ['whitening', 'glow'],
+    themes: ['whitening', 'brightening', 'glow'],
     forSkinTypes: ['수부지', '건성'],
   },
 ];
@@ -1021,12 +1028,18 @@ export const getCelebsCountByProduct = (productId: string): number => {
   return creatorIds.size === 0 ? 0 : creatorIds.size + 9;
 };
 
-export const FEED_THEMES: { id: VideoTheme; label: string }[] = [
-  { id: 'acne', label: '여드름' },
-  { id: 'whitening', label: '미백' },
-  { id: 'glow', label: '글로우' },
-  { id: 'hydration', label: '수분' },
-  { id: 'pore', label: '모공' },
+// Feed top hashtags — aligned to onboarding "어떤 케어가 필요해요?" concerns
+// so the answer in the test pre-selects the matching pill on the feed.
+export const FEED_THEMES: {
+  id: VideoTheme;
+  label: string;
+  concernId: string;
+}[] = [
+  { id: 'hydration', label: '깊은 수분 충전', concernId: 'hydration' },
+  { id: 'acne', label: '진정·민감 케어', concernId: 'soothing' },
+  { id: 'brightening', label: '브라이트닝·톤업', concernId: 'brightening' },
+  { id: 'antiaging', label: '탄력·안티에이징', concernId: 'anti-aging' },
+  { id: 'pore', label: '모공·피지 컨트롤', concernId: 'pore' },
 ];
 
 export const brands: Brand[] = [

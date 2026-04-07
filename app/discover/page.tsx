@@ -4,15 +4,17 @@ import MobileFrame from '@/components/layout/MobileFrame';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState, useEffect } from 'react';
-import { ChevronRight, Search, Grid3x3, Play } from 'lucide-react';
+import { ChevronRight, Search, Grid3x3, Play, Sparkles, Heart } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import {
   products,
   brands,
   videos as allVideos,
   getCreatorById,
+  getProductById,
   type Product,
   type Video,
+  type VideoTheme,
 } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import SkinCard from '@/components/common/SkinCard';
@@ -46,7 +48,90 @@ const skinTypeMap: Record<string, { title: string; subtitle: string }> = {
   복합성: { title: '복합성', subtitle: 'T존 유분, U존 건조' },
 };
 
-function DiscoverVideoCard({ video }: { video: Video }) {
+// ── Personalization helpers ────────────────────────────────
+// Onboarding concern → product/concern tag ids
+const concernExpansion: Record<string, string[]> = {
+  hydration: ['hydration', 'soothing'],
+  soothing: ['soothing', 'acne'],
+  brightening: ['whitening', 'hydration'],
+  'anti-aging': ['wrinkle', 'elasticity'],
+  pore: ['pore', 'dead_skin', 'acne'],
+};
+const concernLabel: Record<string, string> = {
+  hydration: '깊은 수분',
+  soothing: '진정·민감',
+  brightening: '브라이트닝',
+  'anti-aging': '탄력·안티에이징',
+  pore: '모공·피지',
+};
+// Test answers q2 → concern tags
+const testConcernMap: Record<string, string[]> = {
+  trouble: ['acne', 'soothing'],
+  pore: ['pore', 'dead_skin'],
+  dull: ['hydration', 'whitening'],
+};
+// Test answers q3 → finish preference label / theme
+const finishLabel: Record<string, string> = {
+  glow: '촉촉 광채',
+  matte: '보송 매트',
+};
+const finishTheme: Record<string, VideoTheme | null> = {
+  glow: 'glow',
+  matte: null,
+};
+
+type PersonaCtx = {
+  skinType: string | null;
+  concernTags: string[];
+  finishTheme: VideoTheme | null;
+  followedCreators: string[];
+  wishlist: string[];
+};
+
+function scoreProduct(p: Product, ctx: PersonaCtx): number {
+  let s = 40;
+  if (ctx.skinType && p.recommendedFor?.includes(ctx.skinType)) s += 32;
+  const overlap = (p.concerns ?? []).filter((c) => ctx.concernTags.includes(c)).length;
+  s += overlap * 14;
+  // tiny popularity nudge so the order isn't a flat tier
+  s += Math.min(8, Math.floor(p.totalSold / 1500));
+  // already wishlisted → demote slightly so it doesn't dominate
+  if (ctx.wishlist.includes(p.id)) s -= 10;
+  return Math.max(55, Math.min(99, s));
+}
+
+function scoreVideo(v: Video, ctx: PersonaCtx): number {
+  let s = 38;
+  if (ctx.skinType && v.forSkinTypes.includes(ctx.skinType)) s += 30;
+  const themeOverlap = v.themes.filter((t) =>
+    ctx.concernTags.includes(t),
+  ).length;
+  s += themeOverlap * 16;
+  if (ctx.finishTheme && v.themes.includes(ctx.finishTheme)) s += 8;
+  if (ctx.followedCreators.includes(v.creatorId)) s += 12;
+  s += Math.min(6, Math.floor(v.likes / 5000));
+  return Math.max(55, Math.min(99, s));
+}
+
+// ── Cards ──────────────────────────────────────────────────
+function MatchBadge({ score }: { score: number }) {
+  return (
+    <div className="absolute top-2 left-2 bg-white/95 rounded-full px-2 py-0.5 flex items-center gap-1 shadow-sm">
+      <Sparkles size={9} className="text-brand-mint" />
+      <span className="text-[10px] font-extrabold text-text-black">
+        {score}% 매치
+      </span>
+    </div>
+  );
+}
+
+function DiscoverVideoCard({
+  video,
+  matchScore,
+}: {
+  video: Video;
+  matchScore?: number;
+}) {
   const creator = getCreatorById(video.creatorId);
   return (
     <Link href={`/videos?start=${video.id}`} className="block">
@@ -59,12 +144,16 @@ function DiscoverVideoCard({ video }: { video: Video }) {
           sizes="(max-width: 480px) 45vw, 220px"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10" />
-        <div className="absolute top-2 left-2 bg-white/95 rounded-full px-1.5 py-0.5 flex items-center gap-0.5">
-          <Play size={8} className="text-text-black" fill="currentColor" />
-          <span className="text-[9px] font-extrabold text-text-black">
-            {video.durationSec}s
-          </span>
-        </div>
+        {matchScore != null ? (
+          <MatchBadge score={matchScore} />
+        ) : (
+          <div className="absolute top-2 left-2 bg-white/95 rounded-full px-1.5 py-0.5 flex items-center gap-0.5">
+            <Play size={8} className="text-text-black" fill="currentColor" />
+            <span className="text-[9px] font-extrabold text-text-black">
+              {video.durationSec}s
+            </span>
+          </div>
+        )}
         <div className="absolute bottom-2 inset-x-2 text-white">
           {creator && (
             <p className="text-[10px] font-semibold opacity-85">
@@ -80,7 +169,13 @@ function DiscoverVideoCard({ video }: { video: Video }) {
   );
 }
 
-function DiscoverProductCard({ product }: { product: Product }) {
+function DiscoverProductCard({
+  product,
+  matchScore,
+}: {
+  product: Product;
+  matchScore?: number;
+}) {
   return (
     <Link href={`/product/${product.id}`}>
       <div className="group">
@@ -92,6 +187,7 @@ function DiscoverProductCard({ product }: { product: Product }) {
             className="object-cover"
             sizes="(max-width: 480px) 45vw, 220px"
           />
+          {matchScore != null && <MatchBadge score={matchScore} />}
         </div>
         <div className="px-1">
           <p className="text-xs text-text-light mb-1">{product.brand}</p>
@@ -99,7 +195,7 @@ function DiscoverProductCard({ product }: { product: Product }) {
             {product.name}
           </h4>
           <p className="text-sm font-bold text-text-black">
-            ₩{product.price.toLocaleString()}
+            ${product.price.toLocaleString()}
           </p>
         </div>
       </div>
@@ -109,6 +205,11 @@ function DiscoverProductCard({ product }: { product: Product }) {
 
 export default function DiscoverPage() {
   const skinType = useAppStore((s) => s.skinType);
+  const concern = useAppStore((s) => s.concern);
+  const testAnswers = useAppStore((s) => s.testAnswers);
+  const followedCreators = useAppStore((s) => s.followedCreators);
+  const wishlist = useAppStore((s) => s.wishlist);
+
   const searchParams = useSearchParams();
   const initialCategory = searchParams?.get('cat') ?? 'all';
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
@@ -119,25 +220,56 @@ export default function DiscoverPage() {
     if (cat) setActiveCategory(cat);
   }, [searchParams]);
 
+  // ── Build the persona context from every signal we have ──
+  const persona: PersonaCtx = useMemo(() => {
+    const tags = new Set<string>();
+    if (concern && concernExpansion[concern]) {
+      concernExpansion[concern].forEach((t) => tags.add(t));
+    }
+    const testQ2 = testAnswers[1];
+    if (testQ2 && testConcernMap[testQ2]) {
+      testConcernMap[testQ2].forEach((t) => tags.add(t));
+    }
+    const testQ3 = testAnswers[2];
+    return {
+      skinType,
+      concernTags: Array.from(tags),
+      finishTheme: testQ3 ? finishTheme[testQ3] ?? null : null,
+      followedCreators,
+      wishlist,
+    };
+  }, [skinType, concern, testAnswers, followedCreators, wishlist]);
+
+  const hasPersona =
+    !!skinType || persona.concernTags.length > 0 || !!persona.finishTheme;
+
+  // Reasoning chips for the personal banner
+  const reasonChips = useMemo(() => {
+    const chips: string[] = [];
+    if (skinType) chips.push(skinType);
+    if (concern && concernLabel[concern]) chips.push(concernLabel[concern]);
+    const q3 = testAnswers[2];
+    if (q3 && finishLabel[q3]) chips.push(finishLabel[q3]);
+    if (followedCreators.length > 0)
+      chips.push(`팔로우 ${followedCreators.length}`);
+    return chips;
+  }, [skinType, concern, testAnswers, followedCreators]);
+
+  // ── Scored & filtered products / videos for the main grid ──
   const filteredProducts = useMemo(() => {
     let list = [...products];
     if (activeCategory !== 'all') {
       list = list.filter((p) => p.categoryKey === activeCategory);
     }
-    if (skinType) {
-      list = list.sort((a, b) => {
-        const aMatch = a.recommendedFor?.includes(skinType) ? 1 : 0;
-        const bMatch = b.recommendedFor?.includes(skinType) ? 1 : 0;
-        return bMatch - aMatch;
-      });
-    }
-    return list;
-  }, [activeCategory, skinType]);
+    return list
+      .map((p) => ({ p, score: scoreProduct(p, persona) }))
+      .sort((a, b) => b.score - a.score)
+      .map(({ p, score }) => ({ ...p, _score: score }));
+  }, [activeCategory, persona]);
 
   const filteredVideos = useMemo(() => {
     let list = [...allVideos];
     if (activeCategory !== 'all') {
-      // 비디오에 등장하는 제품의 categoryKey 기준으로 필터
       list = list.filter((v) =>
         v.productIds.some((pid) => {
           const p = products.find((pp) => pp.id === pid);
@@ -145,15 +277,50 @@ export default function DiscoverPage() {
         }),
       );
     }
-    if (skinType) {
-      list = list.sort((a, b) => {
-        const aMatch = a.forSkinTypes.includes(skinType) ? 1 : 0;
-        const bMatch = b.forSkinTypes.includes(skinType) ? 1 : 0;
-        return bMatch - aMatch;
-      });
-    }
-    return list;
-  }, [activeCategory, skinType]);
+    return list
+      .map((v) => ({ v, score: scoreVideo(v, persona) }))
+      .sort((a, b) => b.score - a.score)
+      .map(({ v, score }) => ({ ...v, _score: score }));
+  }, [activeCategory, persona]);
+
+  // ── "팔로우한 크리에이터의 새 영상" ──
+  const followedVideos = useMemo(() => {
+    if (followedCreators.length === 0) return [];
+    return allVideos
+      .filter((v) => followedCreators.includes(v.creatorId))
+      .slice(0, 6);
+  }, [followedCreators]);
+
+  // ── "찜한 제품과 어울리는" ──
+  const wishlistPairings = useMemo(() => {
+    if (wishlist.length === 0) return [];
+    const seedProducts = wishlist
+      .map((id) => getProductById(id))
+      .filter((p): p is Product => !!p);
+    if (seedProducts.length === 0) return [];
+    const seedConcerns = new Set<string>();
+    const seedCategories = new Set<string>();
+    seedProducts.forEach((p) => {
+      (p.concerns ?? []).forEach((c) => seedConcerns.add(c));
+      if (p.categoryKey) seedCategories.add(p.categoryKey);
+    });
+    return products
+      .filter((p) => !wishlist.includes(p.id))
+      .map((p) => {
+        let s = 0;
+        const overlap = (p.concerns ?? []).filter((c) =>
+          seedConcerns.has(c),
+        ).length;
+        s += overlap * 20;
+        // prefer DIFFERENT category to build a routine
+        if (p.categoryKey && !seedCategories.has(p.categoryKey)) s += 12;
+        if (skinType && p.recommendedFor?.includes(skinType)) s += 10;
+        return { p, s };
+      })
+      .sort((a, b) => b.s - a.s)
+      .slice(0, 6)
+      .map(({ p }) => p);
+  }, [wishlist, skinType]);
 
   const popularProducts = useMemo(
     () => [...products].sort((a, b) => b.totalSold - a.totalSold).slice(0, 6),
@@ -163,6 +330,15 @@ export default function DiscoverPage() {
   const info = skinType ? skinTypeMap[skinType] : null;
   const activeCatLabel =
     categories.find((c) => c.id === activeCategory)?.label ?? '';
+
+  // Personalized section heading
+  const pickHeading = useMemo(() => {
+    if (!hasPersona) return `추천 ${activeCatLabel}`.trim();
+    const parts: string[] = [];
+    if (skinType) parts.push(skinType);
+    if (concern && concernLabel[concern]) parts.push(concernLabel[concern]);
+    return `${parts.join(' · ')}을 위한 ${activeCatLabel || '픽'}`;
+  }, [hasPersona, skinType, concern, activeCatLabel]);
 
   return (
     <MobileFrame className="pb-24">
@@ -187,23 +363,47 @@ export default function DiscoverPage() {
         </div>
       </header>
 
-      {/* Section 1: Skin type banner */}
+      {/* Section 1: Personal banner — multi-signal, not just skin type */}
       <section className="px-5 pb-6">
-        {info ? (
-          <Link href="/discover">
-            <div className="rounded-3xl bg-brand-mintBg p-5">
-              <span className="inline-block text-xs font-medium text-brand-mint mb-2">
-                당신의 피부 타입
+        {hasPersona ? (
+          <div className="rounded-3xl bg-brand-mintBg p-5">
+            <div className="flex items-center gap-1.5 mb-2">
+              <Sparkles size={12} className="text-brand-mint" />
+              <span className="text-[11px] font-extrabold text-brand-mint tracking-wide">
+                FOR YOU
               </span>
-              <h3 className="text-2xl font-bold text-text-black mb-1">
-                {info.title}
-              </h3>
-              <p className="text-sm text-text-gray mb-4">{info.subtitle}</p>
-              <div className="flex items-center gap-1 text-sm font-medium text-brand-mint">
-                맞춤 제품 보기 <ChevronRight size={16} />
-              </div>
             </div>
-          </Link>
+            <h3 className="text-[22px] font-extrabold text-text-black leading-tight mb-1">
+              {skinType ?? '당신'}을 위한
+              {concern && concernLabel[concern] ? (
+                <>
+                  <br />
+                  <span>{concernLabel[concern]} 루틴</span>
+                </>
+              ) : (
+                ' 맞춤 루틴'
+              )}
+            </h3>
+            {info && (
+              <p className="text-sm text-text-gray mb-3">{info.subtitle}</p>
+            )}
+            <div className="flex flex-wrap gap-1.5 mb-4">
+              {reasonChips.map((c) => (
+                <span
+                  key={c}
+                  className="inline-flex items-center rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-bold text-text-black"
+                >
+                  {c}
+                </span>
+              ))}
+            </div>
+            <Link
+              href="/test"
+              className="inline-flex items-center gap-1 text-sm font-bold text-brand-mint"
+            >
+              내 프로필 다시 분석 <ChevronRight size={16} />
+            </Link>
+          </div>
         ) : (
           <Link href="/test">
             <div className="rounded-3xl bg-surface-gray p-5">
@@ -245,13 +445,20 @@ export default function DiscoverPage() {
         </div>
       </section>
 
-      {/* Section 3: Filtered product / video grid */}
+      {/* Section 3: Filtered product / video grid (with match badges) */}
       <section className="px-5 mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-text-black">
-            {skinType ? `${skinType}에게 추천하는` : '추천'} {activeCatLabel}
-          </h3>
-          <div className="flex items-center bg-surface-gray rounded-full p-0.5">
+        <div className="flex items-end justify-between mb-2">
+          <div>
+            <h3 className="text-lg font-bold text-text-black leading-tight">
+              {pickHeading}
+            </h3>
+            {hasPersona && reasonChips.length > 0 && (
+              <p className="text-[11px] text-text-gray mt-1">
+                {reasonChips.join(' · ')} 기반으로 골랐어요
+              </p>
+            )}
+          </div>
+          <div className="flex items-center bg-surface-gray rounded-full p-0.5 shrink-0">
             <button
               onClick={() => setViewMode('product')}
               aria-label="상품 보기"
@@ -279,9 +486,13 @@ export default function DiscoverPage() {
 
         {viewMode === 'product' ? (
           filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 mt-3">
               {filteredProducts.map((p) => (
-                <DiscoverProductCard key={p.id} product={p} />
+                <DiscoverProductCard
+                  key={p.id}
+                  product={p}
+                  matchScore={hasPersona ? p._score : undefined}
+                />
               ))}
             </div>
           ) : (
@@ -292,9 +503,13 @@ export default function DiscoverPage() {
             </div>
           )
         ) : filteredVideos.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 mt-3">
             {filteredVideos.map((v) => (
-              <DiscoverVideoCard key={v.id} video={v} />
+              <DiscoverVideoCard
+                key={v.id}
+                video={v}
+                matchScore={hasPersona ? v._score : undefined}
+              />
             ))}
           </div>
         ) : (
@@ -305,6 +520,60 @@ export default function DiscoverPage() {
           </div>
         )}
       </section>
+
+      {/* Section 3.5: Followed creators' new uploads */}
+      {followedVideos.length > 0 && (
+        <section className="mb-8">
+          <div className="flex items-center justify-between px-5 mb-3">
+            <div>
+              <h3 className="text-lg font-bold text-text-black leading-tight">
+                팔로우한 크리에이터의 새 영상
+              </h3>
+              <p className="text-[11px] text-text-gray mt-0.5">
+                {followedCreators.length}명을 팔로우하고 있어요
+              </p>
+            </div>
+            <span className="text-sm text-text-gray flex items-center">
+              전체 <ChevronRight size={14} className="inline" />
+            </span>
+          </div>
+          <div className="overflow-x-auto scrollbar-hide">
+            <div className="flex gap-3 px-5">
+              {followedVideos.map((v) => (
+                <div key={v.id} className="shrink-0 w-[150px]">
+                  <DiscoverVideoCard video={v} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Section 3.6: Pairings for wishlisted items */}
+      {wishlistPairings.length > 0 && (
+        <section className="mb-8">
+          <div className="flex items-center justify-between px-5 mb-3">
+            <div>
+              <h3 className="text-lg font-bold text-text-black leading-tight flex items-center gap-1.5">
+                <Heart size={15} className="text-brand-mint" fill="currentColor" />
+                찜한 제품과 어울리는
+              </h3>
+              <p className="text-[11px] text-text-gray mt-0.5">
+                찜한 {wishlist.length}개와 함께 쓰면 좋아요
+              </p>
+            </div>
+          </div>
+          <div className="overflow-x-auto scrollbar-hide">
+            <div className="flex gap-3 px-5">
+              {wishlistPairings.map((p) => (
+                <div key={p.id} className="shrink-0 w-[140px]">
+                  <DiscoverProductCard product={p} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Section 4: Concerns grid */}
       <section className="px-5 mb-8">

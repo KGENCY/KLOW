@@ -14,8 +14,8 @@ const UPSELL = {
   name: '데일리 톤업 선크림 SPF50+',
   image:
     'https://images.unsplash.com/photo-1556228720-da4e85bc6c63?w=800&q=80',
-  price: 29000,
-  discountPrice: 26000,
+  price: 22,
+  discountPrice: 20,
 };
 
 export default function CartPage() {
@@ -134,9 +134,9 @@ export default function CartPage() {
           <p className="text-[12px] text-text-gray mt-1.5">
             슈퍼겐 트리플 자생 케어 3종 세트가{' '}
             <span className="font-bold text-text-black">
-              {droasislabBundle.bundlePrice.toLocaleString()}원
+              ${droasislabBundle.bundlePrice.toLocaleString()}
             </span>{' '}
-            (3만원 절약)
+            (${droasislabBundle.savedAmount} 절약)
           </p>
         </div>
       )}
@@ -198,7 +198,7 @@ export default function CartPage() {
                     </button>
                   </div>
                   <p className="text-[14px] font-extrabold text-text-black">
-                    {(p.salePrice * item.quantity).toLocaleString()}원
+                    ${(p.salePrice * item.quantity).toLocaleString()}
                   </p>
                 </div>
               </div>
@@ -212,16 +212,16 @@ export default function CartPage() {
         <div className="bg-surface-gray rounded-2xl p-4 space-y-2">
           <div className="flex justify-between text-[13px] text-text-gray">
             <span>상품 금액</span>
-            <span>{originalTotal.toLocaleString()}원</span>
+            <span>${originalTotal.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-[13px] text-brand-coral font-semibold">
             <span>할인</span>
-            <span>-{saved.toLocaleString()}원</span>
+            <span>-${saved.toLocaleString()}</span>
           </div>
           <div className="border-t border-surface-line pt-2 flex justify-between items-baseline">
             <span className="text-[14px] font-bold">결제 예정</span>
             <span className="text-[20px] font-extrabold tracking-tight">
-              {total.toLocaleString()}원
+              ${total.toLocaleString()}
             </span>
           </div>
         </div>
@@ -234,7 +234,7 @@ export default function CartPage() {
           onClick={handleCheckout}
           className="w-full bg-brand-mint text-white rounded-full py-4 font-extrabold text-[16px] shadow-[0_10px_28px_rgba(62,226,176,0.4)]"
         >
-          {total.toLocaleString()}원 결제하기
+          ${total.toLocaleString()} 결제하기
         </motion.button>
       </div>
 
@@ -250,13 +250,12 @@ export default function CartPage() {
               className="fixed inset-0 bg-black/50 z-40"
             />
             <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
+              initial={{ opacity: 0, scale: 0.92, x: '-50%', y: '-50%' }}
+              animate={{ opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
+              exit={{ opacity: 0, scale: 0.92, x: '-50%', y: '-50%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-              className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white rounded-t-3xl z-50 p-6 pb-8"
+              className="fixed top-1/2 left-1/2 w-[calc(100%-40px)] max-w-[420px] bg-white rounded-3xl z-50 p-6 pb-7 shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
             >
-              <div className="w-10 h-1 bg-surface-line rounded-full mx-auto mb-5" />
               <p className="text-[11px] text-brand-mint font-extrabold tracking-wider">
                 LAST STEP · 함께 쓰면 좋아요
               </p>
@@ -285,10 +284,10 @@ export default function CartPage() {
                   </p>
                   <div className="flex items-baseline gap-1.5 mt-1">
                     <span className="text-text-light text-[11px] line-through">
-                      {UPSELL.price.toLocaleString()}
+                      ${UPSELL.price.toLocaleString()}
                     </span>
                     <span className="text-brand-coral text-[14px] font-extrabold">
-                      +3,000원 추가 할인
+                      +${UPSELL.price - UPSELL.discountPrice} 추가 할인
                     </span>
                   </div>
                 </div>

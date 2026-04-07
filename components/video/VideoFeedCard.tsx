@@ -195,7 +195,7 @@ export default function VideoFeedCard({
                     </span>
                     <span className="text-[11px] font-extrabold text-brand-mint flex items-center gap-0.5">
                       <ShoppingBag size={10} />
-                      {p.salePrice.toLocaleString()}
+                      ${p.salePrice.toLocaleString()}
                     </span>
                   </div>
                 </motion.div>

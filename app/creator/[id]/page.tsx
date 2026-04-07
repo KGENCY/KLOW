@@ -350,25 +350,25 @@ export default function CreatorDetail() {
 
               <div className="mt-3 flex items-baseline gap-2">
                 <span className="text-[13px] text-text-light line-through font-semibold">
-                  {activeRoutine.originalTotal.toLocaleString()}원
+                  ${activeRoutine.originalTotal.toLocaleString()}
                 </span>
                 <span className="text-[11px] font-extrabold text-brand-coral">
                   −{activeRoutine.savedPercent}%
                 </span>
               </div>
 
-              <div className="flex items-baseline gap-2 mt-1">
+              <div className="flex items-baseline gap-1 mt-1">
+                <span className="text-[20px] font-extrabold text-text-black">
+                  $
+                </span>
                 <span className="text-[32px] font-extrabold text-text-black tracking-tight">
                   {activeRoutine.bundlePrice.toLocaleString()}
-                </span>
-                <span className="text-[16px] font-extrabold text-text-black">
-                  원
                 </span>
               </div>
 
               <div className="mt-3 inline-flex items-center gap-1 bg-brand-mintBg rounded-full px-2.5 py-1">
                 <span className="text-[11px] font-extrabold text-brand-mint">
-                  {activeRoutine.savedAmount.toLocaleString()}원 절약
+                  ${activeRoutine.savedAmount.toLocaleString()} 절약
                 </span>
               </div>
             </div>
@@ -425,7 +425,7 @@ export default function CreatorDetail() {
                   {p.name}
                 </p>
                 <p className="text-[13px] font-extrabold text-text-black mt-1">
-                  {p.salePrice.toLocaleString()}원
+                  ${p.salePrice.toLocaleString()}
                 </p>
               </button>
             ))}

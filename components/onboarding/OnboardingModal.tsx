@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Check, Search, Sparkles, X } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
@@ -12,7 +13,11 @@ import {
   type Continent,
   type Country,
 } from '@/data/countries';
-import { products as MOCK_PRODUCTS, creators as MOCK_CREATORS } from '@/data/mock';
+import {
+  products as MOCK_PRODUCTS,
+  creators as MOCK_CREATORS,
+  FEED_THEMES,
+} from '@/data/mock';
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -181,6 +186,7 @@ const CONCERN: CardOption[] = [
 // ─────────────────────────────────────────────────────────
 export default function OnboardingModal({ onClose }: { onClose: () => void }) {
   const setOnboarding = useAppStore((s) => s.setOnboarding);
+  const router = useRouter();
 
   const [stepIdx, setStepIdx] = useState(0);
   const [country, setCountry] = useState<string | null>(null);
@@ -228,9 +234,14 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
         skinType: skin!,
         concern: concern!,
       });
+      // Map the chosen care concern → matching feed theme pill, then jump
+      // straight into the feed tab with that pill pre-selected.
+      const matched = FEED_THEMES.find((t) => t.concernId === concern);
+      const themeQuery = matched ? `?theme=${matched.id}` : '';
       setTimeout(() => {
         setCommitting(false);
         onClose();
+        router.push(`/feed${themeQuery}`);
       }, 1100);
     }
   };

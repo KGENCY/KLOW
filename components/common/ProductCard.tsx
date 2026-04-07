@@ -29,7 +29,7 @@ export default function ProductCard({ product }: { product: Product }) {
             </span>
           )}
           <span className="text-text-black text-[14px] font-bold">
-            {product.salePrice.toLocaleString()}원
+            ${product.salePrice.toLocaleString()}
           </span>
         </div>
       </div>
