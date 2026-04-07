@@ -10,7 +10,6 @@ import RoutineStepCard from '@/components/creator/RoutineStepCard';
 import HeroVideo from '@/components/creator/HeroVideo';
 import RoutineTabs from '@/components/creator/RoutineTabs';
 import SocialLinks from '@/components/creator/SocialLinks';
-import VideoClipModal from '@/components/product/VideoClipModal';
 import CountdownBar from '@/components/common/CountdownBar';
 import { getCreatorById, getProductById, Product } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
@@ -26,9 +25,6 @@ export default function CreatorDetail() {
   const resetSelection = useAppStore((s) => s.resetSelection);
 
   const [activeRoutineId, setActiveRoutineId] = useState<string>('');
-  const [clipOpen, setClipOpen] = useState(false);
-  const [clipSrc, setClipSrc] = useState<string | null>(null);
-  const [clipTitle, setClipTitle] = useState('');
 
   const activeRoutine = useMemo(() => {
     if (!creator) return undefined;
@@ -89,12 +85,6 @@ export default function CreatorDetail() {
       creator.id,
     );
     router.push('/cart');
-  };
-
-  const openClip = (p: Product) => {
-    setClipSrc(p.videoClipUrl);
-    setClipTitle(p.name);
-    setClipOpen(true);
   };
 
   return (
@@ -158,15 +148,14 @@ export default function CreatorDetail() {
 
       <CountdownBar />
 
-      {/* Story */}
+      {/* Routine video */}
       <section className="px-5 pt-6">
-        <div className="bg-surface-gray rounded-3xl p-5 relative">
-          <div className="absolute top-3 left-5 text-brand-mint text-[36px] font-serif leading-none">
-            “
-          </div>
-          <p className="text-[14px] text-text-black leading-relaxed pt-5 pl-2">
-            {creator.story}
-          </p>
+        <div className="relative w-full aspect-[9/12] rounded-3xl overflow-hidden bg-black">
+          <HeroVideo
+            src={creator.heroVideoUrl}
+            poster={creator.heroImage}
+            alt={`${creator.name} 루틴 영상`}
+          />
         </div>
       </section>
 
@@ -203,14 +192,7 @@ export default function CreatorDetail() {
             transition={{ duration: 0.28 }}
             className="px-5 pt-5"
           >
-            <h2 className="text-[20px] font-extrabold tracking-tight text-text-black leading-snug">
-              {activeRoutine.title}
-            </h2>
-            <p className="text-[13px] text-text-gray mt-1">
-              {activeRoutine.subtitle} · {activeRoutine.description}
-            </p>
-
-            <div className="mt-7 space-y-6">
+            <div className="space-y-6">
               {routineProducts.map((p, i) => (
                 <RoutineStepCard
                   key={p.id}
@@ -219,7 +201,6 @@ export default function CreatorDetail() {
                   isLast={i === routineProducts.length - 1}
                   selected={isProductSelected(p.id)}
                   onToggleSelect={() => toggleProduct(p.id)}
-                  onPlayClip={() => openClip(p)}
                 />
               ))}
             </div>
@@ -289,12 +270,6 @@ export default function CreatorDetail() {
         </div>
       </motion.div>
 
-      <VideoClipModal
-        open={clipOpen}
-        onClose={() => setClipOpen(false)}
-        src={clipSrc}
-        title={clipTitle}
-      />
     </MobileFrame>
   );
 }

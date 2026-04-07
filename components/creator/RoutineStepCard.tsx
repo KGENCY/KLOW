@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Sparkles, Play, Check } from 'lucide-react';
+import { Sparkles, Check } from 'lucide-react';
 import { Product } from '@/data/mock';
 import StockBadge from '@/components/product/StockBadge';
 
@@ -13,14 +13,12 @@ export default function RoutineStepCard({
   isLast,
   selected,
   onToggleSelect,
-  onPlayClip,
 }: {
   product: Product;
   index: number;
   isLast: boolean;
   selected: boolean;
   onToggleSelect: () => void;
-  onPlayClip: () => void;
 }) {
   const router = useRouter();
 
@@ -105,22 +103,6 @@ export default function RoutineStepCard({
                     className="object-cover"
                     sizes="96px"
                   />
-                  {product.videoClipUrl && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onPlayClip();
-                      }}
-                      aria-label="미리 보기"
-                      className="absolute bottom-1.5 right-1.5 w-7 h-7 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow"
-                    >
-                      <Play
-                        size={12}
-                        className="text-text-black ml-0.5"
-                        fill="currentColor"
-                      />
-                    </button>
-                  )}
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col justify-between py-1">
                   <div>
@@ -153,15 +135,17 @@ export default function RoutineStepCard({
               </div>
             </div>
 
-            {/* Tip bubble */}
-            <div className="mx-3 mb-3 mt-1">
-              <div className="bg-brand-mintBg rounded-2xl p-3 relative">
-                <div className="absolute -top-1.5 left-6 w-3 h-3 bg-brand-mintBg rotate-45" />
-                <p className="text-[12.5px] text-text-black leading-relaxed relative">
-                  <span className="font-bold text-brand-mint">TIP. </span>
-                  {product.tip}
-                </p>
-              </div>
+            {/* Individual purchase button */}
+            <div className="px-3 pb-3">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goPdp();
+                }}
+                className="w-full py-2.5 rounded-full border border-surface-line text-[12.5px] font-bold text-text-black hover:bg-surface-gray transition-colors"
+              >
+                개별 구매하기
+              </button>
             </div>
           </div>
         </div>
