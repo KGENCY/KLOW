@@ -1,18 +1,35 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, Heart, Share2, BadgeCheck, Sparkles } from 'lucide-react';
+import {
+  ChevronLeft,
+  Heart,
+  Share2,
+  BadgeCheck,
+  Play,
+  Users,
+  Droplets,
+  Instagram,
+  ShoppingBag,
+  Sun,
+  Moon,
+} from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import RoutineStepCard from '@/components/creator/RoutineStepCard';
-import HeroVideo from '@/components/creator/HeroVideo';
-import RoutineTabs from '@/components/creator/RoutineTabs';
-import SocialLinks from '@/components/creator/SocialLinks';
-import CountdownBar from '@/components/common/CountdownBar';
-import { getCreatorById, getProductById, Product } from '@/data/mock';
+import {
+  getCreatorById,
+  getProductById,
+  getVideosByCreator,
+  Product,
+  Routine,
+} from '@/data/mock';
+import { getCountryByCode } from '@/data/countries';
 import { useAppStore } from '@/store/useAppStore';
+
+type RoutineKind = 'morning' | 'evening';
 
 export default function CreatorDetail() {
   const router = useRouter();
@@ -20,33 +37,42 @@ export default function CreatorDetail() {
   const creator = getCreatorById(params.id);
 
   const addToCart = useAppStore((s) => s.addToCart);
-  const selectedProducts = useAppStore((s) => s.selectedProducts);
-  const toggleProduct = useAppStore((s) => s.toggleProduct);
-  const resetSelection = useAppStore((s) => s.resetSelection);
+  const userSkinType = useAppStore((s) => s.skinType);
 
-  const [activeRoutineId, setActiveRoutineId] = useState<string>('');
+  const [activeKind, setActiveKind] = useState<RoutineKind>('morning');
 
-  const activeRoutine = useMemo(() => {
-    if (!creator) return undefined;
-    return (
-      creator.routines.find((r) => r.id === activeRoutineId) ??
-      creator.routines.find((r) => r.timeOfDay === 'morning') ??
-      creator.routines[0]
+  const creatorVideos = useMemo(
+    () => (creator ? getVideosByCreator(creator.id) : []),
+    [creator],
+  );
+
+  const morningRoutine = creator?.routines.find(
+    (r) => r.timeOfDay === 'morning',
+  );
+  const eveningRoutine = creator?.routines.find(
+    (r) => r.timeOfDay === 'evening',
+  );
+
+  const activeRoutine: Routine | undefined =
+    activeKind === 'morning' ? morningRoutine : eveningRoutine;
+
+  // 활성 루틴에 없는 다른 판매 제품
+  const otherProducts: Product[] = useMemo(() => {
+    if (!creator) return [];
+    const activeIds = new Set(activeRoutine?.products ?? []);
+    const seen = new Set<string>();
+    const out: Product[] = [];
+    creator.routines.forEach((r) =>
+      r.products.forEach((pid) => {
+        if (!activeIds.has(pid) && !seen.has(pid)) {
+          seen.add(pid);
+          const p = getProductById(pid);
+          if (p) out.push(p);
+        }
+      }),
     );
-  }, [creator, activeRoutineId]);
-
-  // Initialize active routine + selection on mount / route change
-  useEffect(() => {
-    if (!creator) return;
-    const initial =
-      creator.routines.find((r) => r.timeOfDay === 'morning') ??
-      creator.routines[0];
-    if (initial) {
-      setActiveRoutineId(initial.id);
-      resetSelection(initial.products);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [creator?.id]);
+    return out;
+  }, [creator, activeRoutine]);
 
   if (!creator) {
     return (
@@ -58,218 +84,398 @@ export default function CreatorDetail() {
     );
   }
 
+  const country = getCountryByCode(creator.country);
+  const isSameSkinType =
+    !!userSkinType && userSkinType === creator.skinType;
+
   const routineProducts: Product[] = (activeRoutine?.products ?? [])
     .map((id) => getProductById(id))
     .filter(Boolean) as Product[];
 
-  const isProductSelected = (pid: string) => selectedProducts[pid] ?? true;
-  const selectedList = routineProducts.filter((p) => isProductSelected(p.id));
-  const allSelected =
-    selectedList.length === routineProducts.length &&
-    routineProducts.length > 0;
-
-  const individualTotal = selectedList.reduce((s, p) => s + p.salePrice, 0);
-  const bundleTotal = activeRoutine?.bundlePrice ?? individualTotal;
-  const displayedTotal = allSelected ? bundleTotal : individualTotal;
-
-  const handleTabChange = (id: string) => {
-    setActiveRoutineId(id);
-    const r = creator.routines.find((x) => x.id === id);
-    if (r) resetSelection(r.products);
+  const handleAddToCart = () => {
+    if (routineProducts.length === 0) return;
+    addToCart(routineProducts.map((p) => p.id), creator.id);
   };
 
-  const handleAdd = () => {
-    if (selectedList.length === 0) return;
-    addToCart(
-      selectedList.map((p) => p.id),
-      creator.id,
-    );
+  const handleBuyNow = () => {
+    if (routineProducts.length === 0) return;
+    addToCart(routineProducts.map((p) => p.id), creator.id);
     router.push('/cart');
   };
 
+  const tabs: { kind: RoutineKind; label: string; icon: typeof Sun; routine?: Routine }[] = [
+    { kind: 'morning', label: '아침 루틴', icon: Sun, routine: morningRoutine },
+    { kind: 'evening', label: '저녁 루틴', icon: Moon, routine: eveningRoutine },
+  ].filter((t) => !!t.routine) as any;
+
   return (
     <MobileFrame className="pb-32">
-      {/* Hero */}
-      <section className="relative w-full h-[520px]">
-        <HeroVideo
-          src={creator.heroVideoUrl}
-          poster={creator.heroImage}
-          alt={creator.name}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/85 pointer-events-none" />
+      {/* ─────────────────────────────────────────────
+          HERO — 깔끔한 프로필
+         ───────────────────────────────────────────── */}
+      <header className="flex items-center justify-between px-5 pt-5">
+        <button
+          onClick={() => router.back()}
+          className="w-10 h-10 rounded-full bg-surface-gray flex items-center justify-center"
+        >
+          <ChevronLeft size={20} className="text-text-black" />
+        </button>
+        <button className="w-10 h-10 rounded-full bg-surface-gray flex items-center justify-center">
+          <Share2 size={18} className="text-text-black" />
+        </button>
+      </header>
 
-        <header className="absolute top-0 inset-x-0 flex items-center justify-between px-5 pt-5 z-10">
-          <button
-            onClick={() => router.back()}
-            className="w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center"
-          >
-            <ChevronLeft size={20} className="text-white" />
-          </button>
-          <div className="flex gap-2">
-            <button className="w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
-              <Heart size={18} className="text-white" />
-            </button>
-            <button className="w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
-              <Share2 size={18} className="text-white" />
-            </button>
+      <section className="px-5 pt-4">
+        <div className="flex items-start gap-4">
+          <div className="relative w-[88px] h-[88px] rounded-full overflow-hidden flex-shrink-0 ring-4 ring-brand-mintBg">
+            <Image
+              src={creator.profileImage}
+              alt={creator.name}
+              fill
+              className="object-cover"
+              sizes="88px"
+              priority
+            />
           </div>
-        </header>
 
-        {/* Profile bottom */}
-        <div className="absolute inset-x-0 bottom-0 px-5 pb-6 text-white z-10">
-          <div className="flex items-end gap-3">
-            <div className="relative w-16 h-16 rounded-full overflow-hidden ring-4 ring-white/30 flex-shrink-0">
-              <Image
-                src={creator.profileImage}
-                alt={creator.name}
-                fill
-                className="object-cover"
-                sizes="64px"
-              />
-            </div>
-            <div className="flex-1 pb-1 min-w-0">
-              <p className="text-[11px] opacity-80">{creator.handle}</p>
-              <h1 className="text-[24px] font-extrabold tracking-tight leading-tight">
+          <div className="flex-1 min-w-0 pt-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h1 className="text-[22px] font-extrabold tracking-tight text-text-black leading-tight">
                 {creator.name}
               </h1>
-              <p className="text-[12px] opacity-90 mt-0.5">
-                팔로워 {creator.followers} · {creator.skinType}
-              </p>
+              {creator.isReal && (
+                <BadgeCheck size={18} className="text-brand-mint" />
+              )}
             </div>
-            <div className="flex flex-col items-end gap-2 pb-1">
-              <SocialLinks
-                instagram={creator.instagram}
-                tiktok={creator.tiktok}
-              />
+            <p className="text-[12px] text-text-gray font-semibold mt-0.5">
+              {creator.handle}
+            </p>
+
+            <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+              {country && (
+                <span className="inline-flex items-center gap-1 bg-surface-gray rounded-full px-2.5 py-1 text-[11px] font-bold text-text-black">
+                  <span className="text-[13px] leading-none">
+                    {country.flag}
+                  </span>
+                  {country.name}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 bg-surface-gray rounded-full px-2.5 py-1 text-[11px] font-bold text-text-black">
+                <Users size={11} />
+                {creator.followers}
+              </span>
+              <span className="inline-flex items-center gap-1 bg-brand-mintBg rounded-full px-2.5 py-1 text-[11px] font-bold text-brand-mint">
+                <Droplets size={11} />
+                {creator.skinType}
+              </span>
             </div>
           </div>
         </div>
-      </section>
 
-      <CountdownBar />
-
-      {/* Routine video */}
-      <section className="px-5 pt-6">
-        <div className="relative w-full aspect-[9/12] rounded-3xl overflow-hidden bg-black">
-          <HeroVideo
-            src={creator.heroVideoUrl}
-            poster={creator.heroImage}
-            alt={`${creator.name} 루틴 영상`}
-          />
-        </div>
-      </section>
-
-      {/* Routine tabs */}
-      <section className="px-5 pt-8">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="text-[11px] text-brand-mint font-extrabold tracking-wider">
-            ROUTINE · {creator.routines.length}개
-          </span>
-          {creator.isReal && (
-            <span className="inline-flex items-center gap-1 bg-brand-mintBg px-2 py-0.5 rounded-full">
-              <BadgeCheck size={11} className="text-brand-mint" />
-              <span className="text-[10px] font-bold text-text-black">
-                실제 판매 중
-              </span>
+        {/* 같은 피부타입 매칭 + 관심사 태그 */}
+        <div className="mt-4 flex items-center gap-2 flex-wrap">
+          {isSameSkinType && (
+            <span className="inline-flex items-center gap-1 bg-brand-mint text-white rounded-full px-3 py-1.5 text-[11px] font-extrabold">
+              <Sparkle />
+              나랑 같은 {creator.skinType}
             </span>
           )}
+          {creator.matchTags.slice(0, 3).map((t) => (
+            <span
+              key={t}
+              className="text-[11px] font-bold text-text-gray bg-surface-gray rounded-full px-2.5 py-1.5"
+            >
+              {t}
+            </span>
+          ))}
         </div>
-        <RoutineTabs
-          routines={creator.routines}
-          activeId={activeRoutine?.id ?? ''}
-          onChange={handleTabChange}
-        />
+
+        {/* 소셜 */}
+        <div className="mt-4 flex items-center gap-2">
+          {creator.instagram && (
+            <a
+              href={creator.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 rounded-full border border-surface-line text-[12px] font-bold text-text-black"
+            >
+              <Instagram size={14} />
+              인스타그램
+            </a>
+          )}
+          {creator.tiktok && (
+            <a
+              href={creator.tiktok}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 rounded-full border border-surface-line text-[12px] font-bold text-text-black"
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43V8.84a8.16 8.16 0 0 0 4.77 1.52V6.93a4.85 4.85 0 0 1-1.84-.24z" />
+              </svg>
+              틱톡
+            </a>
+          )}
+        </div>
       </section>
 
-      {/* Routine content */}
+      {/* ─────────────────────────────────────────────
+          CREATOR VIDEOS
+         ───────────────────────────────────────────── */}
+      {creatorVideos.length > 0 && (
+        <section className="pt-8">
+          <div className="px-5 mb-3">
+            <span className="text-[11px] text-brand-mint font-extrabold tracking-wider">
+              CREATOR REELS · {creatorVideos.length}
+            </span>
+            <h2 className="text-[15px] font-extrabold text-text-black mt-0.5">
+              {creator.name}님이 직접 보여드려요
+            </h2>
+          </div>
+          <div className="flex gap-2.5 overflow-x-auto px-5 pb-1 no-scrollbar">
+            {creatorVideos.map((v) => (
+              <button
+                key={v.id}
+                onClick={() => router.push(`/videos?v=${v.id}`)}
+                className="relative flex-shrink-0 w-[140px] aspect-[9/14] rounded-2xl overflow-hidden bg-surface-gray"
+              >
+                <Image
+                  src={v.thumbnailUrl}
+                  alt={v.title}
+                  fill
+                  className="object-cover"
+                  sizes="140px"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-full bg-white/95 flex items-center justify-center shadow-lg">
+                    <Play
+                      size={18}
+                      className="text-text-black ml-0.5"
+                      fill="currentColor"
+                    />
+                  </div>
+                </div>
+                <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-black/55 backdrop-blur text-[9px] font-bold text-white">
+                  {v.durationSec}s
+                </div>
+                <div className="absolute inset-x-0 bottom-0 p-2.5">
+                  <p className="text-[11px] font-bold text-white leading-tight line-clamp-2">
+                    {v.title}
+                  </p>
+                  <p className="text-[9px] text-white/80 mt-0.5">
+                    조회 {(v.views / 1000).toFixed(0)}K
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ─────────────────────────────────────────────
+          ROUTINE TABS — 가로 두 칸 (아침 / 저녁)
+         ───────────────────────────────────────────── */}
+      <section className="px-5 pt-10">
+        <div className="grid grid-cols-2 gap-2 p-1 bg-surface-gray rounded-2xl">
+          {tabs.map((t) => {
+            const active = t.kind === activeKind;
+            const Icon = t.icon;
+            return (
+              <motion.button
+                key={t.kind}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => setActiveKind(t.kind)}
+                className={`relative h-12 rounded-xl flex items-center justify-center gap-1.5 transition-colors ${
+                  active
+                    ? 'bg-white shadow-sm text-text-black'
+                    : 'text-text-gray'
+                }`}
+              >
+                <Icon
+                  size={15}
+                  className={
+                    active
+                      ? t.kind === 'morning'
+                        ? 'text-amber-500'
+                        : 'text-indigo-500'
+                      : 'text-text-gray'
+                  }
+                />
+                <span className="text-[13px] font-extrabold">{t.label}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────
+          ROUTINE CONTENT
+         ───────────────────────────────────────────── */}
       <AnimatePresence mode="wait">
         {activeRoutine && (
           <motion.section
             key={activeRoutine.id}
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 16 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.28 }}
-            className="px-5 pt-5"
+            exit={{ opacity: 0, x: -16 }}
+            transition={{ duration: 0.25 }}
+            className="px-5 pt-6"
           >
-            <div className="space-y-6">
+            <p className="text-[12px] text-text-gray font-semibold">
+              {activeRoutine.subtitle} · {routineProducts.length}단계
+            </p>
+
+            <div className="mt-5 space-y-6">
               {routineProducts.map((p, i) => (
                 <RoutineStepCard
                   key={p.id}
                   product={p}
                   index={i}
                   isLast={i === routineProducts.length - 1}
-                  selected={isProductSelected(p.id)}
-                  onToggleSelect={() => toggleProduct(p.id)}
                 />
               ))}
             </div>
 
-            {/* Bundle save callout */}
-            <div className="mt-8 bg-gradient-to-br from-brand-mint to-emerald-400 rounded-3xl p-5 text-white">
-              <p className="text-[12px] font-bold opacity-90">
-                전체로 함께 사면
+            {/* Bundle pricing — 가격 강조 */}
+            <div className="mt-8 bg-white border border-brand-mint/40 rounded-3xl p-5">
+              <p className="text-[11px] font-extrabold text-brand-mint tracking-wider">
+                ROUTINE BUNDLE · {routineProducts.length}개 함께
               </p>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-[28px] font-extrabold">
-                  {activeRoutine.savedAmount.toLocaleString()}원
+
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-[13px] text-text-light line-through font-semibold">
+                  {activeRoutine.originalTotal.toLocaleString()}원
                 </span>
-                <span className="text-[14px] font-bold opacity-90">절약</span>
+                <span className="text-[11px] font-extrabold text-brand-coral">
+                  −{activeRoutine.savedPercent}%
+                </span>
               </div>
-              <p className="text-[12px] mt-1 opacity-90">
-                낱개 {activeRoutine.originalTotal.toLocaleString()}원 → 루틴가{' '}
-                {activeRoutine.bundlePrice.toLocaleString()}원
-              </p>
+
+              <div className="flex items-baseline gap-2 mt-1">
+                <span className="text-[32px] font-extrabold text-text-black tracking-tight">
+                  {activeRoutine.bundlePrice.toLocaleString()}
+                </span>
+                <span className="text-[16px] font-extrabold text-text-black">
+                  원
+                </span>
+              </div>
+
+              <div className="mt-3 inline-flex items-center gap-1 bg-brand-mintBg rounded-full px-2.5 py-1">
+                <span className="text-[11px] font-extrabold text-brand-mint">
+                  {activeRoutine.savedAmount.toLocaleString()}원 절약
+                </span>
+              </div>
             </div>
           </motion.section>
         )}
       </AnimatePresence>
 
-      {/* Sticky bottom bar */}
+      {/* ─────────────────────────────────────────────
+          OTHER PRODUCTS
+         ───────────────────────────────────────────── */}
+      {otherProducts.length > 0 && (
+        <section className="pt-10">
+          <div className="px-5 mb-3">
+            <span className="text-[11px] text-brand-mint font-extrabold tracking-wider">
+              ALSO SELLING
+            </span>
+            <h2 className="text-[15px] font-extrabold text-text-black mt-0.5">
+              {creator.name}님이 함께 판매하는 제품
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 gap-3 px-5">
+            {otherProducts.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => router.push(`/product/${p.id}`)}
+                className="text-left"
+              >
+                <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-surface-gray">
+                  <Image
+                    src={p.image}
+                    alt={p.name}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 480px) 50vw, 240px"
+                  />
+                  {p.videoClipUrl && (
+                    <div className="absolute top-2 left-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/65 backdrop-blur">
+                      <Play size={9} className="text-white" fill="white" />
+                      <span className="text-[9px] font-bold text-white">
+                        영상
+                      </span>
+                    </div>
+                  )}
+                  {p.discount > 0 && (
+                    <div className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-md bg-brand-mint text-white text-[10px] font-extrabold">
+                      {p.discount}%
+                    </div>
+                  )}
+                </div>
+                <p className="text-[10px] text-text-gray font-bold mt-2">
+                  {p.brand}
+                </p>
+                <p className="text-[12px] font-semibold text-text-black leading-tight line-clamp-2 mt-0.5">
+                  {p.name}
+                </p>
+                <p className="text-[13px] font-extrabold text-text-black mt-1">
+                  {p.salePrice.toLocaleString()}원
+                </p>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ─────────────────────────────────────────────
+          STICKY BOTTOM — 하트 | 담기 | 바로구매
+         ───────────────────────────────────────────── */}
       <motion.div
         initial={{ y: 80, x: '-50%' }}
         animate={{ y: 0, x: '-50%' }}
         transition={{ delay: 0.2, type: 'spring', stiffness: 200, damping: 22 }}
         className="fixed bottom-0 left-1/2 w-full max-w-[480px] bg-white border-t border-surface-line z-30"
       >
-        <div className="px-5 py-3.5">
-          {!allSelected && selectedList.length > 0 && (
-            <div className="mb-2 flex items-center gap-1 text-[11px] font-bold text-brand-mint">
-              <Sparkles size={11} />
-              전체 선택 시 추가{' '}
-              {(individualTotal - bundleTotal > 0
-                ? individualTotal - bundleTotal
-                : 0
-              ).toLocaleString()}
-              원 할인
-            </div>
-          )}
-          <div className="flex items-center gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="text-[11px] text-text-gray font-semibold">
-                선택 {selectedList.length}개{' '}
-                {allSelected && (
-                  <span className="text-brand-mint">· 루틴가 적용</span>
-                )}
-              </p>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-text-black text-[20px] font-extrabold tracking-tight">
-                  {displayedTotal.toLocaleString()}원
-                </span>
-              </div>
-            </div>
-            <motion.button
-              whileTap={{ scale: 0.96 }}
-              onClick={handleAdd}
-              disabled={selectedList.length === 0}
-              className="bg-brand-mint disabled:bg-surface-line disabled:text-text-light text-white rounded-full px-6 py-3.5 font-extrabold text-[14px] shadow-[0_8px_20px_rgba(62,226,176,0.35)] whitespace-nowrap"
-            >
-              담기 →
-            </motion.button>
-          </div>
+        <div className="px-4 py-3 flex items-center gap-2">
+          <button
+            aria-label="찜"
+            className="w-12 h-12 rounded-2xl border border-surface-line flex items-center justify-center flex-shrink-0"
+          >
+            <Heart size={20} className="text-text-black" />
+          </button>
+          <motion.button
+            whileTap={{ scale: 0.96 }}
+            onClick={handleAddToCart}
+            className="h-12 px-4 rounded-2xl border border-surface-line flex items-center justify-center gap-1.5 flex-shrink-0"
+          >
+            <ShoppingBag size={16} className="text-text-black" />
+            <span className="text-[12px] font-extrabold text-text-black">
+              담기
+            </span>
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            onClick={handleBuyNow}
+            className="flex-1 h-12 rounded-2xl bg-brand-mint text-white font-extrabold text-[14px] shadow-[0_8px_20px_rgba(62,226,176,0.35)]"
+          >
+            바로구매
+          </motion.button>
         </div>
       </motion.div>
-
     </MobileFrame>
+  );
+}
+
+function Sparkle() {
+  return (
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 0l2.4 8.4L24 12l-9.6 3.6L12 24l-2.4-8.4L0 12l9.6-3.6L12 0z" />
+    </svg>
   );
 }

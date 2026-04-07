@@ -3,24 +3,25 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Sparkles, Check } from 'lucide-react';
+import { Sparkles, Heart, ShoppingBag } from 'lucide-react';
 import { Product } from '@/data/mock';
 import StockBadge from '@/components/product/StockBadge';
+import { useAppStore } from '@/store/useAppStore';
 
 export default function RoutineStepCard({
   product,
   index,
   isLast,
-  selected,
-  onToggleSelect,
 }: {
   product: Product;
   index: number;
   isLast: boolean;
-  selected: boolean;
-  onToggleSelect: () => void;
 }) {
   const router = useRouter();
+  const addToCart = useAppStore((s) => s.addToCart);
+  const toggleWishlist = useAppStore((s) => s.toggleWishlist);
+  const wishlist = useAppStore((s) => s.wishlist);
+  const isWished = wishlist.includes(product.id);
 
   const goPdp = () => router.push(`/product/${product.id}`);
 
@@ -39,16 +40,8 @@ export default function RoutineStepCard({
       <div className="flex gap-4">
         {/* Step number */}
         <div className="flex-shrink-0 w-16 flex flex-col items-center">
-          <div
-            className={`w-16 h-16 rounded-full flex items-center justify-center transition-colors ${
-              selected ? 'bg-brand-mintBg' : 'bg-surface-gray'
-            }`}
-          >
-            <span
-              className={`text-[20px] font-extrabold ${
-                selected ? 'text-brand-mint' : 'text-text-light'
-              }`}
-            >
+          <div className="w-16 h-16 rounded-full flex items-center justify-center bg-brand-mintBg">
+            <span className="text-[20px] font-extrabold text-brand-mint">
               0{product.step}
             </span>
           </div>
@@ -72,79 +65,88 @@ export default function RoutineStepCard({
             )}
           </div>
 
-          <div
-            className={`bg-white rounded-2xl border overflow-hidden transition-colors ${
-              selected ? 'border-brand-mint/60' : 'border-surface-line'
-            }`}
-          >
-            <div className="relative">
-              {/* Checkbox top-left */}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleSelect();
-                }}
-                aria-label={selected ? '선택 해제' : '선택'}
-                className={`absolute top-2.5 left-2.5 w-6 h-6 rounded-full flex items-center justify-center z-10 border-2 transition-colors ${
-                  selected
-                    ? 'bg-brand-mint border-brand-mint'
-                    : 'bg-white border-surface-line'
-                }`}
-              >
-                {selected && <Check size={14} className="text-white" strokeWidth={3} />}
-              </button>
-
-              <div onClick={goPdp} className="flex gap-3 p-3 pl-11 cursor-pointer">
-                <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-surface-gray flex-shrink-0">
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    className="object-cover"
-                    sizes="96px"
-                  />
+          <div className="bg-white rounded-2xl border border-surface-line overflow-hidden">
+            <div
+              onClick={goPdp}
+              className="flex gap-3 p-3 cursor-pointer"
+            >
+              <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-surface-gray flex-shrink-0">
+                <Image
+                  src={product.image}
+                  alt={product.name}
+                  fill
+                  className="object-cover"
+                  sizes="96px"
+                />
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col justify-between py-1">
+                <div>
+                  <p className="text-[11px] text-text-light font-bold uppercase tracking-wide">
+                    {product.brand}
+                  </p>
+                  <p className="text-[13px] text-text-black font-semibold leading-snug line-clamp-2 mt-0.5">
+                    {product.name}
+                  </p>
+                  <div className="mt-1.5">
+                    <StockBadge stockLeft={product.stockLeft} />
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0 flex flex-col justify-between py-1">
-                  <div>
-                    <p className="text-[11px] text-text-light font-bold uppercase tracking-wide">
-                      {product.brand}
-                    </p>
-                    <p className="text-[13px] text-text-black font-semibold leading-snug line-clamp-2 mt-0.5">
-                      {product.name}
-                    </p>
-                    <div className="mt-1.5">
-                      <StockBadge stockLeft={product.stockLeft} />
-                    </div>
-                  </div>
-                  <div className="flex items-baseline gap-1.5 mt-1">
-                    {product.discount > 0 && (
-                      <>
-                        <span className="text-brand-coral text-[14px] font-extrabold">
-                          {product.discount}%
-                        </span>
-                        <span className="text-text-light text-[11px] line-through">
-                          {product.price.toLocaleString()}
-                        </span>
-                      </>
-                    )}
-                    <span className="text-text-black text-[15px] font-extrabold">
-                      {product.salePrice.toLocaleString()}원
-                    </span>
-                  </div>
+                <div className="flex items-baseline gap-1.5 mt-1">
+                  {product.discount > 0 && (
+                    <>
+                      <span className="text-brand-coral text-[14px] font-extrabold">
+                        {product.discount}%
+                      </span>
+                      <span className="text-text-light text-[11px] line-through">
+                        {product.price.toLocaleString()}
+                      </span>
+                    </>
+                  )}
+                  <span className="text-text-black text-[15px] font-extrabold">
+                    {product.salePrice.toLocaleString()}원
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Individual purchase button */}
-            <div className="px-3 pb-3">
+            {/* Action row: 하트 | 담기 | 개별 구매 (large) */}
+            <div className="px-3 pb-3 flex items-center gap-2">
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  goPdp();
+                  toggleWishlist(product.id);
                 }}
-                className="w-full py-2.5 rounded-full border border-surface-line text-[12.5px] font-bold text-text-black hover:bg-surface-gray transition-colors"
+                aria-label="찜"
+                className="w-10 h-10 rounded-xl border border-surface-line flex items-center justify-center flex-shrink-0"
               >
-                개별 구매하기
+                <Heart
+                  size={16}
+                  className={isWished ? 'text-brand-coral' : 'text-text-black'}
+                  fill={isWished ? 'currentColor' : 'none'}
+                />
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  addToCart([product.id]);
+                }}
+                aria-label="장바구니 담기"
+                className="h-10 px-3 rounded-xl border border-surface-line flex items-center justify-center gap-1 flex-shrink-0"
+              >
+                <ShoppingBag size={14} className="text-text-black" />
+                <span className="text-[11px] font-extrabold text-text-black">
+                  담기
+                </span>
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  addToCart([product.id]);
+                  router.push('/cart');
+                }}
+                className="flex-1 h-10 rounded-xl bg-brand-mint text-white text-[12.5px] font-extrabold"
+              >
+                개별 구매
               </button>
             </div>
           </div>

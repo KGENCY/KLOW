@@ -72,6 +72,7 @@ export type Creator = {
   match: number;
   isReal?: boolean;
   // ── 확장 필드 ─────────────────
+  country: string; // ISO country code (KR, US, ...)
   instagram: string;
   tiktok: string;
   heroVideoUrl: string;
@@ -466,6 +467,7 @@ export const creators: Creator[] = [
     followers: '12.4만',
     match: 96,
     isReal: true,
+    country: 'KR',
     instagram: 'https://instagram.com/jiwoo.skin',
     tiktok: 'https://tiktok.com/@jiwoo.skin',
     heroVideoUrl:
@@ -532,6 +534,7 @@ export const creators: Creator[] = [
     routine: ['p4', 'p5', 'p6'],
     followers: '8.7만',
     match: 91,
+    country: 'KR',
     instagram: 'https://instagram.com/haneul_glow',
     tiktok: 'https://tiktok.com/@haneul_glow',
     heroVideoUrl:
@@ -583,6 +586,7 @@ export const creators: Creator[] = [
     routine: ['p7', 'p8', 'p9'],
     followers: '15.2만',
     match: 88,
+    country: 'KR',
     instagram: 'https://instagram.com/seoyeon.daily',
     tiktok: 'https://tiktok.com/@seoyeon.daily',
     heroVideoUrl:

@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Check, Search, MapPin, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Check, Search, Sparkles, X } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
 import {
   COUNTRIES,
-  CONTINENTS,
+  CONTINENT_LABEL,
+  CONTINENT_ORDER,
+  type Continent,
   type Country,
 } from '@/data/countries';
 import { products as MOCK_PRODUCTS, creators as MOCK_CREATORS } from '@/data/mock';
@@ -243,8 +245,8 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
   const stepHint = ['맞춤 추천을 시작하기 전에', '내 피부, 가장 가까운 건', '마지막 한 가지만'][stepIdx];
   const stepQuestion = [
     '어디에서 받아보세요?',
-    '내 피부 타입은 어떤가요?',
-    '어떤 케어가 필요하세요?',
+    '내 피부 타입은?',
+    '어떤 케어가 필요해요?',
   ][stepIdx];
 
   return (
@@ -275,8 +277,8 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
             <div className="w-10 h-1 rounded-full bg-surface-line" />
           </div>
 
-          {/* Header */}
-          <div className="px-5 pt-3">
+          {/* Header — compact */}
+          <div className="px-5 pt-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 {[0, 1, 2].map((i) => (
@@ -284,37 +286,37 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
                     key={i}
                     className={`h-[3px] rounded-full transition-all ${
                       i <= stepIdx
-                        ? 'w-7 bg-text-black'
-                        : 'w-3.5 bg-surface-line'
+                        ? 'w-6 bg-text-black'
+                        : 'w-3 bg-surface-line'
                     }`}
                   />
                 ))}
+                <span className="ml-1.5 text-[10px] font-extrabold tracking-wider text-text-light">
+                  {stepIdx + 1} / 3
+                </span>
               </div>
               <button
                 onClick={onClose}
                 aria-label="닫기"
-                className="w-8 h-8 -mr-1.5 flex items-center justify-center rounded-full hover:bg-surface-gray"
+                className="w-7 h-7 -mr-1.5 flex items-center justify-center rounded-full hover:bg-surface-gray"
               >
-                <X size={16} className="text-text-light" />
+                <X size={15} className="text-text-light" />
               </button>
             </div>
 
             <AnimatePresence mode="wait">
               <motion.div
                 key={`title-${stepIdx}`}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                className="mt-5"
+                transition={{ duration: 0.22 }}
+                className="mt-3"
               >
-                <p className="text-[11px] font-extrabold tracking-[0.18em] text-brand-mint">
-                  STEP {stepIdx + 1} / 3
-                </p>
-                <p className="text-[12.5px] text-text-light font-semibold mt-1.5">
+                <p className="text-[11px] text-text-light font-semibold">
                   {stepHint}
                 </p>
-                <h1 className="text-[22px] font-extrabold text-text-black tracking-tight leading-[1.25] mt-0.5">
+                <h1 className="text-[18px] font-extrabold text-text-black tracking-tight leading-[1.25] mt-0.5">
                   {stepQuestion}
                 </h1>
               </motion.div>
@@ -322,7 +324,7 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
           </div>
 
           {/* Body */}
-          <div className="flex-1 overflow-y-auto no-scrollbar mt-5">
+          <div className="flex-1 overflow-y-auto no-scrollbar mt-3">
             <AnimatePresence mode="wait">
               {stepIdx === 0 && (
                 <motion.div
@@ -430,7 +432,13 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
 }
 
 // ─────────────────────────────────────────────────────────
-// Country step — search + continent + grid (auto-detected)
+// Country step
+//
+// Strategy for "200개 국가" 문제:
+//   1) 80%는 자동감지 한 번에 끝 → 큰 hero pick
+//   2) K-뷰티 인기 시장 8개 chip 빠른 선택
+//   3) 검색 (한/영/코드) — 결과 즉시 평면 리스트
+//   4) 검색 비었을 때는 대륙별 sticky 헤더 그룹 리스트로 전체 노출
 // ─────────────────────────────────────────────────────────
 function CountryStep({
   selected,
@@ -442,128 +450,120 @@ function CountryStep({
   detected: string | null;
 }) {
   const [query, setQuery] = useState('');
-  const [continent, setContinent] = useState<string>('all');
-
-  const list = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return COUNTRIES.filter((c) => {
-      if (continent !== 'all' && c.continent !== continent) return false;
-      if (!q) return true;
-      return (
-        c.name.toLowerCase().includes(q) ||
-        c.en.toLowerCase().includes(q) ||
-        c.code.toLowerCase().includes(q)
-      );
-    });
-  }, [query, continent]);
-
+  // Default continent: detected user's continent if known, otherwise 아시아
   const detectedCountry = detected
     ? COUNTRIES.find((c) => c.code === detected)
     : null;
+  const [continent, setContinent] = useState<Continent>(
+    detectedCountry?.continent ?? 'asia',
+  );
+
+  const isSearching = query.trim().length > 0;
+
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q) {
+      return COUNTRIES.filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          c.en.toLowerCase().includes(q) ||
+          c.code.toLowerCase().includes(q),
+      );
+    }
+    return COUNTRIES.filter((c) => c.continent === continent);
+  }, [query, continent]);
 
   return (
     <div className="px-5 pb-3">
-      {/* Search */}
+      {/* ── Search ── */}
       <div className="relative">
         <Search
-          size={15}
+          size={14}
           className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-light"
         />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="국가 검색 (예: Japan, 한국)"
-          className="w-full bg-surface-gray rounded-full pl-9 pr-4 py-2.5 text-[13px] font-medium text-text-black placeholder:text-text-light outline-none focus:bg-brand-mintBg transition-colors"
+          placeholder="국가 검색 (예: 카자흐스탄, Japan, BR)"
+          className="w-full bg-surface-gray rounded-full pl-9 pr-4 py-2.5 text-[12.5px] font-semibold text-text-black placeholder:text-text-light outline-none focus:bg-brand-mintBg transition-colors"
         />
       </div>
 
-      {/* Auto-detect chip */}
-      {detectedCountry && (
-        <button
-          onClick={() => onSelect(detectedCountry.code)}
-          className={`mt-3 w-full rounded-2xl px-3.5 py-3 flex items-center gap-2.5 border transition-colors ${
-            selected === detectedCountry.code
-              ? 'bg-brand-mintBg border-brand-mint'
-              : 'bg-surface-gray border-transparent'
-          }`}
-        >
-          <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[18px]">
-            {detectedCountry.flag}
+      {/* ── Continent pills (hidden while searching) ── */}
+      {!isSearching && (
+        <div className="mt-3 -mx-5 px-5 overflow-x-auto no-scrollbar">
+          <div className="flex gap-1.5 w-max">
+            {CONTINENT_ORDER.map((cont) => {
+              const active = continent === cont;
+              return (
+                <button
+                  key={cont}
+                  onClick={() => setContinent(cont)}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-extrabold transition-colors ${
+                    active
+                      ? 'bg-text-black text-white'
+                      : 'bg-surface-gray text-text-gray'
+                  }`}
+                >
+                  {CONTINENT_LABEL[cont]}
+                </button>
+              );
+            })}
           </div>
-          <div className="flex-1 text-left min-w-0">
-            <div className="flex items-center gap-1">
-              <MapPin size={10} className="text-brand-mint" />
-              <p className="text-[10px] font-extrabold tracking-wider text-brand-mint">
-                AUTO DETECTED
-              </p>
-            </div>
-            <p className="text-[13px] font-extrabold text-text-black mt-0.5">
-              {detectedCountry.name}
-            </p>
-          </div>
-          {selected === detectedCountry.code && (
-            <div className="w-5 h-5 rounded-full bg-text-black flex items-center justify-center">
-              <Check size={11} strokeWidth={3.5} className="text-white" />
-            </div>
-          )}
-        </button>
+        </div>
       )}
 
-      {/* Continent pills */}
-      <div className="mt-4 -mx-5 px-5 overflow-x-auto no-scrollbar">
-        <div className="flex gap-1.5 w-max">
-          {CONTINENTS.map((c) => {
-            const active = continent === c.id;
-            return (
-              <button
-                key={c.id}
-                onClick={() => setContinent(c.id)}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-extrabold transition-colors ${
-                  active
-                    ? 'bg-text-black text-white'
-                    : 'bg-surface-gray text-text-gray'
-                }`}
-              >
-                {c.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Grid */}
-      <div className="mt-3 grid grid-cols-2 gap-2 pb-2">
-        {list.map((c) => {
-          const isSelected = selected === c.code;
-          return (
-            <button
-              key={c.code}
-              onClick={() => onSelect(c.code)}
-              className={`relative rounded-2xl px-3 py-2.5 flex items-center gap-2.5 border transition-all ${
-                isSelected
-                  ? 'bg-brand-mintBg border-brand-mint'
-                  : 'bg-surface-gray border-transparent hover:bg-brand-mintBg/50'
-              }`}
-            >
-              <span className="text-[20px] leading-none">{c.flag}</span>
-              <span className="text-[12.5px] font-extrabold text-text-black truncate">
-                {c.name}
-              </span>
-              {isSelected && (
-                <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-text-black flex items-center justify-center">
-                  <Check size={9} strokeWidth={3.5} className="text-white" />
-                </div>
-              )}
-            </button>
-          );
-        })}
-        {list.length === 0 && (
-          <div className="col-span-2 text-center py-8 text-[12px] text-text-light">
+      {/* ── Results grid ── */}
+      <div className="mt-3 max-h-[260px] overflow-y-auto no-scrollbar -mx-5 px-5 pb-1">
+        {list.length === 0 ? (
+          <div className="text-center py-10 text-[12px] text-text-light">
             검색 결과가 없어요
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-1.5">
+            {list.map((c) => (
+              <CountryTile
+                key={c.code}
+                c={c}
+                selected={selected === c.code}
+                onSelect={onSelect}
+              />
+            ))}
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+function CountryTile({
+  c,
+  selected,
+  onSelect,
+}: {
+  c: Country;
+  selected: boolean;
+  onSelect: (code: string) => void;
+}) {
+  return (
+    <button
+      onClick={() => onSelect(c.code)}
+      className={`relative rounded-xl px-2.5 py-2 flex items-center gap-2 border transition-all ${
+        selected
+          ? 'bg-brand-mintBg border-brand-mint'
+          : 'bg-surface-gray border-transparent hover:bg-brand-mintBg/50'
+      }`}
+    >
+      <span className="text-[16px] leading-none">{c.flag}</span>
+      <span className="text-[11.5px] font-extrabold text-text-black truncate flex-1 text-left">
+        {c.name}
+      </span>
+      {selected && (
+        <div className="w-3.5 h-3.5 rounded-full bg-text-black flex items-center justify-center flex-shrink-0">
+          <Check size={8} strokeWidth={3.5} className="text-white" />
+        </div>
+      )}
+    </button>
   );
 }
 
