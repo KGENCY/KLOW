@@ -79,8 +79,8 @@ const SKIN: CardOption[] = [
   {
     id: '복합성',
     title: '복합성 피부',
-    sub: 'T존은 유분, U존은 건조',
-    chips: ['#밸런스', '#존별케어'],
+    sub: 'T존은 유분, U존·속은 건조해요',
+    chips: ['#밸런스', '#존별케어', '#속건조'],
     bg: 'bg-[#FFE9F0]',
     accent: 'text-[#E87BA0]',
     icon: ICON(
@@ -92,16 +92,16 @@ const SKIN: CardOption[] = [
     ),
   },
   {
-    id: '수부지',
-    title: '속건조',
-    sub: '겉은 번들, 속은 사막',
-    chips: ['#속건조', '#겉번들', '#장벽케어'],
+    id: '민감성',
+    title: '민감성 피부',
+    sub: '쉽게 붉어지고 따가워요',
+    chips: ['#저자극', '#진정', '#장벽케어'],
     bg: 'bg-brand-mintBg',
     accent: 'text-brand-mint',
     icon: ICON(
       <>
-        <path d="M24 8c-6 8-10 13-10 19a10 10 0 0 0 20 0c0-6-4-11-10-19z" />
-        <path d="M18 28c2 3 6 4 10 2" />
+        <path d="M24 7c7 6 12 12 12 20a12 12 0 0 1-24 0c0-8 5-14 12-20z" />
+        <path d="M18 26h12M20 30c1.5 1.5 6.5 1.5 8 0" />
       </>,
     ),
   },

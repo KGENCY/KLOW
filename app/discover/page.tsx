@@ -45,7 +45,8 @@ const skinTypeMap: Record<string, { title: string; subtitle: string }> = {
   수부지: { title: '수부지', subtitle: '속은 건조하고 겉은 번들거려요' },
   건성: { title: '건성', subtitle: '늘 당기고 속건조가 심해요' },
   지성: { title: '지성', subtitle: '피지가 많고 번들거려요' },
-  복합성: { title: '복합성', subtitle: 'T존 유분, U존 건조' },
+  복합성: { title: '복합성', subtitle: 'T존 유분, U존·속은 건조' },
+  민감성: { title: '민감성', subtitle: '쉽게 붉어지고 자극에 약해요' },
 };
 
 // ── Personalization helpers ────────────────────────────────

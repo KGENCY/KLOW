@@ -16,7 +16,7 @@ export type Trait = {
 };
 
 export type SkinTypeProfile = {
-  code: '건성' | '지성' | '복합성' | '수부지';
+  code: '건성' | '지성' | '복합성' | '수부지' | '민감성';
   letterCode: string; // ex) DRY-G, OIL-M ...
   emoji: string;
   title: string; // 한 줄 별명
@@ -122,7 +122,7 @@ export const SKIN_TYPES: Record<string, SkinTypeProfile> = {
     letterCode: 'C-B-N',
     emoji: '🧖‍♀️',
     title: '밸런스 큐레이터 타입',
-    tagline: 'T존과 U존, 두 얼굴을 동시에 케어해야 하는 균형러',
+    tagline: 'T존은 번들, U존과 속은 건조 — 균형이 가장 어려운 큐레이터',
     gradient: 'from-[#FCE7F3] via-[#FFF1F2] to-[#FFFFFF]',
     hero: {
       name: '아이유',
@@ -142,14 +142,14 @@ export const SKIN_TYPES: Record<string, SkinTypeProfile> = {
       { key: 'sensitive', label: '예민도', value: 55, emoji: '🌸' },
       { key: 'elastic', label: '탄력', value: 72, emoji: '🫧' },
     ],
-    keywords: ['#T존번들', '#U존당김', '#밸런스', '#존별케어', '#트러블'],
+    keywords: ['#T존번들', '#U존당김', '#속건조', '#밸런스', '#존별케어'],
     description:
-      'T존은 번들, 볼·턱은 당기는 두 얼굴의 피부. 한 가지 제품으로 끝낼 수 없고, 부위별로 다른 제품을 쓰는 "큐레이션" 이 핵심. 진정 + 유수분 밸런스가 키워드.',
+      'T존은 번들, 볼·턱은 당기고 속은 사막처럼 건조한 두 얼굴 피부. "속건조"도 사실 이 타입의 핵심 고민이에요. 한 가지 제품으로 끝낼 수 없고, 부위별로 다른 제품을 쓰는 큐레이션 + 속수분 보강이 키워드.',
     strengths: ['유연한 케어 가능', '계절 적응 빠름', '베이스 메이크업 호환성 좋음'],
-    cautions: ['부위별 컨디션 차이', '불규칙한 트러블', '계절 환절기 민감'],
+    cautions: ['부위별 컨디션 차이', '속당김·잔주름', '계절 환절기 민감'],
     goodCategories: [
+      { id: 'barrier', label: '속수분 앰플', emoji: '💧' },
       { id: 'cica', label: '시카·진정 크림', emoji: '🌿' },
-      { id: 'lightserum', label: '가벼운 세럼', emoji: '💧' },
       { id: 'spot', label: '존별 스팟 케어', emoji: '🎯' },
       { id: 'toner', label: '약산성 토너', emoji: '🫧' },
     ],
@@ -197,6 +197,47 @@ export const SKIN_TYPES: Record<string, SkinTypeProfile> = {
     avoidCategories: [
       { id: 'matte', label: '강한 매트 베이스', emoji: '🚫' },
       { id: 'thick', label: '무거운 오일 크림', emoji: '⚠️' },
+    ],
+  },
+  민감성: {
+    code: '민감성',
+    letterCode: 'S-R-C',
+    emoji: '🌸',
+    title: '시카 진정러 타입',
+    tagline: '작은 자극에도 붉어지는 — 장벽이 1순위인 섬세 피부',
+    gradient: 'from-[#FFE4E6] via-[#FFF1F2] to-[#FFFFFF]',
+    hero: {
+      name: '윈터',
+      group: 'aespa',
+      image:
+        'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=800&q=80',
+      why: '자극 없는 맑은 결, 은은한 혈색감이 살아있는 진정 베이스가 닮았어요.',
+    },
+    sideIdols: [
+      { name: '조이', group: 'Red Velvet' },
+      { name: '쯔위', group: 'TWICE' },
+      { name: '뷔', group: 'BTS' },
+    ],
+    traits: [
+      { key: 'moist', label: '수분', value: 58, emoji: '💧' },
+      { key: 'oil', label: '유분', value: 40, emoji: '✨' },
+      { key: 'sensitive', label: '예민도', value: 92, emoji: '🌸' },
+      { key: 'elastic', label: '탄력', value: 66, emoji: '🫧' },
+    ],
+    keywords: ['#붉은기', '#따가움', '#저자극', '#장벽', '#시카'],
+    description:
+      '계절·온도·새 제품 하나에도 바로 반응하는 섬세한 피부. 화려한 성분보다 "덜어내는 케어" 가 정답. 장벽 회복과 저자극 루틴이 1순위예요.',
+    strengths: ['결이 얇고 투명함', '은은한 혈색감', '미니멀 케어로도 충분'],
+    cautions: ['붉은기·따가움', '제품 호불호 큼', '환절기 트러블'],
+    goodCategories: [
+      { id: 'cica', label: '시카·판테놀', emoji: '🌿' },
+      { id: 'barrier', label: '장벽 앰플', emoji: '🛡️' },
+      { id: 'mildcleanser', label: '저자극 클렌저', emoji: '🫧' },
+      { id: 'mineralspf', label: '무기자차 선크림', emoji: '☀️' },
+    ],
+    avoidCategories: [
+      { id: 'fragrance', label: '강한 향·에센셜오일', emoji: '🚫' },
+      { id: 'acid', label: '고농도 산·레티놀', emoji: '⚠️' },
     ],
   },
 };
