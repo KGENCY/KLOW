@@ -448,41 +448,40 @@ export default function DiscoverPage() {
 
       {/* Section 3: Filtered product / video grid (with match badges) */}
       <section className="px-5 mb-8">
-        <div className="flex items-end justify-between mb-2">
-          <div>
-            <h3 className="text-lg font-bold text-text-black leading-tight">
-              {pickHeading}
-            </h3>
-            {hasPersona && reasonChips.length > 0 && (
-              <p className="text-[11px] text-text-gray mt-1">
-                {reasonChips.join(' · ')} 기반으로 골랐어요
-              </p>
-            )}
-          </div>
-          <div className="flex items-center bg-surface-gray rounded-full p-0.5 shrink-0">
-            <button
-              onClick={() => setViewMode('product')}
-              aria-label="상품 보기"
-              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                viewMode === 'product'
-                  ? 'bg-text-black text-white'
-                  : 'text-text-gray'
-              }`}
-            >
-              <Grid3x3 size={12} /> 상품
-            </button>
-            <button
-              onClick={() => setViewMode('video')}
-              aria-label="영상 보기"
-              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                viewMode === 'video'
-                  ? 'bg-text-black text-white'
-                  : 'text-text-gray'
-              }`}
-            >
-              <Play size={11} fill="currentColor" /> 영상
-            </button>
-          </div>
+        <div className="mb-4">
+          <h3 className="text-lg font-bold text-text-black leading-tight">
+            {pickHeading}
+          </h3>
+          {hasPersona && reasonChips.length > 0 && (
+            <p className="text-[11px] text-text-gray mt-1">
+              {reasonChips.join(' · ')} 기반으로 골랐어요
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center w-full bg-surface-gray rounded-full p-1 mb-4">
+          <button
+            onClick={() => setViewMode('product')}
+            aria-label="상품 보기"
+            className={`flex-1 flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-bold transition-colors ${
+              viewMode === 'product'
+                ? 'bg-text-black text-white shadow-sm'
+                : 'text-text-gray'
+            }`}
+          >
+            <Grid3x3 size={15} /> 상품
+          </button>
+          <button
+            onClick={() => setViewMode('video')}
+            aria-label="영상 보기"
+            className={`flex-1 flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-bold transition-colors ${
+              viewMode === 'video'
+                ? 'bg-text-black text-white shadow-sm'
+                : 'text-text-gray'
+            }`}
+          >
+            <Play size={13} fill="currentColor" /> 영상
+          </button>
         </div>
 
         {viewMode === 'product' ? (
