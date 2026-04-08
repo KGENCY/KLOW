@@ -424,8 +424,15 @@ export default function DiscoverPage() {
 
       {/* Section 2: Category chips */}
       <section className="mb-6">
-        <div className="flex items-center justify-between px-5 mb-3">
-          <h3 className="text-lg font-bold text-text-black">카테고리</h3>
+        <div className="px-5 mb-3">
+          <h3 className="text-lg font-bold text-text-black leading-tight">
+            {pickHeading}
+          </h3>
+          {hasPersona && reasonChips.length > 0 && (
+            <p className="text-[11px] text-text-gray mt-1">
+              {reasonChips.join(' · ')} 기반으로 골랐어요
+            </p>
+          )}
         </div>
         <div className="overflow-x-auto scrollbar-hide">
           <div className="flex gap-2 px-5 pb-1">
@@ -448,17 +455,6 @@ export default function DiscoverPage() {
 
       {/* Section 3: Filtered product / video grid (with match badges) */}
       <section className="px-5 mb-8">
-        <div className="mb-4">
-          <h3 className="text-lg font-bold text-text-black leading-tight">
-            {pickHeading}
-          </h3>
-          {hasPersona && reasonChips.length > 0 && (
-            <p className="text-[11px] text-text-gray mt-1">
-              {reasonChips.join(' · ')} 기반으로 골랐어요
-            </p>
-          )}
-        </div>
-
         <div className="flex items-center w-full bg-surface-gray rounded-full p-1 mb-4">
           <button
             onClick={() => setViewMode('product')}
