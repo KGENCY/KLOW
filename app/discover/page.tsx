@@ -19,8 +19,16 @@ import {
 import { useAppStore } from '@/store/useAppStore';
 import SkinCard from '@/components/common/SkinCard';
 
-const categories: { id: 'all' | string; label: string }[] = [
-  { id: 'all', label: '전체' },
+const KNOWN_CATEGORY_KEYS = [
+  'cleanser',
+  'toner',
+  'serum',
+  'cream',
+  'mist',
+  'suncream',
+  'mask',
+];
+const categories: { id: string; label: string }[] = [
   { id: 'cleanser', label: '클렌저' },
   { id: 'toner', label: '토너' },
   { id: 'serum', label: '세럼' },
@@ -28,6 +36,7 @@ const categories: { id: 'all' | string; label: string }[] = [
   { id: 'mist', label: '미스트' },
   { id: 'suncream', label: '선크림' },
   { id: 'mask', label: '마스크' },
+  { id: 'etc', label: '기타' },
 ];
 
 const concerns = [
@@ -259,7 +268,11 @@ export default function DiscoverPage() {
   // ── Scored & filtered products / videos for the main grid ──
   const filteredProducts = useMemo(() => {
     let list = [...products];
-    if (activeCategory !== 'all') {
+    if (activeCategory === 'etc') {
+      list = list.filter(
+        (p) => !p.categoryKey || !KNOWN_CATEGORY_KEYS.includes(p.categoryKey),
+      );
+    } else if (activeCategory !== 'all') {
       list = list.filter((p) => p.categoryKey === activeCategory);
     }
     return list
@@ -270,7 +283,16 @@ export default function DiscoverPage() {
 
   const filteredVideos = useMemo(() => {
     let list = [...allVideos];
-    if (activeCategory !== 'all') {
+    if (activeCategory === 'etc') {
+      list = list.filter((v) =>
+        v.productIds.some((pid) => {
+          const p = products.find((pp) => pp.id === pid);
+          return (
+            !p?.categoryKey || !KNOWN_CATEGORY_KEYS.includes(p.categoryKey)
+          );
+        }),
+      );
+    } else if (activeCategory !== 'all') {
       list = list.filter((v) =>
         v.productIds.some((pid) => {
           const p = products.find((pp) => pp.id === pid);

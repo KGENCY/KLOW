@@ -39,7 +39,8 @@ export type ProductCategoryKey =
   | 'cream'
   | 'mist'
   | 'suncream'
-  | 'mask';
+  | 'mask'
+  | 'etc';
 
 export type TimeOfDay = 'morning' | 'evening' | 'weekend';
 
@@ -336,7 +337,7 @@ export const dummyProducts: Product[] = [
     brand: 'COSRX',
     name: '코스알엑스 로우 pH 굿모닝 젤 클렌저',
     image:
-      'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=800&q=80',
+      'https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd?w=800&q=80',
     price: 10,
     salePrice: 7,
     discount: 30,
@@ -358,7 +359,7 @@ export const dummyProducts: Product[] = [
     brand: 'SKIN1004',
     name: '스킨천사 마다가스카르 센텔라 앰플',
     image:
-      'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=800&q=80',
+      'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=800&q=80',
     price: 25,
     salePrice: 0.99,
     discount: 96,
@@ -369,8 +370,7 @@ export const dummyProducts: Product[] = [
     totalSold: 9870,
     rating: 4.9,
     reviewCount: 1521,
-    videoClipUrl:
-      'https://videos.pexels.com/video-files/4612138/4612138-hd_1080_1920_25fps.mp4',
+    videoClipUrl: null,
     volume: '100ml',
     categoryKey: 'serum',
     recommendedFor: ['복합성', '지성'],
@@ -441,6 +441,94 @@ export const dummyProducts: Product[] = [
     categoryKey: 'mask',
     recommendedFor: ['복합성', '지성'],
     concerns: ['pore', 'dead_skin'],
+  }),
+  stub({
+    id: 'p12',
+    step: 5,
+    category: '핸드크림',
+    brand: "ROUND LAB",
+    name: '라운드랩 자작나무 수분 핸드크림',
+    image:
+      'https://images.unsplash.com/photo-1631730359585-38a4935cbec4?w=800&q=80',
+    price: 12,
+    salePrice: 9,
+    discount: 25,
+    tip: '끈적임 없이 흡수 빠른 데일리 핸드크림. 향이 은은해요.',
+    stockLeft: 88,
+    viewersNow: 54,
+    totalSold: 2310,
+    rating: 4.7,
+    reviewCount: 332,
+    volume: '50ml',
+    categoryKey: 'etc',
+    recommendedFor: ['건성', '복합성'],
+    concerns: ['hydration'],
+  }),
+  stub({
+    id: 'p13',
+    step: 5,
+    category: '샴푸',
+    brand: 'AROMATICA',
+    name: '아로마티카 로즈마리 스칼프 스케일링 샴푸',
+    image:
+      'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=800&q=80',
+    price: 22,
+    salePrice: 17,
+    discount: 23,
+    tip: '두피 쿨링감과 청량한 로즈마리향. 비건 포뮬러.',
+    stockLeft: 47,
+    viewersNow: 73,
+    totalSold: 4180,
+    rating: 4.6,
+    reviewCount: 524,
+    volume: '400ml',
+    categoryKey: 'etc',
+    recommendedFor: ['지성', '복합성'],
+    concerns: ['soothing'],
+  }),
+  stub({
+    id: 'p14',
+    step: 5,
+    category: '바디로션',
+    brand: 'ILLIYOON',
+    name: '일리윤 세라마이드 아토 집중 로션',
+    image:
+      'https://images.unsplash.com/photo-1620916297397-a4a5402a3c6c?w=800&q=80',
+    price: 18,
+    salePrice: 14,
+    discount: 22,
+    tip: '세라마이드 9종 함유. 가려움 잡아주는 보습 로션.',
+    stockLeft: 62,
+    viewersNow: 91,
+    totalSold: 5210,
+    rating: 4.8,
+    reviewCount: 678,
+    volume: '528ml',
+    categoryKey: 'etc',
+    recommendedFor: ['건성', '민감성'],
+    concerns: ['hydration', 'soothing'],
+  }),
+  stub({
+    id: 'p15',
+    step: 5,
+    category: '립밤',
+    brand: 'LANEIGE',
+    name: '라네즈 립 슬리핑 마스크',
+    image:
+      'https://images.unsplash.com/photo-1599733589046-8ddc5e1d7afb?w=800&q=80',
+    price: 24,
+    salePrice: 19,
+    discount: 21,
+    tip: '자기 전 듬뿍. 다음 날 입술 결이 매끈해져요.',
+    stockLeft: 35,
+    viewersNow: 142,
+    totalSold: 6890,
+    rating: 4.9,
+    reviewCount: 1102,
+    volume: '20g',
+    categoryKey: 'etc',
+    recommendedFor: ['건성', '수부지'],
+    concerns: ['hydration'],
   }),
 ];
 

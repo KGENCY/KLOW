@@ -2,17 +2,14 @@
 
 import MobileFrame from '@/components/layout/MobileFrame';
 import SkinCard from '@/components/common/SkinCard';
+import PromoBanner from '@/components/shop/PromoBanner';
+import MySkinPicks from '@/components/shop/MySkinPicks';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Search, ArrowRight, ArrowUpRight, Check, X, Sparkles } from 'lucide-react';
-import { creators, products } from '@/data/mock';
+import { Search, ArrowRight } from 'lucide-react';
+import { creators } from '@/data/mock';
 import { motion } from 'framer-motion';
-import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { useAppStore } from '@/store/useAppStore';
-import { useUiStore } from '@/store/useUiStore';
-import { getSkinProfile } from '@/data/skinTypes';
-import { getCountryByCode } from '@/data/countries';
 
 // ─────────────────────────────────────────────────────────
 // Custom category icons (clean line SVGs — no emoji)
@@ -110,28 +107,19 @@ const CATEGORIES: { key: string; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    key: 'all',
-    label: '전체',
+    key: 'etc',
+    label: '기타',
     icon: (
       <CategoryIcon>
-        <rect x="4" y="4" width="7" height="7" rx="1.5" />
-        <rect x="13" y="4" width="7" height="7" rx="1.5" />
-        <rect x="4" y="13" width="7" height="7" rx="1.5" />
-        <rect x="13" y="13" width="7" height="7" rx="1.5" />
+        <circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+        <circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none" />
       </CategoryIcon>
     ),
   },
 ];
 
 export default function ShopHome() {
-  const router = useRouter();
-  const skinType = useAppStore((s) => s.skinType);
-  const country = useAppStore((s) => s.country);
-  const onboardedAt = useAppStore((s) => s.onboardedAt);
-  const openOnboarding = useUiStore((s) => s.openOnboarding);
-  const isPersonalized = !!skinType && !!onboardedAt;
-  const profile = getSkinProfile(skinType);
-
   return (
     <MobileFrame className="pb-24">
       {/* Top bar */}
@@ -150,51 +138,9 @@ export default function ShopHome() {
         </div>
       </header>
 
-      {/* Hero — personalized when onboarded, fallback to skin test entry */}
+      {/* Hero — 닥터오아시스랩 광고 배너 */}
       <section className="px-5 pt-3">
-        {isPersonalized ? (
-          <PersonalizedHero
-            skinType={skinType!}
-            countryCode={country}
-            profile={profile}
-            onClick={() => router.push('/my')}
-          />
-        ) : (
-          <motion.button
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            whileTap={{ scale: 0.985 }}
-            onClick={() => openOnboarding()}
-            className="relative w-full overflow-hidden rounded-[24px] bg-text-black text-left p-5 pr-4"
-          >
-            <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-brand-mint/15 blur-2xl" />
-            <div className="absolute right-4 bottom-4 w-24 h-24 rounded-full border border-white/10" />
-            <div className="absolute right-8 bottom-8 w-16 h-16 rounded-full border border-white/10" />
-
-            <div className="relative flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold tracking-[0.14em] text-brand-mint">
-                  SKIN TYPE TEST · 60s
-                </p>
-                <h2 className="mt-2 text-white text-[22px] font-extrabold leading-[1.25] tracking-tight">
-                  내 피부와 가장 닮은
-                  <br />
-                  루틴 찾기
-                </h2>
-                <div className="mt-3 inline-flex items-center gap-1.5 text-[12px] text-white/70">
-                  <span className="w-1 h-1 rounded-full bg-white/60" />
-                  3단계 · 30초
-                  <span className="w-1 h-1 rounded-full bg-white/60 ml-1" />
-                  무료
-                </div>
-              </div>
-              <div className="shrink-0 w-11 h-11 rounded-full bg-white text-text-black flex items-center justify-center">
-                <ArrowUpRight size={20} strokeWidth={2.4} />
-              </div>
-            </div>
-          </motion.button>
-        )}
+        <PromoBanner />
 
         {/* Category grid */}
         <div className="mt-6">
@@ -219,9 +165,7 @@ export default function ShopHome() {
                 transition={{ delay: 0.05 + i * 0.04, duration: 0.35 }}
               >
                 <Link
-                  href={
-                    c.key === 'all' ? '/discover' : `/discover?cat=${c.key}`
-                  }
+                  href={`/discover?cat=${c.key}`}
                   className="flex flex-col items-center gap-2 group"
                 >
                   <div className="w-[58px] h-[58px] rounded-2xl bg-surface-gray flex items-center justify-center text-text-black transition-colors group-hover:bg-brand-mintBg">
@@ -236,6 +180,9 @@ export default function ShopHome() {
           </div>
         </div>
       </section>
+
+      {/* K-SKINCARE PICK — 내 피부 맞춤 섹션 (미온보딩 시 null) */}
+      <MySkinPicks />
 
       {/* Trending routines */}
       <section className="px-5 pt-9">
@@ -295,169 +242,3 @@ export default function ShopHome() {
   );
 }
 
-// ─────────────────────────────────────────────────────────
-// Personalized hero — replaces the "내 피부와 가장 닮은 루틴 찾기"
-// box once the user has completed onboarding.
-// ─────────────────────────────────────────────────────────
-function PersonalizedHero({
-  skinType,
-  countryCode,
-  profile,
-  onClick,
-}: {
-  skinType: string;
-  countryCode: string | null;
-  profile: ReturnType<typeof getSkinProfile>;
-  onClick: () => void;
-}) {
-  const peek = products.slice(0, 3);
-  const fits = profile.goodCategories.slice(0, 2);
-  const avoid = profile.avoidCategories.slice(0, 1);
-  const country = getCountryByCode(countryCode);
-  const topNeed = profile.cautions[0];
-
-  return (
-    <motion.button
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      whileTap={{ scale: 0.99 }}
-      onClick={onClick}
-      className="relative w-full text-left rounded-[26px] bg-brand-mintBg p-4"
-    >
-      {/* ── Top label row ───────────────────────────────── */}
-      <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-1.5">
-          <Sparkles size={11} className="text-brand-mint" />
-          <p className="text-[10px] font-extrabold tracking-[0.18em] text-brand-mint">
-            MY DIAGNOSIS
-          </p>
-          {country && (
-            <>
-              <span className="text-text-light/60 text-[9px]">·</span>
-              <span className="text-[10px] font-extrabold text-text-gray">
-                {country.flag} {country.name}
-              </span>
-            </>
-          )}
-        </div>
-        <span className="text-[10px] font-extrabold text-text-light">
-          내 진단 →
-        </span>
-      </div>
-
-      {/* ── Inner white card ────────────────────────────── */}
-      <div className="mt-2 bg-white rounded-[20px] p-4">
-        {/* Title row */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold text-text-light">
-              내가 진단받은 피부
-            </p>
-            <h2 className="mt-1 text-text-black text-[21px] font-extrabold leading-[1.2] tracking-tight">
-              {profile.title}
-            </h2>
-            <div className="mt-2 inline-flex items-center gap-1.5 bg-surface-gray rounded-full pl-1.5 pr-2 py-[3px]">
-              <span className="text-[9.5px] font-extrabold text-brand-mint tracking-[0.1em]">
-                {profile.letterCode}
-              </span>
-              <span className="w-0.5 h-0.5 rounded-full bg-text-light/60" />
-              <span className="text-[10px] font-bold text-text-gray">
-                {skinType} · {topNeed}
-              </span>
-            </div>
-          </div>
-
-          {/* Identity badge — emoji bubble (replaces fake match%) */}
-          <div className="shrink-0 flex items-center justify-center w-[58px] h-[58px] rounded-2xl bg-brand-mintBg text-[28px]">
-            {profile.emoji}
-          </div>
-        </div>
-
-        {/* Divider */}
-        <div className="my-3.5 h-px bg-surface-line" />
-
-        {/* Fits / avoids row */}
-        <div className="flex items-start gap-3">
-          {/* Fits */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1">
-              <div className="w-3.5 h-3.5 rounded-full bg-brand-mint flex items-center justify-center">
-                <Check size={9} strokeWidth={3.5} className="text-white" />
-              </div>
-              <span className="text-[9.5px] font-extrabold text-text-gray tracking-wider">
-                딱 맞아요
-              </span>
-            </div>
-            <div className="mt-1.5 flex flex-wrap gap-1">
-              {fits.map((f) => (
-                <span
-                  key={f.id}
-                  className="text-[10.5px] font-bold text-text-black bg-brand-mintBg rounded-full px-2 py-[3px]"
-                >
-                  {f.label}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Divider */}
-          <div className="w-px self-stretch bg-surface-line" />
-
-          {/* Avoid */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1">
-              <div className="w-3.5 h-3.5 rounded-full bg-surface-gray flex items-center justify-center">
-                <X size={9} strokeWidth={3.5} className="text-text-light" />
-              </div>
-              <span className="text-[9.5px] font-extrabold text-text-light tracking-wider">
-                피하세요
-              </span>
-            </div>
-            <div className="mt-1.5 flex flex-wrap gap-1">
-              {avoid.map((f) => (
-                <span
-                  key={f.id}
-                  className="text-[10.5px] font-bold text-text-light bg-surface-gray rounded-full px-2 py-[3px]"
-                >
-                  {f.label}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Footer: peek + CTA */}
-        <div className="mt-4 flex items-center justify-between">
-          <div className="flex items-center -space-x-2">
-            {peek.map((p) => (
-              <div
-                key={p.id}
-                className="relative w-7 h-7 rounded-full overflow-hidden border-2 border-white bg-surface-gray ring-1 ring-surface-line"
-              >
-                <Image src={p.image} alt="" fill sizes="28px" className="object-cover" />
-              </div>
-            ))}
-            <div className="relative w-7 h-7 rounded-full overflow-hidden border-2 border-white bg-surface-gray ring-1 ring-surface-line">
-              <Image
-                src={creators[0].profileImage}
-                alt=""
-                fill
-                sizes="28px"
-                className="object-cover"
-              />
-            </div>
-            <span className="pl-2.5 text-[10.5px] font-bold text-text-gray">
-              내 피부에 맞춰 12개
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1 rounded-full bg-text-black text-white px-3 py-1.5">
-            <span className="text-[11px] font-extrabold">내 셋업 보기</span>
-            <ArrowUpRight size={12} strokeWidth={2.8} />
-          </div>
-        </div>
-      </div>
-    </motion.button>
-  );
-}
