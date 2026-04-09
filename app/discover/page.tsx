@@ -450,14 +450,14 @@ export default function DiscoverPage() {
       {/* Section 1: Personal banner — multi-signal, not just skin type */}
       <section className="px-5 pb-6">
         {hasPersona ? (
-          <div className="rounded-3xl bg-brand-mintBg p-5">
-            <div className="flex items-center gap-1.5 mb-2">
+          <div className="rounded-3xl bg-brand-mintBg px-5 py-4">
+            <div className="flex items-center gap-1.5 mb-1.5">
               <Sparkles size={12} className="text-brand-mint" />
               <span className="text-[11px] font-extrabold text-brand-mint tracking-wide">
                 FOR YOU
               </span>
             </div>
-            <h3 className="text-[22px] font-extrabold text-text-black leading-tight mb-1">
+            <h3 className="text-[18px] font-extrabold text-text-black leading-tight mb-1">
               {(() => {
                 const sk = skinType
                   ? SKIN_TYPE_NAME[skinType]
@@ -492,9 +492,9 @@ export default function DiscoverPage() {
               })()}
             </h3>
             {info && (
-              <p className="text-sm text-text-gray mb-3">{t(info.subtitle)}</p>
+              <p className="text-xs text-text-gray mb-2">{t(info.subtitle)}</p>
             )}
-            <div className="flex flex-wrap gap-1.5 mb-4">
+            <div className="flex flex-wrap gap-1.5 mb-3">
               {reasonChips.map((c) => (
                 <span
                   key={c}
