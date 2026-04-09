@@ -4,7 +4,7 @@ import MobileFrame from '@/components/layout/MobileFrame';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { ChevronRight, Sparkles, Check, AlertTriangle, Star } from 'lucide-react';
+import { ChevronRight, Sparkles, Star } from 'lucide-react';
 import {
   products,
   videos as allVideos,
@@ -164,9 +164,44 @@ function SectionHeader({
 }
 
 // ─────────────────────────────────────────────────────────
-// ⭐ TodayPickHeader — 컴팩트한 "내 피부 카드"
-//    높이를 의도적으로 짧게. 정보 위계는 살리되 화면을 잡아먹지 않음.
+// ⭐ TodayPickHeader — 내 피부 맞춤 요약
+//    3가지 시안. VARIANT 한 줄로 전환.
+//    'brief'  → 미니 브리프 카드형 (기본)
+//    'inline' → 카드 없는 인라인 섹션형
+//    'split'  → 상단 요약 카드 + 하단 액션 분리형
 // ─────────────────────────────────────────────────────────
+type HeaderVariant = 'brief' | 'inline' | 'split';
+const HEADER_VARIANT: HeaderVariant = 'brief';
+
+// 피부 타입별 "오늘의 한 줄". 짧고 자연스러운 한국어 톤.
+const TODAY_MESSAGE: Record<string, Translatable> = {
+  건성: {
+    ko: '오늘은 수분을 오래 잡는 케어가 잘 맞아요',
+    en: 'Long-lasting hydration suits you today',
+    th: 'วันนี้เหมาะกับการบำรุงให้ผิวชุ่มชื้นยาวนาน',
+  },
+  지성: {
+    ko: '오늘은 가볍게 유분을 잡아주는 게 좋아요',
+    en: 'Light oil control fits you today',
+    th: 'วันนี้เหมาะกับการคุมความมันแบบเบาสบาย',
+  },
+  복합성: {
+    ko: '오늘은 부위별 균형 케어가 잘 맞아요',
+    en: 'Zone-by-zone balance fits you today',
+    th: 'วันนี้เหมาะกับการดูแลแบบแยกโซน',
+  },
+  수부지: {
+    ko: '오늘은 속수분 채우기에 집중해요',
+    en: 'Focus on inner hydration today',
+    th: 'วันนี้เน้นเติมน้ำให้ผิวจากภายใน',
+  },
+  민감성: {
+    ko: '오늘은 자극을 덜고 진정에 집중해요',
+    en: 'Less is more — focus on calming today',
+    th: 'วันนี้เน้นปลอบประโลม ลดการระคายเคือง',
+  },
+};
+
 function TodayPickHeader({
   profile,
   hasPersona,
@@ -176,33 +211,27 @@ function TodayPickHeader({
   hasPersona: boolean;
   t: (val: Translatable) => string;
 }) {
+  // ── 빈 상태: 테스트 유도 (이모지·그림자 대신 아주 옅은 도트 라벨) ──
   if (!hasPersona) {
     return (
       <Link href="/test" className="block">
-        <div className="rounded-3xl bg-white p-5 shadow-[0_6px_20px_-12px_rgba(20,30,40,0.18)]">
+        <div className="rounded-2xl bg-white border border-surface-lineSoft px-5 py-4">
           <div className="flex items-center gap-1.5 mb-1.5">
-            <Sparkles size={12} className="text-brand-mintInk" />
-            <span className="text-[11px] font-extrabold text-brand-mintInk tracking-wide">
-              {t({ ko: '오늘의 픽', en: "TODAY'S PICK", th: 'พิคของวันนี้' })}
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-mint" />
+            <span className="text-[11px] font-bold text-brand-mintInk tracking-wide">
+              {t({ ko: '내 피부 알아보기', en: 'Find your skin', th: 'รู้จักผิวของคุณ' })}
             </span>
           </div>
-          <h3 className="text-[17px] font-extrabold text-text-black leading-tight mb-1">
-            {t({
-              ko: '내 피부 타입을 알아볼까요?',
-              en: 'Discover your skin type',
-              th: 'ค้นหาประเภทผิวของคุณ',
-            })}
-          </h3>
-          <p className="text-[12px] text-text-muted mb-3">
+          <h3 className="text-[16px] font-extrabold text-text-black leading-snug mb-1">
             {t({
               ko: '3초 테스트로 맞춤 추천을 받아보세요',
-              en: 'Take a 3-second quiz for personalized picks',
-              th: 'แบบทดสอบ 3 วินาทีเพื่อรับคำแนะนำ',
+              en: 'A 3-second quiz unlocks picks for you',
+              th: 'แบบทดสอบ 3 วินาทีเพื่อคำแนะนำเฉพาะคุณ',
             })}
-          </p>
-          <span className="inline-flex items-center gap-0.5 text-[13px] font-bold text-brand-mintInk">
+          </h3>
+          <span className="inline-flex items-center gap-0.5 text-[12.5px] font-bold text-brand-mintInk mt-1">
             {t({ ko: '테스트 시작', en: 'Start quiz', th: 'เริ่มทดสอบ' })}
-            <ChevronRight size={14} />
+            <ChevronRight size={13} />
           </span>
         </div>
       </Link>
@@ -215,94 +244,174 @@ function TodayPickHeader({
       : profile.code
     : '';
 
-  return (
-    <div className="rounded-3xl bg-brand-mintBg ring-1 ring-brand-mint/25 shadow-[0_10px_28px_-14px_rgba(14,138,102,0.35)] overflow-hidden">
-      {/* 얇은 그라데이션 액센트 (4px) — 큰 자리 안 차지 */}
-      <div className={`h-1 bg-gradient-to-r ${profile.gradient}`} />
+  const headline = TODAY_MESSAGE[profile.code]
+    ? t(TODAY_MESSAGE[profile.code])
+    : profile.tagline;
 
-      <div className="px-5 pt-4 pb-5">
-        {/* row 1: 라벨 + CTA */}
+  const goodLabels = profile.goodCategories.map((g) => g.label);
+  const avoidLabels = profile.avoidCategories.map((a) => a.label);
+
+  // ── V1: 미니 브리프 카드형 ─────────────────────────────
+  // 흰 카드 + 옅은 라인. 정보 위계: eyebrow → 한 줄 메시지 → (잘 맞아요/피해요)
+  if (HEADER_VARIANT === 'brief') {
+    return (
+      <div className="rounded-2xl bg-white border border-surface-lineSoft px-5 pt-4 pb-4">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5">
-            <Sparkles size={12} className="text-brand-mintInk" />
-            <span className="text-[11px] font-extrabold text-brand-mintInk tracking-wide">
-              {t({ ko: '오늘의 픽', en: "TODAY'S PICK", th: 'พิคของวันนี้' })}
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-mint" />
+            <span className="text-[11px] font-bold text-text-muted tracking-wide">
+              {t({
+                ko: `${skinTypeLabel} 피부 · 오늘의 케어`,
+                en: `${skinTypeLabel} skin · today’s care`,
+                th: `ผิว${skinTypeLabel} · แคร์วันนี้`,
+              })}
             </span>
           </div>
           <Link
             href="/test"
-            className="text-[11px] text-text-muted font-semibold flex items-center gap-0.5"
+            className="text-[11px] text-text-light font-semibold flex items-center gap-0.5"
           >
             {t({ ko: '다시 분석', en: 'Re-analyze', th: 'วิเคราะห์ใหม่' })}
-            <ChevronRight size={12} />
+            <ChevronRight size={11} />
           </Link>
         </div>
 
-        {/* row 2: 타이틀 (한 줄) */}
-        <h2 className="text-[20px] font-extrabold text-text-black leading-tight mb-1">
-          {t({
-            ko: `${skinTypeLabel} 피부를 위한 케어`,
-            en: `Care for ${skinTypeLabel.toLowerCase()} skin`,
-            th: `แคร์สำหรับผิว${skinTypeLabel}`,
-          })}
+        <h2 className="text-[17px] font-extrabold text-text-black leading-snug tracking-tight mb-3.5">
+          {headline}
         </h2>
-        <p className="text-[12px] text-text-muted leading-snug mb-3 line-clamp-1">
-          {profile.tagline}
-        </p>
 
-        {/* row 3: 키워드 칩 (가로 스크롤로 안 잘림) */}
-        <div className="flex flex-wrap gap-1.5 mb-3">
-          {profile.keywords.slice(0, 5).map((k) => (
+        <div aria-hidden className="h-px bg-surface-lineSoft mb-3" />
+
+        <div className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1.5 items-baseline">
+          <span className="text-[11px] font-extrabold text-brand-mintInk">
+            {t({ ko: '잘 맞아요', en: 'Good', th: 'เหมาะ' })}
+          </span>
+          <p className="text-[12.5px] font-medium text-text-black leading-relaxed">
+            {goodLabels.slice(0, 4).join(' · ')}
+          </p>
+          <span className="text-[11px] font-extrabold text-text-light">
+            {t({ ko: '피해요', en: 'Avoid', th: 'เลี่ยง' })}
+          </span>
+          <p className="text-[12.5px] font-medium text-text-light leading-relaxed">
+            {avoidLabels.slice(0, 3).join(' · ')}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // ── V2: 카드 없는 인라인 섹션형 ────────────────────────
+  // 박스 없음. 페이지 배경 위에 직접. 타이포 위계로만 정보를 정리.
+  // 추천 카테고리는 흰 캡슐 칩, 가로 스크롤. 피해요는 작은 텍스트 한 줄.
+  if (HEADER_VARIANT === 'inline') {
+    return (
+      <div className="px-1">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-mint" />
+            <span className="text-[11px] font-bold text-text-muted tracking-wide">
+              {t({
+                ko: `${skinTypeLabel} 피부 · 오늘의 케어`,
+                en: `${skinTypeLabel} skin · today’s care`,
+                th: `ผิว${skinTypeLabel} · แคร์วันนี้`,
+              })}
+            </span>
+          </div>
+          <Link
+            href="/test"
+            className="text-[11px] text-text-light font-semibold flex items-center gap-0.5"
+          >
+            {t({ ko: '다시 분석', en: 'Re-analyze', th: 'วิเคราะห์ใหม่' })}
+            <ChevronRight size={11} />
+          </Link>
+        </div>
+
+        <h2 className="text-[19px] font-extrabold text-text-black leading-[1.3] tracking-tight mb-3">
+          {headline}
+        </h2>
+
+        <div className="-mx-6 px-6 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 w-max">
+            {goodLabels.slice(0, 4).map((g) => (
+              <span
+                key={g}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white border border-surface-lineSoft px-3 py-1.5 text-[12px] font-semibold text-text-black whitespace-nowrap"
+              >
+                <span className="w-1 h-1 rounded-full bg-brand-mint" />
+                {g}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-[11.5px] text-text-light font-medium mt-2.5">
+          <span className="font-bold text-text-muted">
+            {t({ ko: '피해요', en: 'Avoid', th: 'เลี่ยง' })}
+          </span>
+          {'  '}
+          {avoidLabels.slice(0, 3).join(', ')}
+        </p>
+      </div>
+    );
+  }
+
+  // ── V3: 상단 요약 카드 + 하단 액션 분리형 ──────────────
+  // 위: 흰 카드(피부 타입 + 한 줄 메시지). 아래: 추천 카테고리 가로 칩 행.
+  // "잘 맞는 카테고리"가 액션 가능한 단위로 분리되어 탐색으로 이어지는 느낌.
+  return (
+    <div>
+      <div className="rounded-2xl bg-white border border-surface-lineSoft px-5 py-4 mb-3">
+        <div className="flex items-center mb-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-mint" />
+            <span className="text-[11px] font-bold text-text-muted tracking-wide">
+              {t({
+                ko: `${skinTypeLabel} 피부`,
+                en: `${skinTypeLabel} skin`,
+                th: `ผิว${skinTypeLabel}`,
+              })}
+            </span>
+          </div>
+          <Link
+            href="/test"
+            className="ml-auto text-[11px] text-text-light font-semibold flex items-center gap-0.5"
+          >
+            {t({ ko: '다시 분석', en: 'Re-analyze', th: 'วิเคราะห์ใหม่' })}
+            <ChevronRight size={11} />
+          </Link>
+        </div>
+        <h2 className="text-[16.5px] font-extrabold text-text-black leading-snug tracking-tight">
+          {headline}
+        </h2>
+      </div>
+
+      <div className="flex items-baseline justify-between mb-2 px-1">
+        <span className="text-[12px] font-extrabold text-text-black">
+          {t({ ko: '오늘의 케어', en: 'Today’s care', th: 'แคร์วันนี้' })}
+        </span>
+        <span className="text-[10.5px] text-text-light">
+          {t({ ko: '잘 맞는 카테고리', en: 'Good categories', th: 'หมวดที่เหมาะ' })}
+        </span>
+      </div>
+      <div className="-mx-6 px-6 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 w-max">
+          {goodLabels.slice(0, 4).map((g) => (
             <span
-              key={k}
-              className="inline-flex items-center gap-1 rounded-full bg-white border border-brand-mint/30 px-2.5 py-1 text-[11px] font-bold text-text-black"
+              key={g}
+              className="inline-flex items-center gap-1 rounded-xl bg-brand-mintBg px-3.5 py-2 text-[12.5px] font-bold text-brand-mintInk whitespace-nowrap"
             >
-              <span className="w-1 h-1 rounded-full bg-brand-mint" />
-              {k}
+              {g}
             </span>
           ))}
         </div>
-
-        {/* row 4: 좋아요 — 한 줄짜리 inline 박스 */}
-        <div className="rounded-2xl bg-white border border-brand-mint/25 px-3 py-2 mb-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-brand-mintInk shrink-0">
-              <Check size={12} strokeWidth={3} />
-              {t({ ko: '좋아요', en: 'Good', th: 'ดี' })}
-            </span>
-            <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-              {profile.goodCategories.slice(0, 4).map((g) => (
-                <span
-                  key={g.id}
-                  className="text-[11.5px] font-semibold text-text-black whitespace-nowrap"
-                >
-                  {g.emoji} {g.label}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* row 5: 피하세요 — 한 줄짜리 inline 박스 */}
-        <div className="rounded-2xl bg-white border border-brand-coral/30 px-3 py-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-brand-coralInk shrink-0">
-              <AlertTriangle size={11} strokeWidth={2.8} />
-              {t({ ko: '피하세요', en: 'Avoid', th: 'หลีกเลี่ยง' })}
-            </span>
-            <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-              {profile.avoidCategories.slice(0, 4).map((a) => (
-                <span
-                  key={a.id}
-                  className="text-[11.5px] font-semibold text-text-black whitespace-nowrap"
-                >
-                  {a.emoji} {a.label}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
+      <p className="text-[11px] text-text-light font-medium mt-2.5 px-1">
+        <span className="font-bold text-text-muted">
+          {t({ ko: '피해요', en: 'Avoid', th: 'เลี่ยง' })}
+        </span>
+        {'  '}
+        {avoidLabels.slice(0, 3).join(', ')}
+      </p>
     </div>
   );
 }
