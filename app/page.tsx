@@ -22,6 +22,16 @@ type FeedTab =
   | { kind: 'foryou' }
   | { kind: 'theme'; theme: VideoTheme };
 
+// How many themes does this video share with the average video already
+// in the seed list? Used to order the "tail" so the feed drifts
+// smoothly into nearby topics rather than jumping at random.
+function videosByThemeOverlap(v: Video, seed: Video[]): number {
+  if (seed.length === 0) return 0;
+  const seedThemes = new Set<VideoTheme>();
+  seed.forEach((s) => s.themes.forEach((t) => seedThemes.add(t)));
+  return v.themes.filter((t) => seedThemes.has(t)).length;
+}
+
 export default function HomeFeedPage() {
   return (
     <Suspense
@@ -60,7 +70,11 @@ function HomeFeed() {
     setTab(initialTab);
   }, [initialTab]);
 
-  // Build the feed list based on selected tab
+  // Build the feed list based on selected tab.
+  // For a theme tab we lead with that #category's videos but then keep
+  // the feed alive by appending the rest — sorted so the next tag's
+  // videos cluster together — so the user keeps swiping instead of
+  // hitting a wall when the tag's clips run out.
   const feed: Video[] = useMemo(() => {
     if (tab.kind === 'foryou') {
       const base = skinType ? getRecommendedVideos(skinType) : getTrendingVideos();
@@ -68,16 +82,56 @@ function HomeFeed() {
       const tail = allVideos.filter((v) => !ids.has(v.id));
       return [...base, ...tail];
     }
-    return allVideos.filter((v) => v.themes.includes(tab.theme));
+    const inTheme = allVideos.filter((v) => v.themes.includes(tab.theme));
+    const inThemeIds = new Set(inTheme.map((v) => v.id));
+    // Order remaining videos so videos that share the most other themes
+    // with the current tag come first — gentle topic drift, not a jump.
+    const rest = allVideos
+      .filter((v) => !inThemeIds.has(v.id))
+      .map((v) => {
+        const themePeers = videosByThemeOverlap(v, inTheme);
+        return { v, themePeers };
+      })
+      .sort((a, b) => b.themePeers - a.themePeers)
+      .map(({ v }) => v);
+    return [...inTheme, ...rest];
   }, [tab, skinType]);
 
   // Reset scroll/active when tab changes
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const themeStripRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setActiveIdx(0);
     if (containerRef.current) containerRef.current.scrollTo({ top: 0 });
   }, [tab]);
+
+  // The pill that should look "selected" — derived from the currently
+  // visible video so the top hashtag follows scrolling without
+  // re-ordering the feed. Prefer the tab's theme when the active
+  // video still belongs to it, otherwise take the first FEED_THEME the
+  // video matches.
+  const activeVideo = feed[activeIdx];
+  const highlightedTheme: VideoTheme | null = useMemo(() => {
+    if (!activeVideo) return tab.kind === 'theme' ? tab.theme : null;
+    if (
+      tab.kind === 'theme' &&
+      activeVideo.themes.includes(tab.theme)
+    ) {
+      return tab.theme;
+    }
+    const match = FEED_THEMES.find((ft) => activeVideo.themes.includes(ft.id));
+    return match ? match.id : null;
+  }, [activeVideo, tab]);
+
+  // Scroll the highlighted pill into view as it changes
+  useEffect(() => {
+    if (!highlightedTheme || !themeStripRef.current) return;
+    const el = themeStripRef.current.querySelector<HTMLButtonElement>(
+      `[data-theme-id="${highlightedTheme}"]`,
+    );
+    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [highlightedTheme]);
 
   // IntersectionObserver to track currently visible card
   useEffect(() => {
@@ -115,19 +169,25 @@ function HomeFeed() {
         <div className="mt-3 flex items-center justify-center">
           <TabPill
             label={t({ ko: '추천', en: 'For you', th: 'แนะนำ' })}
-            active={tab.kind === 'foryou'}
+            active={tab.kind === 'foryou' && highlightedTheme === null}
             onClick={() => setTab({ kind: 'foryou' })}
           />
         </div>
 
-        {/* Theme strip — horizontally scrollable, larger pills */}
-        <div className="mt-3 -mx-2 px-3 overflow-x-auto no-scrollbar">
+        {/* Theme strip — horizontally scrollable, larger pills.
+            The highlighted pill follows the currently visible video so
+            the user sees the #카테고리 update as the feed drifts. */}
+        <div
+          ref={themeStripRef}
+          className="mt-3 -mx-2 px-3 overflow-x-auto no-scrollbar"
+        >
           <div className="flex gap-2 w-max mx-auto">
             {FEED_THEMES.map((theme) => {
-              const active = tab.kind === 'theme' && tab.theme === theme.id;
+              const active = highlightedTheme === theme.id;
               return (
                 <button
                   key={theme.id}
+                  data-theme-id={theme.id}
                   onClick={() => setTab({ kind: 'theme', theme: theme.id })}
                   className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-extrabold transition-colors ${
                     active

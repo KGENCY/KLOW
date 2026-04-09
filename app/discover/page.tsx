@@ -8,7 +8,6 @@ import { ChevronRight, Search, Grid3x3, Play, Sparkles, Heart } from 'lucide-rea
 import { useSearchParams } from 'next/navigation';
 import {
   products,
-  brands,
   videos as allVideos,
   getCreatorById,
   getProductById,
@@ -393,22 +392,16 @@ export default function DiscoverPage() {
       .map(({ p }) => p);
   }, [wishlist, skinType]);
 
-  const popularProducts = useMemo(
-    () => [...products].sort((a, b) => b.totalSold - a.totalSold).slice(0, 6),
-    [],
-  );
-
   const info = skinType ? skinTypeMap[skinType] : null;
-  const activeCatRaw = categories.find((c) => c.id === activeCategory)?.label;
-  const activeCatLabel = activeCatRaw ? t(activeCatRaw) : '';
 
-  // Personalized section heading
+  // Personalized section heading — always ends with "K-SKINCARE PICK"
+  // so it reads e.g. "건성 깊은 수분을 위한 K-SKINCARE PICK"
   const pickHeading = useMemo(() => {
     if (!hasPersona) {
       return t({
-        ko: `추천 ${activeCatLabel}`.trim(),
-        en: `Recommended ${activeCatLabel}`.trim(),
-        th: `${activeCatLabel} แนะนำ`.trim(),
+        ko: 'K-SKINCARE PICK',
+        en: 'K-SKINCARE PICK',
+        th: 'K-SKINCARE PICK',
       });
     }
     const parts: string[] = [];
@@ -419,11 +412,11 @@ export default function DiscoverPage() {
     }
     if (concern && concernLabel[concern]) parts.push(t(concernLabel[concern]));
     return t({
-      ko: `${parts.join(' · ')}을 위한 ${activeCatLabel || '픽'}`,
-      en: `${activeCatLabel || 'Picks'} for ${parts.join(' · ')}`,
-      th: `${activeCatLabel || 'แนะนำ'} สำหรับ ${parts.join(' · ')}`,
+      ko: `${parts.join(' ')} K-SKINCARE PICK`,
+      en: `K-SKINCARE PICK for ${parts.join(' · ')}`,
+      th: `K-SKINCARE PICK สำหรับ ${parts.join(' · ')}`,
     });
-  }, [hasPersona, skinType, concern, activeCatLabel, t]);
+  }, [hasPersona, skinType, concern, t]);
 
   return (
     <MobileFrame className="pb-24">
@@ -759,58 +752,6 @@ export default function DiscoverPage() {
         </div>
       </section>
 
-      {/* Section 5: Popular products horizontal */}
-      <section className="mb-8">
-        <div className="flex items-center justify-between px-5 mb-4">
-          <h3 className="text-lg font-bold text-text-black">
-            {t({
-              ko: '지금 많이 담는 제품',
-              en: 'Most-added right now',
-              th: 'สินค้าที่ถูกหยิบมากสุด',
-            })}
-          </h3>
-          <span className="text-sm text-text-gray flex items-center">
-            {t({ ko: '전체', en: 'See all', th: 'ทั้งหมด' })}{' '}
-            <ChevronRight size={14} className="inline" />
-          </span>
-        </div>
-        <div className="overflow-x-auto scrollbar-hide">
-          <div className="flex gap-3 px-5">
-            {popularProducts.map((p) => (
-              <div key={p.id} className="shrink-0 w-[140px]">
-                <DiscoverProductCard product={p} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 6: Brands */}
-      <section className="mb-12">
-        <div className="flex items-center justify-between px-5 mb-4">
-          <h3 className="text-lg font-bold text-text-black">
-            {t({ ko: '브랜드', en: 'Brands', th: 'แบรนด์' })}
-          </h3>
-        </div>
-        <div className="overflow-x-auto scrollbar-hide">
-          <div className="flex gap-3 px-5">
-            {brands.map((b) => (
-              <div
-                key={b.id}
-                className="shrink-0 w-[200px] rounded-2xl bg-surface-gray p-5"
-              >
-                <div className="w-12 h-12 rounded-full bg-white mb-3 flex items-center justify-center text-[11px] font-bold text-text-black">
-                  {b.initial}
-                </div>
-                <h4 className="text-sm font-bold text-text-black mb-1">
-                  {b.name}
-                </h4>
-                <p className="text-xs text-text-gray">{b.tagline}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
     </MobileFrame>
   );
 }

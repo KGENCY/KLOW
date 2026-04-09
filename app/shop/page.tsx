@@ -6,8 +6,9 @@ import PromoBanner from '@/components/shop/PromoBanner';
 import MySkinPicks from '@/components/shop/MySkinPicks';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Search, ArrowRight } from 'lucide-react';
-import { creators } from '@/data/mock';
+import { useMemo } from 'react';
+import { Search, ArrowRight, ChevronRight } from 'lucide-react';
+import { creators, products, brands } from '@/data/mock';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { useT, type Translatable } from '@/lib/i18n';
@@ -122,6 +123,15 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
 
 export default function ShopHome() {
   const t = useT();
+  // KLOW 할인 제품: 할인율이 가장 큰 제품 상위 6개
+  const dealProducts = useMemo(
+    () =>
+      [...products]
+        .filter((p) => (p.discount ?? 0) > 0)
+        .sort((a, b) => (b.discount ?? 0) - (a.discount ?? 0))
+        .slice(0, 6),
+    [],
+  );
   return (
     <MobileFrame className="pb-24">
       {/* Top bar */}
@@ -245,6 +255,88 @@ export default function ShopHome() {
               </motion.div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* KLOW 할인 제품 — 옮겨온 "지금 많이 담는 제품" 자리 */}
+      <section className="pt-9">
+        <div className="flex items-center justify-between px-5 mb-4">
+          <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
+            {t({
+              ko: 'KLOW 할인 제품',
+              en: 'KLOW deals',
+              th: 'ดีล KLOW',
+            })}
+          </h3>
+          <Link
+            href="/discover"
+            className="text-[12px] text-text-gray font-semibold flex items-center gap-0.5"
+          >
+            {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}
+            <ChevronRight size={14} />
+          </Link>
+        </div>
+        <div className="overflow-x-auto no-scrollbar">
+          <div className="flex gap-3 px-5">
+            {dealProducts.map((p) => (
+              <Link
+                key={p.id}
+                href={`/product/${p.id}`}
+                className="shrink-0 w-[140px]"
+              >
+                <div className="relative aspect-square rounded-2xl overflow-hidden bg-white mb-2">
+                  <Image
+                    src={p.image}
+                    alt={p.name}
+                    fill
+                    sizes="140px"
+                    className="object-contain p-3"
+                  />
+                  {(p.discount ?? 0) > 0 && (
+                    <div className="absolute top-2 left-2 bg-brand-coral text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                      -{p.discount}%
+                    </div>
+                  )}
+                </div>
+                <p className="text-[11px] text-text-light mb-0.5 line-clamp-1">
+                  {p.brand}
+                </p>
+                <p className="text-[12px] font-semibold text-text-black line-clamp-2 leading-snug mb-1">
+                  {p.name}
+                </p>
+                <p className="text-[13px] font-extrabold text-text-black">
+                  ${p.salePrice.toLocaleString()}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 브랜드 — 옮겨온 섹션 */}
+      <section className="pt-9 pb-2">
+        <div className="flex items-center justify-between px-5 mb-4">
+          <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
+            {t({ ko: '브랜드', en: 'Brands', th: 'แบรนด์' })}
+          </h3>
+        </div>
+        <div className="overflow-x-auto no-scrollbar">
+          <div className="flex gap-3 px-5">
+            {brands.map((b) => (
+              <div
+                key={b.id}
+                className="shrink-0 w-[200px] rounded-2xl bg-surface-gray p-5"
+              >
+                <div className="w-12 h-12 rounded-full bg-white mb-3 flex items-center justify-center text-[11px] font-bold text-text-black">
+                  {b.initial}
+                </div>
+                <h4 className="text-sm font-bold text-text-black mb-1">
+                  {b.name}
+                </h4>
+                <p className="text-xs text-text-gray">{b.tagline}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

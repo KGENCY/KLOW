@@ -9,8 +9,9 @@ import { useAppStore } from '@/store/useAppStore';
 import { useT, SKIN_TYPE_NAME, CONCERN_LABEL } from '@/lib/i18n';
 
 // ─────────────────────────────────────────────────────────
-// MySkinPicks — "{skinType} 피부 K-SKINCARE PICK"
-// 지금 뜨는 루틴 카드 UI와 동일한 톤, 단 영상 자동재생 + 제품명만
+// MySkinPicks — "{concern}에 집중한 TODAY'S PICK"
+// 닥터오아시스랩 제품을 항상 상단에 노출하고, 카드는 영상이 아닌
+// 정지 이미지를 사용해 제품 사진이 또렷하게 보이도록 한다.
 // ─────────────────────────────────────────────────────────
 export default function MySkinPicks() {
   const skinType = useAppStore((s) => s.skinType);
@@ -20,18 +21,19 @@ export default function MySkinPicks() {
 
   if (!skinType || !onboardedAt) return null;
 
-  // 추천 로직: recommendedFor 매칭 → videoClipUrl 우선 → 상위 5개
-  const matched = products.filter((p) =>
-    p.recommendedFor?.includes(skinType),
+  // 추천 로직:
+  //  1) 닥터오아시스랩 제품을 무조건 상단에 노출 (광고 파트너)
+  //  2) 그 다음으로 내 피부 타입에 추천된 제품
+  //  3) 부족하면 나머지 제품으로 채움 — 총 5개
+  const isDOL = (p: (typeof products)[number]) => p.brand === 'Dr. OASIS LAB';
+  const dolPicks = products.filter(isDOL);
+  const matched = products.filter(
+    (p) => !isDOL(p) && p.recommendedFor?.includes(skinType),
   );
-  const pool = matched.length >= 3 ? matched : products;
-  const picks = [...pool]
-    .sort((a, b) => {
-      const av = a.videoClipUrl ? 1 : 0;
-      const bv = b.videoClipUrl ? 1 : 0;
-      return bv - av;
-    })
-    .slice(0, 5);
+  const fallback = products.filter(
+    (p) => !isDOL(p) && !matched.includes(p),
+  );
+  const picks = [...dolPicks, ...matched, ...fallback].slice(0, 5);
 
   // Translate skin type name + concern label using shared lookup
   const skinTypeT = SKIN_TYPE_NAME[skinType];
@@ -44,24 +46,24 @@ export default function MySkinPicks() {
       <div className="flex items-end justify-between mb-4">
         <div>
           <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
-            {t({
-              ko: `${skinTypeLabel} 피부 K-SKINCARE PICK`,
-              en: `K-skincare picks for ${skinTypeLabel} skin`,
-              th: `K-skincare สำหรับ${skinTypeLabel}`,
-            })}
-          </h3>
-          <p className="text-[12px] text-text-gray mt-0.5">
             {concernLabel
               ? t({
-                  ko: `${concernLabel}에 집중한 오늘의 셀렉션`,
-                  en: `Today's selection focused on ${concernLabel.toLowerCase()}`,
-                  th: `เซ็ตวันนี้เน้น${concernLabel}`,
+                  ko: `${concernLabel}에 집중한 TODAY'S PICK`,
+                  en: `TODAY'S PICK focused on ${concernLabel.toLowerCase()}`,
+                  th: `TODAY'S PICK เน้น${concernLabel}`,
                 })
               : t({
-                  ko: '내 피부에 딱 맞춘 오늘의 셀렉션',
-                  en: "Today's selection picked for your skin",
-                  th: 'เซ็ตวันนี้เลือกมาเพื่อผิวคุณ',
+                  ko: "내 피부를 위한 TODAY'S PICK",
+                  en: "TODAY'S PICK for your skin",
+                  th: "TODAY'S PICK สำหรับผิวคุณ",
                 })}
+          </h3>
+          <p className="text-[12px] text-text-gray mt-0.5">
+            {t({
+              ko: `${skinTypeLabel} 피부에 맞춘 오늘의 셀렉션`,
+              en: `Today's selection for ${skinTypeLabel.toLowerCase()} skin`,
+              th: `เซ็ตวันนี้สำหรับผิว${skinTypeLabel}`,
+            })}
           </p>
         </div>
         <Link
@@ -86,28 +88,14 @@ export default function MySkinPicks() {
               transition={{ delay: 0.15 + i * 0.07 }}
               className="w-[180px]"
             >
-              <div className="relative w-[180px] h-[230px] rounded-2xl overflow-hidden bg-surface-gray">
-                {p.videoClipUrl ? (
-                  <video
-                    src={p.videoClipUrl}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <Image
-                    src={p.image}
-                    alt={p.name}
-                    fill
-                    sizes="180px"
-                    className="object-cover"
-                  />
-                )}
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+              <div className="relative w-[180px] h-[230px] rounded-2xl overflow-hidden bg-white">
+                <Image
+                  src={p.image}
+                  alt={p.name}
+                  fill
+                  sizes="180px"
+                  className="object-contain p-4"
+                />
 
                 {/* "딱 맞아요" chip */}
                 <div className="absolute top-3 left-3 inline-flex items-center gap-1 bg-brand-mint text-white text-[10px] font-extrabold px-2 py-[3px] rounded-full shadow-[0_4px_10px_rgba(62,226,176,0.35)]">
@@ -116,8 +104,8 @@ export default function MySkinPicks() {
                 </div>
 
                 {/* brand label on image */}
-                <div className="absolute bottom-3 inset-x-3 text-white">
-                  <p className="text-[11px] opacity-80 line-clamp-1">
+                <div className="absolute bottom-3 inset-x-3">
+                  <p className="text-[11px] font-semibold text-text-gray line-clamp-1">
                     {p.brand}
                   </p>
                 </div>
