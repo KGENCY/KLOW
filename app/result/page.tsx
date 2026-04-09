@@ -16,11 +16,14 @@ import MobileFrame from '@/components/layout/MobileFrame';
 import { useAppStore } from '@/store/useAppStore';
 import { getSkinProfile, SkinTypeProfile, Trait } from '@/data/skinTypes';
 import { creators } from '@/data/mock';
+import { useT, useTKo, SKIN_TYPE_NAME } from '@/lib/i18n';
 
 export default function ResultPage() {
   const router = useRouter();
   const skinType = useAppStore((s) => s.skinType);
   const base = useMemo(() => getSkinProfile(skinType), [skinType]);
+  const t = useT();
+  const tk = useTKo();
 
   // 사용자 편집 가능한 로컬 상태 (mock — persist 안 함)
   const [profile, setProfile] = useState<SkinTypeProfile>(base);
@@ -68,7 +71,7 @@ export default function ResultPage() {
           <ChevronLeft size={24} />
         </button>
         <span className="text-[14px] font-semibold text-text-black">
-          피부타입 결과
+          {t({ ko: '피부타입 결과', en: 'Skin type result' })}
         </span>
         <button
           onClick={() => setEditing((e) => !e)}
@@ -80,11 +83,12 @@ export default function ResultPage() {
         >
           {editing ? (
             <>
-              <Check size={14} strokeWidth={3} /> 완료
+              <Check size={14} strokeWidth={3} />{' '}
+              {t({ ko: '완료', en: 'Done' })}
             </>
           ) : (
             <>
-              <Pencil size={13} /> 수정
+              <Pencil size={13} /> {t({ ko: '수정', en: 'Edit' })}
             </>
           )}
         </button>
@@ -116,15 +120,26 @@ export default function ResultPage() {
             />
           ) : (
             <h1 className="text-[28px] font-extrabold tracking-tight text-text-black mt-3 leading-[1.2]">
-              {profile.title}
+              {tk(profile.title)}
             </h1>
           )}
 
-          <p className="text-[14px] text-text-gray mt-2">{profile.tagline}</p>
+          <p className="text-[14px] text-text-gray mt-2">{tk(profile.tagline)}</p>
 
           <div className="mt-4 inline-flex items-center gap-2 bg-text-black text-white text-[12px] font-bold px-3 py-1.5 rounded-full">
             <span className="w-1.5 h-1.5 rounded-full bg-brand-mint" />
-            당신은 <span className="text-brand-mint">{profile.code}</span> 입니다
+            {(() => {
+              const sk = SKIN_TYPE_NAME[profile.code]
+                ? t(SKIN_TYPE_NAME[profile.code])
+                : profile.code;
+              return (
+                <>
+                  {t({ ko: '당신은', en: "You're" })}{' '}
+                  <span className="text-brand-mint">{sk}</span>{' '}
+                  {t({ ko: '입니다', en: 'skin' })}
+                </>
+              );
+            })()}
           </div>
         </motion.div>
       </section>
@@ -132,10 +147,16 @@ export default function ResultPage() {
       {/* Idol match */}
       <section className="px-5 pt-8">
         <h2 className="text-[18px] font-extrabold text-text-black">
-          같은 타입의 K-pop 아이돌 ✨
+          {t({
+            ko: '같은 타입의 K-pop 아이돌 ✨',
+            en: 'K-pop idols with your type ✨',
+          })}
         </h2>
         <p className="text-[12px] text-text-gray mt-1">
-          비슷한 베이스·결을 가진 아이돌이에요
+          {t({
+            ko: '비슷한 베이스·결을 가진 아이돌이에요',
+            en: 'Idols with a similar base and texture',
+          })}
         </p>
 
         <motion.div
@@ -178,21 +199,27 @@ export default function ResultPage() {
       {/* Trait bars */}
       <section className="px-5 pt-10">
         <h2 className="text-[18px] font-extrabold text-text-black">
-          당신의 피부 트레잇
+          {t({ ko: '당신의 피부 트레잇', en: 'Your skin traits' })}
         </h2>
         <p className="text-[12px] text-text-gray mt-1">
           {editing
-            ? '바를 드래그해서 직접 조정해보세요'
-            : '4가지 축으로 본 당신의 피부 프로필'}
+            ? t({
+                ko: '바를 드래그해서 직접 조정해보세요',
+                en: 'Drag the bars to fine-tune',
+              })
+            : t({
+                ko: '4가지 축으로 본 당신의 피부 프로필',
+                en: 'Your skin profile across four axes',
+              })}
         </p>
 
         <div className="mt-5 space-y-5">
-          {profile.traits.map((t) => (
+          {profile.traits.map((trait) => (
             <TraitBar
-              key={t.key}
-              trait={t}
+              key={trait.key}
+              trait={trait}
               editing={editing}
-              onChange={(v) => updateTrait(t.key, v)}
+              onChange={(v) => updateTrait(trait.key, v)}
             />
           ))}
         </div>
@@ -201,7 +228,7 @@ export default function ResultPage() {
       {/* Keywords */}
       <section className="px-5 pt-10">
         <h2 className="text-[18px] font-extrabold text-text-black">
-          나를 설명하는 키워드
+          {t({ ko: '나를 설명하는 키워드', en: 'Keywords that describe you' })}
         </h2>
         <div className="mt-4 flex flex-wrap gap-2">
           {profile.keywords.map((k) => (
@@ -224,7 +251,7 @@ export default function ResultPage() {
             <div className="inline-flex items-center bg-white border border-dashed border-brand-mint rounded-full pl-2 pr-1 py-1">
               <input
                 value={newKeyword}
-                placeholder="키워드 추가"
+                placeholder={t({ ko: '키워드 추가', en: 'Add keyword' })}
                 onChange={(e) => setNewKeyword(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addKeyword()}
                 className="text-[12px] outline-none w-20 placeholder:text-text-light"
@@ -243,7 +270,7 @@ export default function ResultPage() {
       {/* Description */}
       <section className="px-5 pt-10">
         <h2 className="text-[18px] font-extrabold text-text-black">
-          타입 설명
+          {t({ ko: '타입 설명', en: 'About this type' })}
         </h2>
         {editing ? (
           <textarea
@@ -262,27 +289,31 @@ export default function ResultPage() {
 
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-surface-line p-4">
-            <p className="text-[11px] font-extrabold text-brand-mint">강점</p>
+            <p className="text-[11px] font-extrabold text-brand-mint">
+              {t({ ko: '강점', en: 'Strengths' })}
+            </p>
             <ul className="mt-2 space-y-1.5">
               {profile.strengths.map((s) => (
                 <li
                   key={s}
                   className="text-[12px] text-text-black leading-snug"
                 >
-                  • {s}
+                  • {tk(s)}
                 </li>
               ))}
             </ul>
           </div>
           <div className="rounded-2xl border border-surface-line p-4">
-            <p className="text-[11px] font-extrabold text-brand-coral">주의</p>
+            <p className="text-[11px] font-extrabold text-brand-coral">
+              {t({ ko: '주의', en: 'Watch out' })}
+            </p>
             <ul className="mt-2 space-y-1.5">
               {profile.cautions.map((s) => (
                 <li
                   key={s}
                   className="text-[12px] text-text-black leading-snug"
                 >
-                  • {s}
+                  • {tk(s)}
                 </li>
               ))}
             </ul>
@@ -293,10 +324,13 @@ export default function ResultPage() {
       {/* Categories preview */}
       <section className="px-5 pt-10">
         <h2 className="text-[18px] font-extrabold text-text-black">
-          이런 카테고리가 잘 맞아요
+          {t({ ko: '이런 카테고리가 잘 맞아요', en: 'Categories that fit you' })}
         </h2>
         <p className="text-[12px] text-text-gray mt-1">
-          분석 결과를 바탕으로 매칭된 제품 카테고리예요
+          {t({
+            ko: '분석 결과를 바탕으로 매칭된 제품 카테고리예요',
+            en: 'Product categories matched to your analysis',
+          })}
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
@@ -307,10 +341,10 @@ export default function ResultPage() {
             >
               <div className="text-[28px]">{c.emoji}</div>
               <p className="text-[14px] font-bold text-text-black mt-1">
-                {c.label}
+                {tk(c.label)}
               </p>
               <p className="text-[10px] text-text-light mt-0.5">
-                추천 보러가기 →
+                {t({ ko: '추천 보러가기 →', en: 'See picks →' })}
               </p>
             </button>
           ))}
@@ -318,7 +352,7 @@ export default function ResultPage() {
 
         <div className="mt-4 rounded-2xl bg-surface-gray p-4">
           <p className="text-[11px] font-extrabold text-text-gray">
-            피해야 할 카테고리
+            {t({ ko: '피해야 할 카테고리', en: 'Categories to avoid' })}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {profile.avoidCategories.map((c) => (
@@ -327,7 +361,7 @@ export default function ResultPage() {
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white text-text-gray text-[12px] font-semibold border border-surface-line"
               >
                 <span>{c.emoji}</span>
-                {c.label}
+                {tk(c.label)}
               </span>
             ))}
           </div>
@@ -337,10 +371,13 @@ export default function ResultPage() {
       {/* Matched creators preview */}
       <section className="px-5 pt-10">
         <h2 className="text-[18px] font-extrabold text-text-black">
-          닮은 크리에이터
+          {t({ ko: '닮은 크리에이터', en: 'Creators like you' })}
         </h2>
         <p className="text-[12px] text-text-gray mt-1">
-          같은 타입을 가진 크리에이터들의 루틴을 따라해보세요
+          {t({
+            ko: '같은 타입을 가진 크리에이터들의 루틴을 따라해보세요',
+            en: "Try routines from creators with your skin type",
+          })}
         </p>
 
         <div className="mt-4 space-y-2">
@@ -359,14 +396,19 @@ export default function ResultPage() {
                   {c.name}
                 </p>
                 <p className="text-[11px] text-text-gray">
-                  {c.handle} · {c.skinType}
+                  {c.handle} ·{' '}
+                  {SKIN_TYPE_NAME[c.skinType]
+                    ? t(SKIN_TYPE_NAME[c.skinType])
+                    : c.skinType}
                 </p>
               </div>
               <div className="text-right">
                 <p className="text-[16px] font-extrabold text-brand-mint">
                   {c.score}%
                 </p>
-                <p className="text-[9px] text-text-light">매칭률</p>
+                <p className="text-[9px] text-text-light">
+                  {t({ ko: '매칭률', en: 'Match' })}
+                </p>
               </div>
             </button>
           ))}
@@ -386,7 +428,10 @@ export default function ResultPage() {
               onClick={() => router.push('/creators')}
               className="w-full h-14 rounded-2xl bg-text-black text-white flex items-center justify-center gap-2 font-extrabold text-[15px] active:scale-[0.98] transition-transform"
             >
-              내 타입 크리에이터 전체 보기
+              {t({
+                ko: '내 타입 크리에이터 전체 보기',
+                en: 'See all creators with my type',
+              })}
               <ArrowRight size={18} />
             </button>
           </motion.div>
@@ -405,13 +450,14 @@ function TraitBar({
   editing: boolean;
   onChange: (v: number) => void;
 }) {
+  const tk = useTKo();
   return (
     <div>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-[16px]">{trait.emoji}</span>
           <span className="text-[13px] font-bold text-text-black">
-            {trait.label}
+            {tk(trait.label)}
           </span>
         </div>
         <span className="text-[12px] font-extrabold text-text-black tabular-nums">

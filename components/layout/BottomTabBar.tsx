@@ -3,18 +3,20 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Store, Compass, Heart } from 'lucide-react';
+import { useT, type Translatable } from '@/lib/i18n';
 
-const tabs = [
-  { href: '/', label: '피드', icon: Home },
-  { href: '/shop', label: '샵', icon: Store },
-  { href: '/discover', label: '탐색', icon: Compass },
-  { href: '/my', label: '내루틴', icon: Heart },
+const tabs: { href: string; label: Translatable; icon: typeof Home }[] = [
+  { href: '/', label: { ko: '피드', en: 'Feed' }, icon: Home },
+  { href: '/shop', label: { ko: '샵', en: 'Shop' }, icon: Store },
+  { href: '/discover', label: { ko: '탐색', en: 'Discover' }, icon: Compass },
+  { href: '/my', label: { ko: '내루틴', en: 'My Routine' }, icon: Heart },
 ];
 
 const VISIBLE_PATHS = new Set(['/', '/shop', '/discover', '/my']);
 
 export default function BottomTabBar() {
   const pathname = usePathname() || '/';
+  const t = useT();
 
   if (!VISIBLE_PATHS.has(pathname)) return null;
 
@@ -42,7 +44,7 @@ export default function BottomTabBar() {
                     : 'text-text-light'
                 }`}
               >
-                {tab.label}
+                {t(tab.label)}
               </span>
             </Link>
           );

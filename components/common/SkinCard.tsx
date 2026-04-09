@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useAppStore } from '@/store/useAppStore';
 import { Sparkles } from 'lucide-react';
+import { useT, SKIN_TYPE_NAME } from '@/lib/i18n';
 
 /**
  * Persistent "내 피부 카드" — top-right floating profile.
@@ -18,6 +19,7 @@ export default function SkinCard({
   variant?: 'dark' | 'light';
 }) {
   const skinType = useAppStore((s) => s.skinType);
+  const t = useT();
 
   if (!skinType) {
     return (
@@ -30,7 +32,9 @@ export default function SkinCard({
         }`}
       >
         <Sparkles size={12} />
-        <span className="text-[11px] font-extrabold">내 피부 찾기</span>
+        <span className="text-[11px] font-extrabold">
+          {t({ ko: '내 피부 찾기', en: 'Find my skin' })}
+        </span>
       </Link>
     );
   }
@@ -40,11 +44,15 @@ export default function SkinCard({
       ? 'bg-white/15 backdrop-blur border border-white/20 text-white'
       : 'bg-surface-gray text-text-black';
 
+  const skinTypeLabel = SKIN_TYPE_NAME[skinType]
+    ? t(SKIN_TYPE_NAME[skinType])
+    : skinType;
+
   return (
     <Link
       href="/my"
       className={`flex items-center gap-2 rounded-full pl-1 pr-3 py-1 ${base}`}
-      aria-label="내 피부 카드"
+      aria-label={t({ ko: '내 피부 카드', en: 'My skin card' })}
     >
       <div
         className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-extrabold ${
@@ -61,7 +69,7 @@ export default function SkinCard({
         >
           MY SKIN
         </p>
-        <p className="text-[11px] font-extrabold -mt-0.5">{skinType}</p>
+        <p className="text-[11px] font-extrabold -mt-0.5">{skinTypeLabel}</p>
       </div>
     </Link>
   );

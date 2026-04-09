@@ -3,6 +3,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import type { Locale } from '@/lib/i18n';
+
 export type CartItem = {
   productId: string;
   quantity: number;
@@ -14,6 +16,7 @@ type AppState = {
   testAnswers: string[];
   country: string | null;
   concern: string | null;
+  locale: Locale;
   onboardedAt: number | null;
   cart: CartItem[];
   selectedProducts: Record<string, boolean>;
@@ -23,6 +26,7 @@ type AppState = {
   followedCreators: string[];
   setSkinType: (t: string) => void;
   setAnswers: (a: string[]) => void;
+  setLocale: (l: Locale) => void;
   setOnboarding: (data: { country: string; skinType: string; concern: string }) => void;
   addToCart: (productIds: string[], creatorId?: string) => void;
   removeFromCart: (productId: string) => void;
@@ -43,6 +47,7 @@ export const useAppStore = create<AppState>()(
       testAnswers: [],
       country: null,
       concern: null,
+      locale: 'ko' as Locale,
       onboardedAt: null,
       cart: [],
       selectedProducts: {},
@@ -52,6 +57,7 @@ export const useAppStore = create<AppState>()(
       followedCreators: [],
       setSkinType: (t) => set({ skinType: t }),
       setAnswers: (a) => set({ testAnswers: a }),
+      setLocale: (l) => set({ locale: l }),
       setOnboarding: ({ country, skinType, concern }) =>
         set({ country, skinType, concern, onboardedAt: Date.now() }),
       addToCart: (productIds, creatorId) =>

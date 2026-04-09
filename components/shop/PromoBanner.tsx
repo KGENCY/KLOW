@@ -4,12 +4,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
+import { useT } from '@/lib/i18n';
 
 // ─────────────────────────────────────────────────────────
 // PromoBanner — 닥터오아시스랩 광고판
 // 한국 스타트업 커머스 감성의 가로형 히어로 배너
 // ─────────────────────────────────────────────────────────
 export default function PromoBanner() {
+  const t = useT();
   return (
     <Link href="/creator/c1" className="block">
       <motion.div
@@ -34,14 +36,23 @@ export default function PromoBanner() {
             </div>
 
             <h2 className="mt-2 text-[#1F3A1C] text-[17px] font-extrabold leading-[1.22] tracking-tight">
-              트리플 콜라겐,
+              {t({
+                ko: '트리플 콜라겐,',
+                en: 'Triple collagen,',
+              })}
               <br />
-              홈 에스테틱의 기준
+              {t({
+                ko: '홈 에스테틱의 기준',
+                en: 'home esthetic redefined',
+              })}
             </h2>
 
             <div className="mt-2 inline-flex items-center gap-1">
               <span className="text-[10px] font-bold text-[#2F5A2A]/80">
-                자생케어 3종 세트
+                {t({
+                  ko: '자생케어 3종 세트',
+                  en: '3-step regen kit',
+                })}
               </span>
               <span className="text-[10px] font-extrabold text-[#2F5A2A]">
                 · 21% OFF

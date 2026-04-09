@@ -10,6 +10,7 @@ import { Search, ArrowRight } from 'lucide-react';
 import { creators } from '@/data/mock';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
+import { useT, type Translatable } from '@/lib/i18n';
 
 // ─────────────────────────────────────────────────────────
 // Custom category icons (clean line SVGs — no emoji)
@@ -29,10 +30,10 @@ const CategoryIcon = ({ children }: { children: ReactNode }) => (
   </svg>
 );
 
-const CATEGORIES: { key: string; label: string; icon: ReactNode }[] = [
+const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
   {
     key: 'cleanser',
-    label: '클렌저',
+    label: { ko: '클렌저', en: 'Cleanser' },
     icon: (
       <CategoryIcon>
         <path d="M10 3h4v2h1.5L17 7v1H7V7l1.5-2H10V3z" />
@@ -43,7 +44,7 @@ const CATEGORIES: { key: string; label: string; icon: ReactNode }[] = [
   },
   {
     key: 'toner',
-    label: '토너',
+    label: { ko: '토너', en: 'Toner' },
     icon: (
       <CategoryIcon>
         <rect x="9" y="3" width="6" height="3" rx="0.6" />
@@ -53,7 +54,7 @@ const CATEGORIES: { key: string; label: string; icon: ReactNode }[] = [
   },
   {
     key: 'serum',
-    label: '세럼',
+    label: { ko: '세럼', en: 'Serum' },
     icon: (
       <CategoryIcon>
         <rect x="9.5" y="2.5" width="5" height="3" rx="0.5" />
@@ -65,7 +66,7 @@ const CATEGORIES: { key: string; label: string; icon: ReactNode }[] = [
   },
   {
     key: 'cream',
-    label: '크림',
+    label: { ko: '크림', en: 'Cream' },
     icon: (
       <CategoryIcon>
         <ellipse cx="12" cy="7" rx="6" ry="2" />
@@ -76,7 +77,7 @@ const CATEGORIES: { key: string; label: string; icon: ReactNode }[] = [
   },
   {
     key: 'mist',
-    label: '미스트',
+    label: { ko: '미스트', en: 'Mist' },
     icon: (
       <CategoryIcon>
         <path d="M10 3h4v3l1.5 2v11a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V8L10 6V3z" />
@@ -86,7 +87,7 @@ const CATEGORIES: { key: string; label: string; icon: ReactNode }[] = [
   },
   {
     key: 'suncream',
-    label: '선크림',
+    label: { ko: '선크림', en: 'Sunscreen' },
     icon: (
       <CategoryIcon>
         <circle cx="12" cy="12" r="3.5" />
@@ -96,7 +97,7 @@ const CATEGORIES: { key: string; label: string; icon: ReactNode }[] = [
   },
   {
     key: 'mask',
-    label: '마스크',
+    label: { ko: '마스크', en: 'Mask' },
     icon: (
       <CategoryIcon>
         <path d="M12 3c-4 0-7 3-7 8 0 6 4 10 7 10s7-4 7-10c0-5-3-8-7-8z" />
@@ -108,7 +109,7 @@ const CATEGORIES: { key: string; label: string; icon: ReactNode }[] = [
   },
   {
     key: 'etc',
-    label: '기타',
+    label: { ko: '기타', en: 'More' },
     icon: (
       <CategoryIcon>
         <circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none" />
@@ -120,6 +121,7 @@ const CATEGORIES: { key: string; label: string; icon: ReactNode }[] = [
 ];
 
 export default function ShopHome() {
+  const t = useT();
   return (
     <MobileFrame className="pb-24">
       {/* Top bar */}
@@ -146,13 +148,13 @@ export default function ShopHome() {
         <div className="mt-6">
           <div className="flex items-end justify-between mb-3">
             <h3 className="text-[15px] font-extrabold text-text-black tracking-tight">
-              카테고리
+              {t({ ko: '카테고리', en: 'Categories' })}
             </h3>
             <Link
               href="/discover"
               className="text-[12px] text-text-light font-semibold"
             >
-              전체보기
+              {t({ ko: '전체보기', en: 'See all' })}
             </Link>
           </div>
 
@@ -172,7 +174,7 @@ export default function ShopHome() {
                     {c.icon}
                   </div>
                   <span className="text-[11.5px] font-semibold text-text-black">
-                    {c.label}
+                    {t(c.label)}
                   </span>
                 </Link>
               </motion.div>
@@ -189,17 +191,20 @@ export default function ShopHome() {
         <div className="flex items-end justify-between mb-4">
           <div>
             <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
-              지금 뜨는 루틴
+              {t({ ko: '지금 뜨는 루틴', en: 'Trending routines' })}
             </h3>
             <p className="text-[12px] text-text-gray mt-0.5">
-              이번 주 가장 많이 따라산 루틴
+              {t({
+                ko: '이번 주 가장 많이 따라산 루틴',
+                en: "This week's most-shopped routines",
+              })}
             </p>
           </div>
           <Link
             href="/creators"
             className="text-[12px] text-text-gray font-semibold flex items-center gap-0.5"
           >
-            전체보기 <ArrowRight size={12} />
+            {t({ ko: '전체보기', en: 'See all' })} <ArrowRight size={12} />
           </Link>
         </div>
 

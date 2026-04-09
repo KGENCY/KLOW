@@ -28,6 +28,7 @@ import {
 } from '@/data/mock';
 import { getCountryByCode } from '@/data/countries';
 import { useAppStore } from '@/store/useAppStore';
+import { useT, type Translatable, SKIN_TYPE_NAME } from '@/lib/i18n';
 
 type RoutineKind = 'morning' | 'evening';
 
@@ -35,6 +36,7 @@ export default function CreatorDetail() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const creator = getCreatorById(params.id);
+  const t = useT();
 
   const addToCart = useAppStore((s) => s.addToCart);
   const userSkinType = useAppStore((s) => s.skinType);
@@ -78,7 +80,10 @@ export default function CreatorDetail() {
     return (
       <MobileFrame>
         <div className="p-10 text-center text-text-gray">
-          크리에이터를 찾을 수 없어요.
+          {t({
+            ko: '크리에이터를 찾을 수 없어요.',
+            en: "We couldn't find that creator.",
+          })}
         </div>
       </MobileFrame>
     );
@@ -103,10 +108,20 @@ export default function CreatorDetail() {
     router.push('/cart');
   };
 
-  const tabs: { kind: RoutineKind; label: string; icon: typeof Sun; routine?: Routine }[] = [
-    { kind: 'morning', label: '아침 루틴', icon: Sun, routine: morningRoutine },
-    { kind: 'evening', label: '저녁 루틴', icon: Moon, routine: eveningRoutine },
-  ].filter((t) => !!t.routine) as any;
+  const tabs: { kind: RoutineKind; label: Translatable; icon: typeof Sun; routine?: Routine }[] = [
+    {
+      kind: 'morning',
+      label: { ko: '아침 루틴', en: 'Morning routine' },
+      icon: Sun,
+      routine: morningRoutine,
+    },
+    {
+      kind: 'evening',
+      label: { ko: '저녁 루틴', en: 'Evening routine' },
+      icon: Moon,
+      routine: eveningRoutine,
+    },
+  ].filter((tab) => !!tab.routine) as any;
 
   return (
     <MobileFrame className="pb-32">
@@ -157,7 +172,7 @@ export default function CreatorDetail() {
                   <span className="text-[13px] leading-none">
                     {country.flag}
                   </span>
-                  {country.name}
+                  {t({ ko: country.name, en: country.en })}
                 </span>
               )}
               <span className="inline-flex items-center gap-1 bg-surface-gray rounded-full px-2.5 py-1 text-[11px] font-bold text-text-black">
@@ -166,7 +181,9 @@ export default function CreatorDetail() {
               </span>
               <span className="inline-flex items-center gap-1 bg-brand-mintBg rounded-full px-2.5 py-1 text-[11px] font-bold text-brand-mint">
                 <Droplets size={11} />
-                {creator.skinType}
+                {SKIN_TYPE_NAME[creator.skinType]
+                  ? t(SKIN_TYPE_NAME[creator.skinType])
+                  : creator.skinType}
               </span>
             </div>
           </div>
@@ -177,7 +194,15 @@ export default function CreatorDetail() {
           {isSameSkinType && (
             <span className="inline-flex items-center gap-1 bg-brand-mint text-white rounded-full px-3 py-1.5 text-[11px] font-extrabold">
               <Sparkle />
-              나랑 같은 {creator.skinType}
+              {(() => {
+                const sk = SKIN_TYPE_NAME[creator.skinType]
+                  ? t(SKIN_TYPE_NAME[creator.skinType])
+                  : creator.skinType;
+                return t({
+                  ko: `나랑 같은 ${sk}`,
+                  en: `Same ${sk.toLowerCase()} skin as you`,
+                });
+              })()}
             </span>
           )}
           {creator.matchTags.slice(0, 3).map((t) => (
@@ -200,7 +225,7 @@ export default function CreatorDetail() {
               className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 rounded-full border border-surface-line text-[12px] font-bold text-text-black"
             >
               <Instagram size={14} />
-              인스타그램
+              {t({ ko: '인스타그램', en: 'Instagram' })}
             </a>
           )}
           {creator.tiktok && (
@@ -218,7 +243,7 @@ export default function CreatorDetail() {
               >
                 <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43V8.84a8.16 8.16 0 0 0 4.77 1.52V6.93a4.85 4.85 0 0 1-1.84-.24z" />
               </svg>
-              틱톡
+              {t({ ko: '틱톡', en: 'TikTok' })}
             </a>
           )}
         </div>
@@ -234,7 +259,10 @@ export default function CreatorDetail() {
               CREATOR REELS · {creatorVideos.length}
             </span>
             <h2 className="text-[15px] font-extrabold text-text-black mt-0.5">
-              {creator.name}님이 직접 보여드려요
+              {t({
+                ko: `${creator.name}님이 직접 보여드려요`,
+                en: `${creator.name} shows you in person`,
+              })}
             </h2>
           </div>
           <div className="flex gap-2.5 overflow-x-auto px-5 pb-1 no-scrollbar">
@@ -269,7 +297,10 @@ export default function CreatorDetail() {
                     {v.title}
                   </p>
                   <p className="text-[9px] text-white/80 mt-0.5">
-                    조회 {(v.views / 1000).toFixed(0)}K
+                    {t({
+                      ko: `조회 ${(v.views / 1000).toFixed(0)}K`,
+                      en: `${(v.views / 1000).toFixed(0)}K views`,
+                    })}
                   </p>
                 </div>
               </button>
@@ -283,14 +314,14 @@ export default function CreatorDetail() {
          ───────────────────────────────────────────── */}
       <section className="px-5 pt-10">
         <div className="grid grid-cols-2 gap-2 p-1 bg-surface-gray rounded-2xl">
-          {tabs.map((t) => {
-            const active = t.kind === activeKind;
-            const Icon = t.icon;
+          {tabs.map((tab) => {
+            const active = tab.kind === activeKind;
+            const Icon = tab.icon;
             return (
               <motion.button
-                key={t.kind}
+                key={tab.kind}
                 whileTap={{ scale: 0.97 }}
-                onClick={() => setActiveKind(t.kind)}
+                onClick={() => setActiveKind(tab.kind)}
                 className={`relative h-12 rounded-xl flex items-center justify-center gap-1.5 transition-colors ${
                   active
                     ? 'bg-white shadow-sm text-text-black'
@@ -301,13 +332,15 @@ export default function CreatorDetail() {
                   size={15}
                   className={
                     active
-                      ? t.kind === 'morning'
+                      ? tab.kind === 'morning'
                         ? 'text-amber-500'
                         : 'text-indigo-500'
                       : 'text-text-gray'
                   }
                 />
-                <span className="text-[13px] font-extrabold">{t.label}</span>
+                <span className="text-[13px] font-extrabold">
+                  {t(tab.label)}
+                </span>
               </motion.button>
             );
           })}
@@ -328,7 +361,11 @@ export default function CreatorDetail() {
             className="px-5 pt-6"
           >
             <p className="text-[12px] text-text-gray font-semibold">
-              {activeRoutine.subtitle} · {routineProducts.length}단계
+              {activeRoutine.subtitle} ·{' '}
+              {t({
+                ko: `${routineProducts.length}단계`,
+                en: `${routineProducts.length} steps`,
+              })}
             </p>
 
             <div className="mt-5 space-y-6">
@@ -345,7 +382,10 @@ export default function CreatorDetail() {
             {/* Bundle pricing — 가격 강조 */}
             <div className="mt-8 bg-white border border-brand-mint/40 rounded-3xl p-5">
               <p className="text-[11px] font-extrabold text-brand-mint tracking-wider">
-                ROUTINE BUNDLE · {routineProducts.length}개 함께
+                {t({
+                  ko: `ROUTINE BUNDLE · ${routineProducts.length}개 함께`,
+                  en: `ROUTINE BUNDLE · ${routineProducts.length} items together`,
+                })}
               </p>
 
               <div className="mt-3 flex items-baseline gap-2">
@@ -368,7 +408,10 @@ export default function CreatorDetail() {
 
               <div className="mt-3 inline-flex items-center gap-1 bg-brand-mintBg rounded-full px-2.5 py-1">
                 <span className="text-[11px] font-extrabold text-brand-mint">
-                  ${activeRoutine.savedAmount.toLocaleString()} 절약
+                  {t({
+                    ko: `$${activeRoutine.savedAmount.toLocaleString()} 절약`,
+                    en: `Save $${activeRoutine.savedAmount.toLocaleString()}`,
+                  })}
                 </span>
               </div>
             </div>
@@ -386,7 +429,10 @@ export default function CreatorDetail() {
               ALSO SELLING
             </span>
             <h2 className="text-[15px] font-extrabold text-text-black mt-0.5">
-              {creator.name}님이 함께 판매하는 제품
+              {t({
+                ko: `${creator.name}님이 함께 판매하는 제품`,
+                en: `Other products from ${creator.name}`,
+              })}
             </h2>
           </div>
           <div className="grid grid-cols-2 gap-3 px-5">
@@ -408,7 +454,7 @@ export default function CreatorDetail() {
                     <div className="absolute top-2 left-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/65 backdrop-blur">
                       <Play size={9} className="text-white" fill="white" />
                       <span className="text-[9px] font-bold text-white">
-                        영상
+                        {t({ ko: '영상', en: 'Video' })}
                       </span>
                     </div>
                   )}
@@ -444,7 +490,7 @@ export default function CreatorDetail() {
       >
         <div className="px-4 py-3 flex items-center gap-2">
           <button
-            aria-label="찜"
+            aria-label={t({ ko: '찜', en: 'Save' })}
             className="w-12 h-12 rounded-2xl border border-surface-line flex items-center justify-center flex-shrink-0"
           >
             <Heart size={20} className="text-text-black" />
@@ -456,7 +502,7 @@ export default function CreatorDetail() {
           >
             <ShoppingBag size={16} className="text-text-black" />
             <span className="text-[12px] font-extrabold text-text-black">
-              담기
+              {t({ ko: '담기', en: 'Add' })}
             </span>
           </motion.button>
           <motion.button
@@ -464,7 +510,7 @@ export default function CreatorDetail() {
             onClick={handleBuyNow}
             className="flex-1 h-12 rounded-2xl bg-brand-mint text-white font-extrabold text-[14px] shadow-[0_8px_20px_rgba(62,226,176,0.35)]"
           >
-            바로구매
+            {t({ ko: '바로구매', en: 'Buy now' })}
           </motion.button>
         </div>
       </motion.div>

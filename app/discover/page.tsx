@@ -18,6 +18,7 @@ import {
 } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
 import SkinCard from '@/components/common/SkinCard';
+import { useT, type Translatable, SKIN_TYPE_NAME } from '@/lib/i18n';
 
 const KNOWN_CATEGORY_KEYS = [
   'cleanser',
@@ -28,34 +29,49 @@ const KNOWN_CATEGORY_KEYS = [
   'suncream',
   'mask',
 ];
-const categories: { id: string; label: string }[] = [
-  { id: 'cleanser', label: '클렌저' },
-  { id: 'toner', label: '토너' },
-  { id: 'serum', label: '세럼' },
-  { id: 'cream', label: '크림' },
-  { id: 'mist', label: '미스트' },
-  { id: 'suncream', label: '선크림' },
-  { id: 'mask', label: '마스크' },
-  { id: 'etc', label: '기타' },
+const categories: { id: string; label: Translatable }[] = [
+  { id: 'cleanser', label: { ko: '클렌저', en: 'Cleanser' } },
+  { id: 'toner', label: { ko: '토너', en: 'Toner' } },
+  { id: 'serum', label: { ko: '세럼', en: 'Serum' } },
+  { id: 'cream', label: { ko: '크림', en: 'Cream' } },
+  { id: 'mist', label: { ko: '미스트', en: 'Mist' } },
+  { id: 'suncream', label: { ko: '선크림', en: 'Sunscreen' } },
+  { id: 'mask', label: { ko: '마스크', en: 'Mask' } },
+  { id: 'etc', label: { ko: '기타', en: 'More' } },
 ];
 
-const concerns = [
-  { id: 'pore', label: '모공', emoji: '🔍', color: 'bg-blue-50' },
-  { id: 'acne', label: '트러블', emoji: '🩹', color: 'bg-red-50' },
-  { id: 'elasticity', label: '탄력', emoji: '✨', color: 'bg-amber-50' },
-  { id: 'whitening', label: '미백', emoji: '🌕', color: 'bg-purple-50' },
-  { id: 'soothing', label: '진정', emoji: '🌿', color: 'bg-green-50' },
-  { id: 'wrinkle', label: '주름', emoji: '〰️', color: 'bg-orange-50' },
-  { id: 'dead_skin', label: '각질', emoji: '🧊', color: 'bg-sky-50' },
-  { id: 'hydration', label: '수분', emoji: '💧', color: 'bg-cyan-50' },
+const concerns: { id: string; label: Translatable; emoji: string; color: string }[] = [
+  { id: 'pore', label: { ko: '모공', en: 'Pores' }, emoji: '🔍', color: 'bg-blue-50' },
+  { id: 'acne', label: { ko: '트러블', en: 'Acne' }, emoji: '🩹', color: 'bg-red-50' },
+  { id: 'elasticity', label: { ko: '탄력', en: 'Firmness' }, emoji: '✨', color: 'bg-amber-50' },
+  { id: 'whitening', label: { ko: '미백', en: 'Brightening' }, emoji: '🌕', color: 'bg-purple-50' },
+  { id: 'soothing', label: { ko: '진정', en: 'Soothing' }, emoji: '🌿', color: 'bg-green-50' },
+  { id: 'wrinkle', label: { ko: '주름', en: 'Wrinkles' }, emoji: '〰️', color: 'bg-orange-50' },
+  { id: 'dead_skin', label: { ko: '각질', en: 'Flakes' }, emoji: '🧊', color: 'bg-sky-50' },
+  { id: 'hydration', label: { ko: '수분', en: 'Hydration' }, emoji: '💧', color: 'bg-cyan-50' },
 ];
 
-const skinTypeMap: Record<string, { title: string; subtitle: string }> = {
-  수부지: { title: '수부지', subtitle: '속은 건조하고 겉은 번들거려요' },
-  건성: { title: '건성', subtitle: '늘 당기고 속건조가 심해요' },
-  지성: { title: '지성', subtitle: '피지가 많고 번들거려요' },
-  복합성: { title: '복합성', subtitle: 'T존 유분, U존·속은 건조' },
-  민감성: { title: '민감성', subtitle: '쉽게 붉어지고 자극에 약해요' },
+const skinTypeMap: Record<string, { title: Translatable; subtitle: Translatable }> = {
+  수부지: {
+    title: { ko: '수부지', en: 'Dehydrated' },
+    subtitle: { ko: '속은 건조하고 겉은 번들거려요', en: 'Dry inside, oily outside' },
+  },
+  건성: {
+    title: { ko: '건성', en: 'Dry' },
+    subtitle: { ko: '늘 당기고 속건조가 심해요', en: 'Always tight, deeply dehydrated' },
+  },
+  지성: {
+    title: { ko: '지성', en: 'Oily' },
+    subtitle: { ko: '피지가 많고 번들거려요', en: 'Excess sebum and shine' },
+  },
+  복합성: {
+    title: { ko: '복합성', en: 'Combination' },
+    subtitle: { ko: 'T존 유분, U존·속은 건조', en: 'Oily T-zone, dry cheeks' },
+  },
+  민감성: {
+    title: { ko: '민감성', en: 'Sensitive' },
+    subtitle: { ko: '쉽게 붉어지고 자극에 약해요', en: 'Reactive and easily red' },
+  },
 };
 
 // ── Personalization helpers ────────────────────────────────
@@ -67,12 +83,12 @@ const concernExpansion: Record<string, string[]> = {
   'anti-aging': ['wrinkle', 'elasticity'],
   pore: ['pore', 'dead_skin', 'acne'],
 };
-const concernLabel: Record<string, string> = {
-  hydration: '깊은 수분',
-  soothing: '진정·민감',
-  brightening: '브라이트닝',
-  'anti-aging': '탄력·안티에이징',
-  pore: '모공·피지',
+const concernLabel: Record<string, Translatable> = {
+  hydration: { ko: '깊은 수분', en: 'Deep hydration' },
+  soothing: { ko: '진정·민감', en: 'Calm & sensitive' },
+  brightening: { ko: '브라이트닝', en: 'Brightening' },
+  'anti-aging': { ko: '탄력·안티에이징', en: 'Firming & anti-aging' },
+  pore: { ko: '모공·피지', en: 'Pore & sebum' },
 };
 // Test answers q2 → concern tags
 const testConcernMap: Record<string, string[]> = {
@@ -81,9 +97,9 @@ const testConcernMap: Record<string, string[]> = {
   dull: ['hydration', 'whitening'],
 };
 // Test answers q3 → finish preference label / theme
-const finishLabel: Record<string, string> = {
-  glow: '촉촉 광채',
-  matte: '보송 매트',
+const finishLabel: Record<string, Translatable> = {
+  glow: { ko: '촉촉 광채', en: 'Dewy glow' },
+  matte: { ko: '보송 매트', en: 'Soft matte' },
 };
 const finishTheme: Record<string, VideoTheme | null> = {
   glow: 'glow',
@@ -125,11 +141,12 @@ function scoreVideo(v: Video, ctx: PersonaCtx): number {
 
 // ── Cards ──────────────────────────────────────────────────
 function MatchBadge({ score }: { score: number }) {
+  const t = useT();
   return (
     <div className="absolute top-2 left-2 bg-white/95 rounded-full px-2 py-0.5 flex items-center gap-1 shadow-sm">
       <Sparkles size={9} className="text-brand-mint" />
       <span className="text-[10px] font-extrabold text-text-black">
-        {score}% 매치
+        {score}% {t({ ko: '매치', en: 'match' })}
       </span>
     </div>
   );
@@ -219,6 +236,7 @@ export default function DiscoverPage() {
   const testAnswers = useAppStore((s) => s.testAnswers);
   const followedCreators = useAppStore((s) => s.followedCreators);
   const wishlist = useAppStore((s) => s.wishlist);
+  const t = useT();
 
   const searchParams = useSearchParams();
   const initialCategory = searchParams?.get('cat') ?? 'all';
@@ -256,14 +274,23 @@ export default function DiscoverPage() {
   // Reasoning chips for the personal banner
   const reasonChips = useMemo(() => {
     const chips: string[] = [];
-    if (skinType) chips.push(skinType);
-    if (concern && concernLabel[concern]) chips.push(concernLabel[concern]);
+    if (skinType) {
+      chips.push(
+        SKIN_TYPE_NAME[skinType] ? t(SKIN_TYPE_NAME[skinType]) : skinType,
+      );
+    }
+    if (concern && concernLabel[concern]) chips.push(t(concernLabel[concern]));
     const q3 = testAnswers[2];
-    if (q3 && finishLabel[q3]) chips.push(finishLabel[q3]);
+    if (q3 && finishLabel[q3]) chips.push(t(finishLabel[q3]));
     if (followedCreators.length > 0)
-      chips.push(`팔로우 ${followedCreators.length}`);
+      chips.push(
+        t({
+          ko: `팔로우 ${followedCreators.length}`,
+          en: `${followedCreators.length} following`,
+        }),
+      );
     return chips;
-  }, [skinType, concern, testAnswers, followedCreators]);
+  }, [skinType, concern, testAnswers, followedCreators, t]);
 
   // ── Scored & filtered products / videos for the main grid ──
   const filteredProducts = useMemo(() => {
@@ -351,24 +378,38 @@ export default function DiscoverPage() {
   );
 
   const info = skinType ? skinTypeMap[skinType] : null;
-  const activeCatLabel =
-    categories.find((c) => c.id === activeCategory)?.label ?? '';
+  const activeCatRaw = categories.find((c) => c.id === activeCategory)?.label;
+  const activeCatLabel = activeCatRaw ? t(activeCatRaw) : '';
 
   // Personalized section heading
   const pickHeading = useMemo(() => {
-    if (!hasPersona) return `추천 ${activeCatLabel}`.trim();
+    if (!hasPersona) {
+      return t({
+        ko: `추천 ${activeCatLabel}`.trim(),
+        en: `Recommended ${activeCatLabel}`.trim(),
+      });
+    }
     const parts: string[] = [];
-    if (skinType) parts.push(skinType);
-    if (concern && concernLabel[concern]) parts.push(concernLabel[concern]);
-    return `${parts.join(' · ')}을 위한 ${activeCatLabel || '픽'}`;
-  }, [hasPersona, skinType, concern, activeCatLabel]);
+    if (skinType) {
+      parts.push(
+        SKIN_TYPE_NAME[skinType] ? t(SKIN_TYPE_NAME[skinType]) : skinType,
+      );
+    }
+    if (concern && concernLabel[concern]) parts.push(t(concernLabel[concern]));
+    return t({
+      ko: `${parts.join(' · ')}을 위한 ${activeCatLabel || '픽'}`,
+      en: `${activeCatLabel || 'Picks'} for ${parts.join(' · ')}`,
+    });
+  }, [hasPersona, skinType, concern, activeCatLabel, t]);
 
   return (
     <MobileFrame className="pb-24">
       {/* Header */}
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center justify-between mb-5">
-          <h1 className="text-2xl font-bold text-text-black">탐색</h1>
+          <h1 className="text-2xl font-bold text-text-black">
+            {t({ ko: '탐색', en: 'Discover' })}
+          </h1>
           <SkinCard variant="light" />
         </div>
 
@@ -379,7 +420,10 @@ export default function DiscoverPage() {
           />
           <input
             type="text"
-            placeholder="어떤 고민이 있나요?"
+            placeholder={t({
+              ko: '어떤 고민이 있나요?',
+              en: "What's your skin concern?",
+            })}
             className="w-full rounded-full bg-surface-gray py-3.5 pl-11 pr-4 text-sm placeholder:text-text-light focus:outline-none"
             readOnly
           />
@@ -397,18 +441,32 @@ export default function DiscoverPage() {
               </span>
             </div>
             <h3 className="text-[22px] font-extrabold text-text-black leading-tight mb-1">
-              {skinType ?? '당신'}을 위한
-              {concern && concernLabel[concern] ? (
-                <>
-                  <br />
-                  <span>{concernLabel[concern]} 루틴</span>
-                </>
-              ) : (
-                ' 맞춤 루틴'
-              )}
+              {(() => {
+                const sk = skinType
+                  ? SKIN_TYPE_NAME[skinType]
+                    ? t(SKIN_TYPE_NAME[skinType])
+                    : skinType
+                  : t({ ko: '당신', en: 'you' });
+                if (concern && concernLabel[concern]) {
+                  const c = t(concernLabel[concern]);
+                  return (
+                    <>
+                      {t({ ko: `${sk}을 위한`, en: `For ${sk.toLowerCase()} skin` })}
+                      <br />
+                      <span>
+                        {t({ ko: `${c} 루틴`, en: `${c} routine` })}
+                      </span>
+                    </>
+                  );
+                }
+                return t({
+                  ko: `${sk}을 위한 맞춤 루틴`,
+                  en: `A routine for ${sk.toLowerCase()} skin`,
+                });
+              })()}
             </h3>
             {info && (
-              <p className="text-sm text-text-gray mb-3">{info.subtitle}</p>
+              <p className="text-sm text-text-gray mb-3">{t(info.subtitle)}</p>
             )}
             <div className="flex flex-wrap gap-1.5 mb-4">
               {reasonChips.map((c) => (
@@ -424,20 +482,27 @@ export default function DiscoverPage() {
               href="/test"
               className="inline-flex items-center gap-1 text-sm font-bold text-brand-mint"
             >
-              내 프로필 다시 분석 <ChevronRight size={16} />
+              {t({ ko: '내 프로필 다시 분석', en: 'Re-analyze my profile' })}
+              <ChevronRight size={16} />
             </Link>
           </div>
         ) : (
           <Link href="/test">
             <div className="rounded-3xl bg-surface-gray p-5">
               <h3 className="text-lg font-bold mb-1 text-text-black">
-                내 피부 타입이 궁금해요
+                {t({
+                  ko: '내 피부 타입이 궁금해요',
+                  en: "What's my skin type?",
+                })}
               </h3>
               <p className="text-sm text-text-gray mb-3">
-                3초 테스트로 알아보세요
+                {t({
+                  ko: '3초 테스트로 알아보세요',
+                  en: 'Find out in a 3-second quiz',
+                })}
               </p>
               <span className="text-sm font-medium text-brand-mint">
-                테스트 시작 →
+                {t({ ko: '테스트 시작 →', en: 'Start quiz →' })}
               </span>
             </div>
           </Link>
@@ -452,7 +517,10 @@ export default function DiscoverPage() {
           </h3>
           {hasPersona && reasonChips.length > 0 && (
             <p className="text-[11px] text-text-gray mt-1">
-              {reasonChips.join(' · ')} 기반으로 골랐어요
+              {t({
+                ko: `${reasonChips.join(' · ')} 기반으로 골랐어요`,
+                en: `Picked based on ${reasonChips.join(' · ')}`,
+              })}
             </p>
           )}
         </div>
@@ -468,7 +536,7 @@ export default function DiscoverPage() {
                     : 'bg-surface-gray text-text-gray'
                 }`}
               >
-                {cat.label}
+                {t(cat.label)}
               </button>
             ))}
           </div>
@@ -480,25 +548,26 @@ export default function DiscoverPage() {
         <div className="flex items-center w-full bg-surface-gray rounded-full p-1 mb-4">
           <button
             onClick={() => setViewMode('product')}
-            aria-label="상품 보기"
+            aria-label={t({ ko: '상품 보기', en: 'View products' })}
             className={`flex-1 flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-bold transition-colors ${
               viewMode === 'product'
                 ? 'bg-text-black text-white shadow-sm'
                 : 'text-text-gray'
             }`}
           >
-            <Grid3x3 size={15} /> 상품
+            <Grid3x3 size={15} /> {t({ ko: '상품', en: 'Products' })}
           </button>
           <button
             onClick={() => setViewMode('video')}
-            aria-label="영상 보기"
+            aria-label={t({ ko: '영상 보기', en: 'View videos' })}
             className={`flex-1 flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-bold transition-colors ${
               viewMode === 'video'
                 ? 'bg-text-black text-white shadow-sm'
                 : 'text-text-gray'
             }`}
           >
-            <Play size={13} fill="currentColor" /> 영상
+            <Play size={13} fill="currentColor" />{' '}
+            {t({ ko: '영상', en: 'Videos' })}
           </button>
         </div>
 
@@ -516,7 +585,10 @@ export default function DiscoverPage() {
           ) : (
             <div className="rounded-2xl bg-surface-gray py-10 text-center">
               <p className="text-sm text-text-gray">
-                해당 카테고리 제품을 준비 중이에요
+                {t({
+                  ko: '해당 카테고리 제품을 준비 중이에요',
+                  en: "We're stocking products for this category",
+                })}
               </p>
             </div>
           )
@@ -533,7 +605,10 @@ export default function DiscoverPage() {
         ) : (
           <div className="rounded-2xl bg-surface-gray py-10 text-center">
             <p className="text-sm text-text-gray">
-              해당 카테고리 영상을 준비 중이에요
+              {t({
+                ko: '해당 카테고리 영상을 준비 중이에요',
+                en: "We're filming videos for this category",
+              })}
             </p>
           </div>
         )}
@@ -545,14 +620,21 @@ export default function DiscoverPage() {
           <div className="flex items-center justify-between px-5 mb-3">
             <div>
               <h3 className="text-lg font-bold text-text-black leading-tight">
-                팔로우한 크리에이터의 새 영상
+                {t({
+                  ko: '팔로우한 크리에이터의 새 영상',
+                  en: 'New from creators you follow',
+                })}
               </h3>
               <p className="text-[11px] text-text-gray mt-0.5">
-                {followedCreators.length}명을 팔로우하고 있어요
+                {t({
+                  ko: `${followedCreators.length}명을 팔로우하고 있어요`,
+                  en: `Following ${followedCreators.length} creators`,
+                })}
               </p>
             </div>
             <span className="text-sm text-text-gray flex items-center">
-              전체 <ChevronRight size={14} className="inline" />
+              {t({ ko: '전체', en: 'See all' })}{' '}
+              <ChevronRight size={14} className="inline" />
             </span>
           </div>
           <div className="overflow-x-auto scrollbar-hide">
@@ -574,10 +656,16 @@ export default function DiscoverPage() {
             <div>
               <h3 className="text-lg font-bold text-text-black leading-tight flex items-center gap-1.5">
                 <Heart size={15} className="text-brand-mint" fill="currentColor" />
-                찜한 제품과 어울리는
+                {t({
+                  ko: '찜한 제품과 어울리는',
+                  en: 'Pairs with your wishlist',
+                })}
               </h3>
               <p className="text-[11px] text-text-gray mt-0.5">
-                찜한 {wishlist.length}개와 함께 쓰면 좋아요
+                {t({
+                  ko: `찜한 ${wishlist.length}개와 함께 쓰면 좋아요`,
+                  en: `Goes well with your ${wishlist.length} saved`,
+                })}
               </p>
             </div>
           </div>
@@ -596,7 +684,7 @@ export default function DiscoverPage() {
       {/* Section 4: Concerns grid */}
       <section className="px-5 mb-8">
         <h3 className="text-lg font-bold text-text-black mb-4">
-          고민별로 둘러보기
+          {t({ ko: '고민별로 둘러보기', en: 'Browse by concern' })}
         </h3>
         <div className="grid grid-cols-4 gap-3">
           {concerns.map((c) => (
@@ -618,7 +706,7 @@ export default function DiscoverPage() {
                 {c.emoji}
               </div>
               <span className="text-xs text-text-black font-medium">
-                {c.label}
+                {t(c.label)}
               </span>
             </button>
           ))}
@@ -629,10 +717,11 @@ export default function DiscoverPage() {
       <section className="mb-8">
         <div className="flex items-center justify-between px-5 mb-4">
           <h3 className="text-lg font-bold text-text-black">
-            지금 많이 담는 제품
+            {t({ ko: '지금 많이 담는 제품', en: 'Most-added right now' })}
           </h3>
           <span className="text-sm text-text-gray flex items-center">
-            전체 <ChevronRight size={14} className="inline" />
+            {t({ ko: '전체', en: 'See all' })}{' '}
+            <ChevronRight size={14} className="inline" />
           </span>
         </div>
         <div className="overflow-x-auto scrollbar-hide">
@@ -649,7 +738,9 @@ export default function DiscoverPage() {
       {/* Section 6: Brands */}
       <section className="mb-12">
         <div className="flex items-center justify-between px-5 mb-4">
-          <h3 className="text-lg font-bold text-text-black">브랜드</h3>
+          <h3 className="text-lg font-bold text-text-black">
+            {t({ ko: '브랜드', en: 'Brands' })}
+          </h3>
         </div>
         <div className="overflow-x-auto scrollbar-hide">
           <div className="flex gap-3 px-5">

@@ -8,6 +8,7 @@ import { ChevronLeft, Minus, Plus, X, Flame, Gift } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import { useAppStore } from '@/store/useAppStore';
 import { getProductById, droasislabBundle } from '@/data/mock';
+import { useT } from '@/lib/i18n';
 
 const UPSELL = {
   brand: 'Dr. OASIS LAB',
@@ -23,6 +24,7 @@ export default function CartPage() {
   const { cart, updateQuantity, removeFromCart, clearCart, addToCart } =
     useAppStore();
   const [showUpsell, setShowUpsell] = useState(false);
+  const t = useT();
 
   const items = cart
     .map((c) => ({ ...c, product: getProductById(c.productId) }))
@@ -72,23 +74,28 @@ export default function CartPage() {
           >
             <ChevronLeft size={24} />
           </button>
-          <h1 className="text-[16px] font-bold mx-auto pr-10">장바구니</h1>
+          <h1 className="text-[16px] font-bold mx-auto pr-10">
+            {t({ ko: '장바구니', en: 'Cart' })}
+          </h1>
         </header>
         <div className="flex flex-col items-center justify-center pt-32 px-10 text-center">
           <div className="w-20 h-20 rounded-full bg-surface-gray flex items-center justify-center text-[36px]">
             🛍️
           </div>
           <p className="text-[15px] font-bold text-text-black mt-4">
-            장바구니가 비어있어요
+            {t({ ko: '장바구니가 비어있어요', en: 'Your cart is empty' })}
           </p>
           <p className="text-[13px] text-text-gray mt-1">
-            나와 닮은 크리에이터의 루틴을 담아보세요
+            {t({
+              ko: '나와 닮은 크리에이터의 루틴을 담아보세요',
+              en: 'Save a routine from a creator like you',
+            })}
           </p>
           <button
             onClick={() => router.push('/creators')}
             className="mt-6 bg-brand-mint text-white rounded-full px-6 py-3 text-[14px] font-bold"
           >
-            크리에이터 보러가기
+            {t({ ko: '크리에이터 보러가기', en: 'Browse creators' })}
           </button>
         </div>
       </MobileFrame>
@@ -104,21 +111,24 @@ export default function CartPage() {
         >
           <ChevronLeft size={24} />
         </button>
-        <h1 className="text-[16px] font-bold mx-auto pr-10">장바구니</h1>
+        <h1 className="text-[16px] font-bold mx-auto pr-10">
+          {t({ ko: '장바구니', en: 'Cart' })}
+        </h1>
       </header>
 
       {/* Social proof */}
       <div className="mx-5 mt-3 bg-brand-mintBg rounded-2xl px-4 py-3 flex items-center gap-2">
         <Flame size={16} className="text-brand-coral" />
         <p className="text-[12px] text-text-black font-semibold">
-          지금{' '}
-          <span className="text-brand-coral font-extrabold">
-            {items
+          {(() => {
+            const n = items
               .reduce((s, i) => s + (i.product?.viewersNow ?? 0), 0)
-              .toLocaleString()}
-            명
-          </span>
-          이 이 상품들을 보고 있어요
+              .toLocaleString();
+            return t({
+              ko: `지금 ${n}명이 이 상품들을 보고 있어요`,
+              en: `${n} people are viewing these right now`,
+            });
+          })()}
         </p>
       </div>
 
@@ -128,15 +138,17 @@ export default function CartPage() {
           <div className="flex items-center gap-2">
             <Gift size={16} className="text-brand-mint" />
             <p className="text-[12px] font-extrabold text-brand-mint">
-              닥터오아시스랩 세트 적용 중
+              {t({
+                ko: '닥터오아시스랩 세트 적용 중',
+                en: 'Dr. OASIS LAB set applied',
+              })}
             </p>
           </div>
           <p className="text-[12px] text-text-gray mt-1.5">
-            슈퍼겐 트리플 자생 케어 3종 세트가{' '}
-            <span className="font-bold text-text-black">
-              ${droasislabBundle.bundlePrice.toLocaleString()}
-            </span>{' '}
-            (${droasislabBundle.savedAmount} 절약)
+            {t({
+              ko: `슈퍼겐 트리플 자생 케어 3종 세트가 $${droasislabBundle.bundlePrice.toLocaleString()} ($${droasislabBundle.savedAmount} 절약)`,
+              en: `Supergen Triple Regen 3-step set for $${droasislabBundle.bundlePrice.toLocaleString()} (save $${droasislabBundle.savedAmount})`,
+            })}
           </p>
         </div>
       )}
@@ -211,15 +223,17 @@ export default function CartPage() {
       <section className="px-5 pt-2">
         <div className="bg-surface-gray rounded-2xl p-4 space-y-2">
           <div className="flex justify-between text-[13px] text-text-gray">
-            <span>상품 금액</span>
+            <span>{t({ ko: '상품 금액', en: 'Subtotal' })}</span>
             <span>${originalTotal.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-[13px] text-brand-coral font-semibold">
-            <span>할인</span>
+            <span>{t({ ko: '할인', en: 'Discount' })}</span>
             <span>-${saved.toLocaleString()}</span>
           </div>
           <div className="border-t border-surface-line pt-2 flex justify-between items-baseline">
-            <span className="text-[14px] font-bold">결제 예정</span>
+            <span className="text-[14px] font-bold">
+              {t({ ko: '결제 예정', en: 'Total' })}
+            </span>
             <span className="text-[20px] font-extrabold tracking-tight">
               ${total.toLocaleString()}
             </span>
@@ -234,7 +248,10 @@ export default function CartPage() {
           onClick={handleCheckout}
           className="w-full bg-brand-mint text-white rounded-full py-4 font-extrabold text-[16px] shadow-[0_10px_28px_rgba(62,226,176,0.4)]"
         >
-          ${total.toLocaleString()} 결제하기
+          {t({
+            ko: `$${total.toLocaleString()} 결제하기`,
+            en: `Checkout · $${total.toLocaleString()}`,
+          })}
         </motion.button>
       </div>
 
@@ -257,12 +274,21 @@ export default function CartPage() {
               className="fixed top-1/2 left-1/2 w-[calc(100%-40px)] max-w-[420px] bg-white rounded-3xl z-50 p-6 pb-7 shadow-[0_20px_60px_rgba(0,0,0,0.25)]"
             >
               <p className="text-[11px] text-brand-mint font-extrabold tracking-wider">
-                LAST STEP · 함께 쓰면 좋아요
+                {t({
+                  ko: 'LAST STEP · 함께 쓰면 좋아요',
+                  en: 'LAST STEP · Pairs perfectly',
+                })}
               </p>
               <h3 className="text-[20px] font-extrabold tracking-tight text-text-black mt-1 leading-snug">
-                지우가 함께 쓰는
+                {t({
+                  ko: '지우가 함께 쓰는',
+                  en: "Add the sunscreen",
+                })}
                 <br />
-                선크림도 추가할까요?
+                {t({
+                  ko: '선크림도 추가할까요?',
+                  en: 'Jiwoo uses too?',
+                })}
               </h3>
 
               <div className="mt-5 flex gap-3 items-center bg-surface-gray rounded-2xl p-3">
@@ -287,7 +313,10 @@ export default function CartPage() {
                       ${UPSELL.price.toLocaleString()}
                     </span>
                     <span className="text-brand-coral text-[14px] font-extrabold">
-                      +${UPSELL.price - UPSELL.discountPrice} 추가 할인
+                      {t({
+                        ko: `+$${UPSELL.price - UPSELL.discountPrice} 추가 할인`,
+                        en: `Save $${UPSELL.price - UPSELL.discountPrice} more`,
+                      })}
                     </span>
                   </div>
                 </div>
@@ -298,13 +327,13 @@ export default function CartPage() {
                   onClick={finalize}
                   className="col-span-2 py-3.5 rounded-full bg-surface-gray text-text-gray font-bold text-[14px]"
                 >
-                  괜찮아요
+                  {t({ ko: '괜찮아요', en: 'No thanks' })}
                 </button>
                 <button
                   onClick={acceptUpsell}
                   className="col-span-3 py-3.5 rounded-full bg-brand-mint text-white font-extrabold text-[14px] shadow-[0_8px_20px_rgba(62,226,176,0.35)]"
                 >
-                  함께 담고 결제하기
+                  {t({ ko: '함께 담고 결제하기', en: 'Add and checkout' })}
                 </button>
               </div>
             </motion.div>

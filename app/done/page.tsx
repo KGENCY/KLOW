@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
+import { useT } from '@/lib/i18n';
 
 export default function DonePage() {
   const router = useRouter();
+  const t = useT();
 
   return (
     <MobileFrame>
@@ -26,9 +28,15 @@ export default function DonePage() {
           transition={{ delay: 0.3 }}
           className="text-[24px] font-extrabold tracking-tight mt-8"
         >
-          루틴이 당신에게
+          {t({
+            ko: '루틴이 당신에게',
+            en: 'Your routine is on',
+          })}
           <br />
-          가고 있어요 ✨
+          {t({
+            ko: '가고 있어요 ✨',
+            en: 'its way ✨',
+          })}
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 12 }}
@@ -36,9 +44,15 @@ export default function DonePage() {
           transition={{ delay: 0.45 }}
           className="text-[14px] text-text-gray mt-3 leading-relaxed"
         >
-          오늘 밤부터 따라해볼 수 있도록
+          {t({
+            ko: '오늘 밤부터 따라해볼 수 있도록',
+            en: "We're getting it ready so you can",
+          })}
           <br />
-          빠르게 준비할게요.
+          {t({
+            ko: '빠르게 준비할게요.',
+            en: 'start your routine tonight.',
+          })}
         </motion.p>
 
         <motion.div
@@ -63,7 +77,7 @@ export default function DonePage() {
           onClick={() => router.push('/')}
           className="mt-10 w-full bg-text-black text-white rounded-full py-4 font-bold text-[15px]"
         >
-          홈으로
+          {t({ ko: '홈으로', en: 'Back to home' })}
         </motion.button>
       </div>
     </MobileFrame>

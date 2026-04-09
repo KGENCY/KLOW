@@ -7,29 +7,78 @@ import { motion, AnimatePresence } from 'framer-motion';
 import MobileFrame from '@/components/layout/MobileFrame';
 import TestQuestion, { Choice } from '@/components/test/TestQuestion';
 import { useAppStore } from '@/store/useAppStore';
+import { useT, type Translatable } from '@/lib/i18n';
 
-const QUESTIONS: { q: string; choices: Choice[] }[] = [
+type TQuestion = {
+  q: Translatable;
+  choices: (Omit<Choice, 'label' | 'desc'> & {
+    label: Translatable;
+    desc: Translatable;
+  })[];
+};
+
+const QUESTIONS: TQuestion[] = [
   {
-    q: '세안 후 10분, 피부가 어때요?',
+    q: { ko: '세안 후 10분, 피부가 어때요?', en: '10 minutes after washing, how does your skin feel?' },
     choices: [
-      { id: 'dry', label: '당겨요', emoji: '🌵', desc: '속까지 건조한 느낌' },
-      { id: 'oily', label: '번들거려요', emoji: '✨', desc: 'T존부터 유분이' },
-      { id: 'combo', label: '괜찮아요', emoji: '🧖‍♀️', desc: '편안하고 매끈해요' },
+      {
+        id: 'dry',
+        label: { ko: '당겨요', en: 'Tight' },
+        emoji: '🌵',
+        desc: { ko: '속까지 건조한 느낌', en: 'Dry deep down' },
+      },
+      {
+        id: 'oily',
+        label: { ko: '번들거려요', en: 'Shiny' },
+        emoji: '✨',
+        desc: { ko: 'T존부터 유분이', en: 'Oil on the T-zone' },
+      },
+      {
+        id: 'combo',
+        label: { ko: '괜찮아요', en: 'Just fine' },
+        emoji: '🧖‍♀️',
+        desc: { ko: '편안하고 매끈해요', en: 'Calm and smooth' },
+      },
     ],
   },
   {
-    q: '요즘 가장 신경 쓰이는 건?',
+    q: { ko: '요즘 가장 신경 쓰이는 건?', en: "What's bothering you most lately?" },
     choices: [
-      { id: 'trouble', label: '트러블', emoji: '🩹', desc: '여드름·붉은기' },
-      { id: 'pore', label: '모공·피지', emoji: '🫧', desc: '확장된 모공' },
-      { id: 'dull', label: '건조·칙칙함', emoji: '🌫️', desc: '광이 사라진 피부' },
+      {
+        id: 'trouble',
+        label: { ko: '트러블', en: 'Breakouts' },
+        emoji: '🩹',
+        desc: { ko: '여드름·붉은기', en: 'Acne and redness' },
+      },
+      {
+        id: 'pore',
+        label: { ko: '모공·피지', en: 'Pores & sebum' },
+        emoji: '🫧',
+        desc: { ko: '확장된 모공', en: 'Enlarged pores' },
+      },
+      {
+        id: 'dull',
+        label: { ko: '건조·칙칙함', en: 'Dry & dull' },
+        emoji: '🌫️',
+        desc: { ko: '광이 사라진 피부', en: 'Skin that lost its glow' },
+      },
     ],
   },
   {
-    q: '원하는 마무리감은?',
+    q: { ko: '원하는 마무리감은?', en: 'What finish do you prefer?' },
     choices: [
-      { id: 'glow', label: '촉촉 광채', emoji: '💧', desc: '윤기가 도는 피부' },
-      { id: 'matte', label: '보송 세미매트', emoji: '🌸', desc: '뽀송한 마무리' },
+      {
+        id: 'glow',
+        label: { ko: '촉촉 광채', en: 'Dewy glow' },
+        emoji: '💧',
+        desc: { ko: '윤기가 도는 피부', en: 'Skin that catches light' },
+      },
+      {
+        id: 'matte',
+        label: { ko: '보송 세미매트', en: 'Soft semi-matte' },
+        emoji: '🌸',
+        desc: { ko: '뽀송한 마무리', en: 'Powdery finish' },
+      },
     ],
   },
 ];
@@ -40,6 +89,7 @@ export default function TestPage() {
   const [step, setStep] = useState(0);
   const [answers, setLocalAnswers] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const t = useT();
 
   const progress = ((step + (loading ? 1 : 0)) / QUESTIONS.length) * 100;
 
@@ -112,10 +162,16 @@ export default function TestPage() {
                 <Loader2 size={44} className="text-brand-mint" />
               </motion.div>
               <p className="text-[16px] font-bold text-text-black mt-6">
-                당신의 피부를 분석 중이에요
+                {t({
+                  ko: '당신의 피부를 분석 중이에요',
+                  en: 'Analyzing your skin',
+                })}
               </p>
               <p className="text-[13px] text-text-gray mt-2">
-                가장 닮은 크리에이터를 찾고 있어요...
+                {t({
+                  ko: '가장 닮은 크리에이터를 찾고 있어요...',
+                  en: 'Finding creators that match you…',
+                })}
               </p>
             </motion.div>
           ) : (
@@ -127,8 +183,13 @@ export default function TestPage() {
               transition={{ duration: 0.3 }}
             >
               <TestQuestion
-                question={QUESTIONS[step].q}
-                choices={QUESTIONS[step].choices}
+                question={t(QUESTIONS[step].q)}
+                choices={QUESTIONS[step].choices.map((c) => ({
+                  id: c.id,
+                  emoji: c.emoji,
+                  label: t(c.label),
+                  desc: t(c.desc),
+                }))}
                 selected={answers[step] ?? null}
                 onSelect={handleSelect}
               />

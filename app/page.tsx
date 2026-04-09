@@ -16,6 +16,7 @@ import {
   type VideoTheme,
 } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
+import { useT, useTKo } from '@/lib/i18n';
 
 type FeedTab =
   | { kind: 'foryou' }
@@ -36,6 +37,8 @@ export default function HomeFeedPage() {
 function HomeFeed() {
   const skinType = useAppStore((s) => s.skinType);
   const searchParams = useSearchParams();
+  const t = useT();
+  const tk = useTKo();
 
   // Initial tab: if arriving with ?theme=<id> (e.g. right after the
   // onboarding test), preselect that theme pill so the feed lands on
@@ -111,7 +114,7 @@ function HomeFeed() {
         {/* Primary tab (추천) */}
         <div className="mt-3 flex items-center justify-center">
           <TabPill
-            label="추천"
+            label={t({ ko: '추천', en: 'For you' })}
             active={tab.kind === 'foryou'}
             onClick={() => setTab({ kind: 'foryou' })}
           />
@@ -120,19 +123,19 @@ function HomeFeed() {
         {/* Theme strip — horizontally scrollable, larger pills */}
         <div className="mt-3 -mx-2 px-3 overflow-x-auto no-scrollbar">
           <div className="flex gap-2 w-max mx-auto">
-            {FEED_THEMES.map((t) => {
-              const active = tab.kind === 'theme' && tab.theme === t.id;
+            {FEED_THEMES.map((theme) => {
+              const active = tab.kind === 'theme' && tab.theme === theme.id;
               return (
                 <button
-                  key={t.id}
-                  onClick={() => setTab({ kind: 'theme', theme: t.id })}
+                  key={theme.id}
+                  onClick={() => setTab({ kind: 'theme', theme: theme.id })}
                   className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-extrabold transition-colors ${
                     active
                       ? 'bg-white text-text-black'
                       : 'bg-white/15 text-white backdrop-blur'
                   }`}
                 >
-                  #{t.label}
+                  #{tk(theme.label)}
                 </button>
               );
             })}
@@ -200,24 +203,34 @@ function TabPill({
 }
 
 function EmptyTheme({ onReset }: { onReset: () => void }) {
+  const t = useT();
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
       <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-4">
         <Sparkles size={26} className="text-brand-mint" />
       </div>
       <h2 className="text-white text-[18px] font-extrabold leading-tight">
-        해당 주제의 영상이 아직 없어요
+        {t({
+          ko: '해당 주제의 영상이 아직 없어요',
+          en: 'No videos for this topic yet',
+        })}
       </h2>
       <p className="text-white/65 text-[13px] mt-2 leading-relaxed">
-        다른 태그를 골라보거나
+        {t({
+          ko: '다른 태그를 골라보거나',
+          en: 'Try a different tag or',
+        })}
         <br />
-        추천 피드로 돌아가 보세요.
+        {t({
+          ko: '추천 피드로 돌아가 보세요.',
+          en: 'go back to your For You feed.',
+        })}
       </p>
       <button
         onClick={onReset}
         className="mt-5 rounded-full bg-brand-mint text-white px-5 py-2.5 text-[13px] font-extrabold"
       >
-        추천 피드로
+        {t({ ko: '추천 피드로', en: 'For You feed' })}
       </button>
     </div>
   );

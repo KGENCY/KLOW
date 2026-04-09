@@ -31,13 +31,20 @@ import {
   getCelebsCountByProduct,
 } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
+import { useT, type Translatable, SKIN_TYPE_NAME } from '@/lib/i18n';
 
-const TABS = ['상세 정보', '성분', '사용법'] as const;
-type Tab = (typeof TABS)[number];
+const TAB_KEYS = ['details', 'ingredients', 'howto'] as const;
+type Tab = (typeof TAB_KEYS)[number];
+const TAB_LABELS: Record<Tab, Translatable> = {
+  details: { ko: '상세 정보', en: 'Details' },
+  ingredients: { ko: '성분', en: 'Ingredients' },
+  howto: { ko: '사용법', en: 'How to use' },
+};
 
 export default function ProductDetail() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
+  const t = useT();
 
   const product = getProductById(params.id);
   const wishlist = useAppStore((s) => s.wishlist);
@@ -45,7 +52,7 @@ export default function ProductDetail() {
   const addToCart = useAppStore((s) => s.addToCart);
   const skinType = useAppStore((s) => s.skinType);
 
-  const [tab, setTab] = useState<Tab>('상세 정보');
+  const [tab, setTab] = useState<Tab>('details');
   const [skinFilter, setSkinFilter] = useState('전체');
   const [clipOpen, setClipOpen] = useState(false);
   const [toast, setToast] = useState(false);
@@ -85,25 +92,42 @@ export default function ProductDetail() {
       !product.recommendedFor.includes(skinType);
     if (isMatch) s += 1;
     if (product.rating >= 4.7) s += 1;
+    const skinName = skinType
+      ? SKIN_TYPE_NAME[skinType]
+        ? t(SKIN_TYPE_NAME[skinType])
+        : skinType
+      : '';
     return {
       stars: Math.min(5, s),
       label: !skinType
-        ? '진단 후 매칭 점수가 나와요'
+        ? t({
+            ko: '진단 후 매칭 점수가 나와요',
+            en: 'Take the quiz to see your match',
+          })
         : isMatch
-          ? `${skinType}에 잘 맞아요`
+          ? t({
+              ko: `${skinName}에 잘 맞아요`,
+              en: `Great for ${skinName.toLowerCase()} skin`,
+            })
           : isMismatch
-            ? `${skinType}에는 추천하지 않아요`
-            : `${skinType}에 무난해요`,
+            ? t({
+                ko: `${skinName}에는 추천하지 않아요`,
+                en: `Not recommended for ${skinName.toLowerCase()} skin`,
+              })
+            : t({
+                ko: `${skinName}에 무난해요`,
+                en: `Fine for ${skinName.toLowerCase()} skin`,
+              }),
       isMatch,
       isMismatch,
     };
-  }, [product, skinType]);
+  }, [product, skinType, t]);
 
   if (!product) {
     return (
       <MobileFrame>
         <div className="p-10 text-center text-text-gray">
-          상품을 찾을 수 없어요.
+          {t({ ko: '상품을 찾을 수 없어요.', en: "We couldn't find that product." })}
         </div>
       </MobileFrame>
     );
@@ -164,7 +188,10 @@ export default function ProductDetail() {
           <div className="absolute bottom-5 left-5 z-10 bg-text-black/85 backdrop-blur text-white rounded-full pl-2 pr-3 py-1.5 flex items-center gap-1.5 shadow-lg">
             <Sparkles size={11} className="text-brand-mint" />
             <span className="text-[11px] font-extrabold">
-              {celebsUsing}명의 K뷰티 크리에이터가 사용 중
+              {t({
+                ko: `${celebsUsing}명의 K뷰티 크리에이터가 사용 중`,
+                en: `${celebsUsing} K-beauty creators use this`,
+              })}
             </span>
           </div>
         )}
@@ -172,7 +199,7 @@ export default function ProductDetail() {
         {product.videoClipUrl && (
           <button
             onClick={() => setClipOpen(true)}
-            aria-label="제품 영상 보기"
+            aria-label={t({ ko: '제품 영상 보기', en: 'Play product video' })}
             className="absolute bottom-5 right-5 w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center z-10"
           >
             <Play size={18} className="text-text-black ml-0.5" fill="currentColor" />
@@ -197,7 +224,13 @@ export default function ProductDetail() {
             ({product.reviewCount.toLocaleString()})
           </span>
           <span>·</span>
-          <span>🛒 {product.totalSold.toLocaleString()}개 판매</span>
+          <span>
+            🛒{' '}
+            {t({
+              ko: `${product.totalSold.toLocaleString()}개 판매`,
+              en: `${product.totalSold.toLocaleString()} sold`,
+            })}
+          </span>
         </div>
       </section>
 
@@ -228,7 +261,10 @@ export default function ProductDetail() {
             ))}
           </div>
           <p className="text-[12px] font-bold text-text-black flex-1">
-            이 제품, 당신의 피부에{' '}
+            {t({
+              ko: '이 제품, 당신의 피부에 ',
+              en: 'For your skin, this is ',
+            })}
             <span
               className={
                 matchScore.isMismatch ? 'text-brand-coral' : 'text-brand-mint'
@@ -242,7 +278,7 @@ export default function ProductDetail() {
               onClick={() => router.push('/test')}
               className="text-[11px] font-extrabold text-brand-mint flex items-center gap-0.5"
             >
-              진단 <ChevronRight size={11} />
+              {t({ ko: '진단', en: 'Quiz' })} <ChevronRight size={11} />
             </button>
           )}
         </div>
@@ -253,10 +289,16 @@ export default function ProductDetail() {
         <section className="mt-5">
           <div className="flex items-end justify-between px-5 mb-3">
             <h3 className="text-[15px] font-extrabold text-text-black tracking-tight">
-              이 제품을 쓴 셀럽 영상
+              {t({
+                ko: '이 제품을 쓴 셀럽 영상',
+                en: 'Creators using this product',
+              })}
             </h3>
             <span className="text-[11px] text-text-gray font-semibold">
-              {productVideos.length}개
+              {t({
+                ko: `${productVideos.length}개`,
+                en: `${productVideos.length}`,
+              })}
             </span>
           </div>
           <div className="overflow-x-auto no-scrollbar">
@@ -280,7 +322,10 @@ export default function ProductDetail() {
           <span className="text-[12px] text-text-gray">/ {product.volume}</span>
         </div>
         <p className="text-[12px] text-text-gray mt-1">
-          정가 · 시그니처 키트 포함
+          {t({
+            ko: '정가 · 시그니처 키트 포함',
+            en: 'List price · signature kit included',
+          })}
         </p>
       </section>
 
@@ -289,19 +334,31 @@ export default function ProductDetail() {
         <div className="bg-brand-mintBg rounded-2xl px-4 py-3 flex items-center gap-2">
           <Users size={14} className="text-brand-mint" />
           <p className="text-[12px] text-text-black font-semibold">
-            지금{' '}
+            {t({
+              ko: '지금 ',
+              en: '',
+            })}
             <span className="text-brand-mint font-extrabold">
-              {product.viewersNow}명
+              {t({
+                ko: `${product.viewersNow}명`,
+                en: `${product.viewersNow} people`,
+              })}
             </span>
-            이 이 상품을 보고 있어요
+            {t({
+              ko: '이 이 상품을 보고 있어요',
+              en: ' are viewing this right now',
+            })}
           </p>
         </div>
         <div className="bg-brand-coral/10 rounded-2xl px-4 py-3 flex items-center gap-2">
           <Flame size={14} className="text-brand-coral" />
           <p className="text-[12px] text-text-black font-semibold">
-            남은 재고{' '}
+            {t({ ko: '남은 재고 ', en: 'Only ' })}
             <span className="text-brand-coral font-extrabold">
-              {product.stockLeft}개
+              {t({
+                ko: `${product.stockLeft}개`,
+                en: `${product.stockLeft} left`,
+              })}
             </span>
           </p>
         </div>
@@ -311,7 +368,7 @@ export default function ProductDetail() {
       {creator && (
         <section className="px-5 mt-6">
           <p className="text-[11px] font-extrabold text-brand-mint tracking-wider mb-2">
-            📹 이 제품을 쓰는 크리에이터
+            📹 {t({ ko: '이 제품을 쓰는 크리에이터', en: 'Creator using this' })}
           </p>
           <button
             onClick={() => router.push(`/creator/${creator.id}`)}
@@ -328,7 +385,10 @@ export default function ProductDetail() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[13px] font-bold text-text-black">
-                {creator.name}의 루틴에서 사용
+                {t({
+                  ko: `${creator.name}의 루틴에서 사용`,
+                  en: `Used in ${creator.name}'s routine`,
+                })}
               </p>
               <p className="text-[11px] text-text-gray mt-0.5 line-clamp-1">
                 {creator.routineTitle}
@@ -340,7 +400,7 @@ export default function ProductDetail() {
           <div className="mt-3 bg-brand-mintBg rounded-2xl p-4 relative">
             <div className="absolute -top-1.5 left-6 w-3 h-3 bg-brand-mintBg rotate-45" />
             <p className="text-[11px] font-extrabold text-brand-mint mb-1">
-              💬 크리에이터 한마디
+              💬 {t({ ko: '크리에이터 한마디', en: 'A note from the creator' })}
             </p>
             <p className="text-[13px] text-text-black leading-relaxed">
               “{product.tip}”
@@ -352,16 +412,16 @@ export default function ProductDetail() {
       {/* Tabs */}
       <section className="px-5 mt-8">
         <div className="flex gap-1 border-b border-surface-line">
-          {TABS.map((t) => (
+          {TAB_KEYS.map((key) => (
             <button
-              key={t}
-              onClick={() => setTab(t)}
+              key={key}
+              onClick={() => setTab(key)}
               className={`flex-1 py-3 text-[13px] font-bold transition-colors relative ${
-                tab === t ? 'text-text-black' : 'text-text-light'
+                tab === key ? 'text-text-black' : 'text-text-light'
               }`}
             >
-              {t}
-              {tab === t && (
+              {t(TAB_LABELS[key])}
+              {tab === key && (
                 <motion.div
                   layoutId="pdp-tab"
                   className="absolute bottom-0 inset-x-0 h-[2px] bg-brand-mint"
@@ -372,7 +432,7 @@ export default function ProductDetail() {
         </div>
 
         <div className="pt-5 text-[13px] text-text-black leading-relaxed">
-          {tab === '상세 정보' && (
+          {tab === 'details' && (
             <div className="space-y-4">
               {product.detailImages.slice(1).map((img, i) => (
                 <div
@@ -389,13 +449,15 @@ export default function ProductDetail() {
                 </div>
               ))}
               <p className="text-text-gray">
-                {product.brand}의 시그니처 라인. 매일의 루틴에 자연스럽게 녹아드는
-                구성으로, 결과 톤을 함께 다듬어 줍니다.
+                {t({
+                  ko: `${product.brand}의 시그니처 라인. 매일의 루틴에 자연스럽게 녹아드는 구성으로, 결과 톤을 함께 다듬어 줍니다.`,
+                  en: `${product.brand}'s signature line. Designed to slip into your daily routine and refine texture and tone over time.`,
+                })}
               </p>
             </div>
           )}
-          {tab === '성분' && <p>{product.ingredients}</p>}
-          {tab === '사용법' && <p>{product.howToUse}</p>}
+          {tab === 'ingredients' && <p>{product.ingredients}</p>}
+          {tab === 'howto' && <p>{product.howToUse}</p>}
         </div>
       </section>
 
@@ -403,7 +465,8 @@ export default function ProductDetail() {
       <section className="px-5 mt-10">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-[16px] font-extrabold text-text-black">
-            리뷰 ({product.reviewCount.toLocaleString()})
+            {t({ ko: '리뷰', en: 'Reviews' })} (
+            {product.reviewCount.toLocaleString()})
           </h3>
           <div className="flex items-center gap-1 text-[13px]">
             <Star size={14} className="fill-brand-mint text-brand-mint" />
@@ -418,7 +481,10 @@ export default function ProductDetail() {
         <div className="mt-3">
           {filteredReviews.length === 0 ? (
             <p className="py-6 text-center text-[13px] text-text-light">
-              해당 피부타입 리뷰가 아직 없어요.
+              {t({
+                ko: '해당 피부타입 리뷰가 아직 없어요.',
+                en: 'No reviews yet for this skin type.',
+              })}
             </p>
           ) : (
             filteredReviews
@@ -429,7 +495,7 @@ export default function ProductDetail() {
 
         {filteredReviews.length > 5 && (
           <button className="w-full mt-3 py-3 rounded-full border border-surface-line text-[13px] font-bold text-text-black">
-            리뷰 전체 보기 →
+            {t({ ko: '리뷰 전체 보기 →', en: 'See all reviews →' })}
           </button>
         )}
       </section>
@@ -438,7 +504,7 @@ export default function ProductDetail() {
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-surface-line z-30 px-5 py-3.5 flex items-center gap-2">
         <button
           onClick={() => toggleWishlist(product.id)}
-          aria-label="찜"
+          aria-label={t({ ko: '찜', en: 'Save' })}
           className="w-12 h-12 rounded-xl border border-surface-line flex items-center justify-center flex-shrink-0"
         >
           <Heart
@@ -449,12 +515,12 @@ export default function ProductDetail() {
         </button>
         <button
           onClick={handleAdd}
-          aria-label="장바구니 담기"
+          aria-label={t({ ko: '장바구니 담기', en: 'Add to cart' })}
           className="h-12 px-3.5 rounded-xl border border-surface-line flex items-center justify-center gap-1.5 flex-shrink-0"
         >
           <ShoppingBag size={16} className="text-text-black" />
           <span className="text-[12px] font-extrabold text-text-black">
-            담기
+            {t({ ko: '담기', en: 'Add' })}
           </span>
         </button>
         <motion.button
@@ -462,7 +528,7 @@ export default function ProductDetail() {
           onClick={handleBuyNow}
           className="flex-1 h-12 bg-brand-mint text-white rounded-xl font-extrabold text-[15px] shadow-[0_8px_20px_rgba(62,226,176,0.35)]"
         >
-          바로 구매
+          {t({ ko: '바로 구매', en: 'Buy now' })}
         </motion.button>
       </div>
 
@@ -475,7 +541,7 @@ export default function ProductDetail() {
             exit={{ opacity: 0, y: 20 }}
             className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 bg-text-black text-white px-5 py-3 rounded-full text-[13px] font-bold shadow-lg"
           >
-            장바구니에 담겼어요 ✓
+            {t({ ko: '장바구니에 담겼어요 ✓', en: 'Added to cart ✓' })}
           </motion.div>
         )}
       </AnimatePresence>

@@ -6,6 +6,7 @@ import { ChevronLeft } from 'lucide-react';
 import VideoFeedCard from '@/components/video/VideoFeedCard';
 import { useAppStore } from '@/store/useAppStore';
 import { getRecommendedVideos, getTrendingVideos, videos as allVideos } from '@/data/mock';
+import { useT, SKIN_TYPE_NAME } from '@/lib/i18n';
 
 function VideoFeedInner() {
   const router = useRouter();
@@ -13,6 +14,7 @@ function VideoFeedInner() {
   const startId = search.get('start');
 
   const skinType = useAppStore((s) => s.skinType);
+  const t = useT();
 
   // 진단 완료 시 맞춤 영상 우선, 그 외엔 인기순. ?start=videoId가 있으면 맨 앞으로.
   const ordered = useMemo(() => {
@@ -66,7 +68,7 @@ function VideoFeedInner() {
         <button
           onClick={() => router.back()}
           className="w-10 h-10 rounded-full bg-black/40 backdrop-blur flex items-center justify-center"
-          aria-label="뒤로"
+          aria-label={t({ ko: '뒤로', en: 'Back' })}
         >
           <ChevronLeft size={20} className="text-white" />
         </button>
@@ -74,7 +76,15 @@ function VideoFeedInner() {
           {skinType ? (
             <div className="bg-white/15 backdrop-blur rounded-full px-3 py-1.5">
               <span className="text-[11px] font-extrabold text-white">
-                {skinType} 맞춤 피드
+                {(() => {
+                  const sk = SKIN_TYPE_NAME[skinType]
+                    ? t(SKIN_TYPE_NAME[skinType])
+                    : skinType;
+                  return t({
+                    ko: `${sk} 맞춤 피드`,
+                    en: `Picked for ${sk.toLowerCase()} skin`,
+                  });
+                })()}
               </span>
             </div>
           ) : (
@@ -83,7 +93,7 @@ function VideoFeedInner() {
               className="bg-brand-mint rounded-full px-3 py-1.5"
             >
               <span className="text-[11px] font-extrabold text-white">
-                내 피부 찾기
+                {t({ ko: '내 피부 찾기', en: 'Find my skin' })}
               </span>
             </button>
           )}

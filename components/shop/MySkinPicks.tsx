@@ -6,15 +6,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Check } from 'lucide-react';
 import { products } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
-
-// concern id → 한국어 라벨
-const CONCERN_LABEL: Record<string, string> = {
-  hydration: '수분 케어',
-  soothing: '진정 케어',
-  brightening: '브라이트닝',
-  'anti-aging': '탄력·안티에이징',
-  pore: '모공 케어',
-};
+import { useT, SKIN_TYPE_NAME, CONCERN_LABEL } from '@/lib/i18n';
 
 // ─────────────────────────────────────────────────────────
 // MySkinPicks — "{skinType} 피부 K-SKINCARE PICK"
@@ -24,6 +16,7 @@ export default function MySkinPicks() {
   const skinType = useAppStore((s) => s.skinType);
   const concern = useAppStore((s) => s.concern);
   const onboardedAt = useAppStore((s) => s.onboardedAt);
+  const t = useT();
 
   if (!skinType || !onboardedAt) return null;
 
@@ -40,26 +33,39 @@ export default function MySkinPicks() {
     })
     .slice(0, 5);
 
-  const concernLabel = concern ? CONCERN_LABEL[concern] ?? null : null;
+  // Translate skin type name + concern label using shared lookup
+  const skinTypeT = SKIN_TYPE_NAME[skinType];
+  const skinTypeLabel = skinTypeT ? t(skinTypeT) : skinType;
+  const concernT = concern ? CONCERN_LABEL[concern] : undefined;
+  const concernLabel = concernT ? t(concernT) : null;
 
   return (
     <section className="px-5 pt-9">
       <div className="flex items-end justify-between mb-4">
         <div>
           <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
-            {skinType} 피부 K-SKINCARE PICK
+            {t({
+              ko: `${skinTypeLabel} 피부 K-SKINCARE PICK`,
+              en: `K-skincare picks for ${skinTypeLabel} skin`,
+            })}
           </h3>
           <p className="text-[12px] text-text-gray mt-0.5">
             {concernLabel
-              ? `${concernLabel}에 집중한 오늘의 셀렉션`
-              : '내 피부에 딱 맞춘 오늘의 셀렉션'}
+              ? t({
+                  ko: `${concernLabel}에 집중한 오늘의 셀렉션`,
+                  en: `Today's selection focused on ${concernLabel.toLowerCase()}`,
+                })
+              : t({
+                  ko: '내 피부에 딱 맞춘 오늘의 셀렉션',
+                  en: "Today's selection picked for your skin",
+                })}
           </p>
         </div>
         <Link
           href="/discover"
           className="text-[12px] text-text-gray font-semibold flex items-center gap-0.5"
         >
-          전체보기 <ArrowRight size={12} />
+          {t({ ko: '전체보기', en: 'See all' })} <ArrowRight size={12} />
         </Link>
       </div>
 
@@ -102,7 +108,7 @@ export default function MySkinPicks() {
                 {/* "딱 맞아요" chip */}
                 <div className="absolute top-3 left-3 inline-flex items-center gap-1 bg-brand-mint text-white text-[10px] font-extrabold px-2 py-[3px] rounded-full shadow-[0_4px_10px_rgba(62,226,176,0.35)]">
                   <Check size={10} strokeWidth={3.2} />
-                  딱 맞아요
+                  {t({ ko: '딱 맞아요', en: 'Perfect match' })}
                 </div>
 
                 {/* brand label on image */}

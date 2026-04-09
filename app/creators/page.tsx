@@ -6,10 +6,15 @@ import MobileFrame from '@/components/layout/MobileFrame';
 import CreatorCard from '@/components/creator/CreatorCard';
 import { creators } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
+import { useT, SKIN_TYPE_NAME } from '@/lib/i18n';
 
 export default function CreatorsPage() {
   const router = useRouter();
   const skinType = useAppStore((s) => s.skinType) ?? '수부지';
+  const t = useT();
+  const skinTypeLabel = SKIN_TYPE_NAME[skinType]
+    ? t(SKIN_TYPE_NAME[skinType])
+    : skinType;
 
   return (
     <MobileFrame className="pb-10">
@@ -20,21 +25,33 @@ export default function CreatorsPage() {
         >
           <ChevronLeft size={24} />
         </button>
-        <span className="text-[14px] font-semibold text-text-black">매칭 결과</span>
+        <span className="text-[14px] font-semibold text-text-black">
+          {t({ ko: '매칭 결과', en: 'Match results' })}
+        </span>
         <div className="w-10" />
       </header>
 
       <section className="px-5 pt-4">
         <div className="inline-flex items-center gap-1 bg-brand-mintBg text-brand-mint text-[11px] font-extrabold px-2.5 py-1 rounded-full">
-          <Sparkles size={11} /> AI 매칭 완료
+          <Sparkles size={11} />{' '}
+          {t({ ko: 'AI 매칭 완료', en: 'AI match complete' })}
         </div>
         <h1 className="text-[26px] font-extrabold tracking-tight text-text-black mt-3 leading-[1.25]">
-          <span className="text-brand-mint">{skinType}</span>인 당신과
+          {t({
+            ko: `${skinTypeLabel}인 당신과`,
+            en: 'Creators just like',
+          })}
           <br />
-          닮은 크리에이터
+          {t({
+            ko: '닮은 크리에이터',
+            en: `your ${skinTypeLabel.toLowerCase()} skin`,
+          })}
         </h1>
         <p className="text-[13px] text-text-gray mt-2">
-          매칭률이 높은 순서로 보여드려요
+          {t({
+            ko: '매칭률이 높은 순서로 보여드려요',
+            en: 'Sorted by best match',
+          })}
         </p>
       </section>
 
@@ -46,7 +63,10 @@ export default function CreatorsPage() {
 
       <div className="px-5 pt-8 pb-4">
         <p className="text-[11px] text-text-light text-center">
-          더 많은 크리에이터가 곧 추가됩니다 ✨
+          {t({
+            ko: '더 많은 크리에이터가 곧 추가됩니다 ✨',
+            en: 'More creators coming soon ✨',
+          })}
         </p>
       </div>
     </MobileFrame>

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Check, Search, Sparkles, X } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
+import { useT, countryToLocale } from '@/lib/i18n';
 import {
   COUNTRIES,
   CONTINENT_LABEL,
@@ -25,8 +26,11 @@ import {
 type CardOption = {
   id: string;
   title: string;
+  titleEn?: string;
   sub: string;
+  subEn?: string;
   chips: string[];
+  chipsEn?: string[];
   bg: string;
   accent: string;
   icon: React.ReactNode;
@@ -51,8 +55,11 @@ const SKIN: CardOption[] = [
   {
     id: '건성',
     title: '건성 피부',
+    titleEn: 'Dry skin',
     sub: '세안 후 당김이 느껴져요',
+    subEn: 'Tight feeling after washing',
     chips: ['#수분부족', '#당김', '#각질'],
+    chipsEn: ['#dehydrated', '#tight', '#flaky'],
     bg: 'bg-[#EAF7FF]',
     accent: 'text-[#5BB8E8]',
     icon: ICON(
@@ -65,8 +72,11 @@ const SKIN: CardOption[] = [
   {
     id: '지성',
     title: '지성 피부',
+    titleEn: 'Oily skin',
     sub: 'T존 번들거림이 고민이에요',
+    subEn: 'T-zone gets shiny',
     chips: ['#피지', '#모공', '#번들거림'],
+    chipsEn: ['#sebum', '#pores', '#shine'],
     bg: 'bg-[#FFF6E5]',
     accent: 'text-[#E8A85B]',
     icon: ICON(
@@ -79,8 +89,11 @@ const SKIN: CardOption[] = [
   {
     id: '복합성',
     title: '복합성 피부',
+    titleEn: 'Combination skin',
     sub: 'T존은 유분, U존·속은 건조해요',
+    subEn: 'Oily T-zone, dry cheeks',
     chips: ['#밸런스', '#존별케어', '#속건조'],
+    chipsEn: ['#balance', '#zone-care', '#dehydrated'],
     bg: 'bg-[#FFE9F0]',
     accent: 'text-[#E87BA0]',
     icon: ICON(
@@ -94,8 +107,11 @@ const SKIN: CardOption[] = [
   {
     id: '민감성',
     title: '민감성 피부',
+    titleEn: 'Sensitive skin',
     sub: '쉽게 붉어지고 따가워요',
+    subEn: 'Easily red and stinging',
     chips: ['#저자극', '#진정', '#장벽케어'],
+    chipsEn: ['#gentle', '#calming', '#barrier-care'],
     bg: 'bg-brand-mintBg',
     accent: 'text-brand-mint',
     icon: ICON(
@@ -111,8 +127,11 @@ const CONCERN: CardOption[] = [
   {
     id: 'hydration',
     title: '깊은 수분 충전',
+    titleEn: 'Deep hydration',
     sub: '속부터 채우는 보습 루틴',
+    subEn: 'A routine that hydrates from within',
     chips: ['#히알루론', '#속보습', '#광채'],
+    chipsEn: ['#hyaluronic', '#deep-moisture', '#glow'],
     bg: 'bg-[#EAF7FF]',
     accent: 'text-[#5BB8E8]',
     icon: ICON(
@@ -122,8 +141,11 @@ const CONCERN: CardOption[] = [
   {
     id: 'soothing',
     title: '진정 · 민감 케어',
+    titleEn: 'Calm & soothe',
     sub: '붉은기와 트러블을 가라앉혀요',
+    subEn: 'Quiets redness and breakouts',
     chips: ['#시카', '#저자극', '#장벽'],
+    chipsEn: ['#cica', '#gentle', '#barrier'],
     bg: 'bg-brand-mintBg',
     accent: 'text-brand-mint',
     icon: ICON(
@@ -136,8 +158,11 @@ const CONCERN: CardOption[] = [
   {
     id: 'brightening',
     title: '브라이트닝 · 톤업',
+    titleEn: 'Brightening',
     sub: '맑고 균일한 피부톤',
+    subEn: 'Clear and even skin tone',
     chips: ['#비타민C', '#잡티', '#광채'],
+    chipsEn: ['#vitamin-c', '#dark-spots', '#glow'],
     bg: 'bg-[#FFFAE5]',
     accent: 'text-[#E0B82E]',
     icon: ICON(
@@ -150,8 +175,11 @@ const CONCERN: CardOption[] = [
   {
     id: 'anti-aging',
     title: '탄력 · 안티에이징',
+    titleEn: 'Firming & anti-aging',
     sub: '늘어짐과 잔주름 케어',
+    subEn: 'For sagging and fine lines',
     chips: ['#콜라겐', '#리프팅', '#레티놀'],
+    chipsEn: ['#collagen', '#lifting', '#retinol'],
     bg: 'bg-[#FFE9F0]',
     accent: 'text-[#E87BA0]',
     icon: ICON(
@@ -165,8 +193,11 @@ const CONCERN: CardOption[] = [
   {
     id: 'pore',
     title: '모공 · 피지 컨트롤',
+    titleEn: 'Pore & sebum control',
     sub: '매끈한 결과 깨끗한 모공',
+    subEn: 'Smooth texture, clean pores',
     chips: ['#BHA', '#클레이', '#모공'],
+    chipsEn: ['#bha', '#clay', '#pores'],
     bg: 'bg-[#F1ECFF]',
     accent: 'text-[#9F87E8]',
     icon: ICON(
@@ -186,6 +217,8 @@ const CONCERN: CardOption[] = [
 // ─────────────────────────────────────────────────────────
 export default function OnboardingModal({ onClose }: { onClose: () => void }) {
   const setOnboarding = useAppStore((s) => s.setOnboarding);
+  const setLocale = useAppStore((s) => s.setLocale);
+  const t = useT();
   const router = useRouter();
 
   const [stepIdx, setStepIdx] = useState(0);
@@ -225,6 +258,13 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
 
   const next = () => {
     if (!canNext) return;
+    // The instant a country is picked we flip the app's locale so
+    // every step from "skin type" onwards renders in the user's
+    // language. Country selection itself stays in Korean (the page
+    // they hit before they've told us what to use).
+    if (stepIdx === 0 && country) {
+      setLocale(countryToLocale(country));
+    }
     if (stepIdx < 2) {
       setStepIdx(stepIdx + 1);
     } else {
@@ -248,16 +288,29 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
 
   const ctaLabel =
     stepIdx === 0
-      ? '이 지역으로 시작하기'
+      ? t({
+          ko: '이 지역으로 시작하기',
+          en: 'Start with this region',
+        })
       : stepIdx === 1
-        ? '이 피부에 맞는 제품 보기'
-        : '이 조건으로 추천 받기';
+        ? t({
+            ko: '이 피부에 맞는 제품 보기',
+            en: 'See products for this skin',
+          })
+        : t({ ko: '이 조건으로 추천 받기', en: 'Get my picks' });
 
-  const stepHint = ['맞춤 추천을 시작하기 전에', '내 피부, 가장 가까운 건', '마지막 한 가지만'][stepIdx];
+  const stepHint = [
+    t({
+      ko: '맞춤 추천을 시작하기 전에',
+      en: 'Before we tailor your routine',
+    }),
+    t({ ko: '내 피부, 가장 가까운 건', en: 'Pick the closest match' }),
+    t({ ko: '마지막 한 가지만', en: 'One last thing' }),
+  ][stepIdx];
   const stepQuestion = [
-    '어디에서 받아보세요?',
-    '내 피부 타입은?',
-    '어떤 케어가 필요해요?',
+    t({ ko: '어디에서 받아보세요?', en: 'Where do you ship to?' }),
+    t({ ko: '내 피부 타입은?', en: "What's your skin type?" }),
+    t({ ko: '어떤 케어가 필요해요?', en: 'What does your skin need?' }),
   ][stepIdx];
 
   return (
@@ -406,7 +459,7 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
               onClick={onClose}
               className="w-full text-center text-[12px] text-text-light font-semibold pt-3"
             >
-              나중에 할게요
+              {t({ ko: '나중에 할게요', en: 'Maybe later' })}
             </button>
           </div>
 
@@ -428,10 +481,10 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
                   <Sparkles size={24} className="text-white" />
                 </motion.div>
                 <p className="mt-4 text-[15px] font-extrabold text-text-black">
-                  당신만을 위한 K-뷰티
+                  {t({ ko: '당신만을 위한 K-뷰티', en: 'K-beauty, just for you' })}
                 </p>
                 <p className="mt-1 text-[12px] text-text-gray">
-                  지금 매칭 중이에요...
+                  {t({ ko: '지금 매칭 중이에요...', en: 'Matching now…' })}
                 </p>
               </motion.div>
             )}
@@ -684,6 +737,7 @@ function CardView({
   peekProducts: typeof MOCK_PRODUCTS;
   peekCreator: typeof MOCK_CREATORS[number];
 }) {
+  const t = useT();
   return (
     <div
       className={`relative rounded-[24px] overflow-hidden bg-white border transition-all ${
@@ -727,7 +781,7 @@ function CardView({
             />
           </div>
           <span className="ml-0.5 text-[9.5px] font-extrabold text-text-black/65 tracking-wide">
-            추천 대기중
+            {t({ ko: '추천 대기중', en: 'Picks pending' })}
           </span>
         </div>
       </div>
@@ -735,16 +789,18 @@ function CardView({
       {/* Bottom */}
       <div className="px-4 pt-4 pb-5 bg-white">
         <h3 className="text-[18px] font-extrabold text-text-black tracking-tight">
-          {opt.title}
+          {t({ ko: opt.title, en: opt.titleEn })}
         </h3>
-        <p className="text-[12px] text-text-gray mt-0.5">{opt.sub}</p>
+        <p className="text-[12px] text-text-gray mt-0.5">
+          {t({ ko: opt.sub, en: opt.subEn })}
+        </p>
         <div className="mt-2.5 flex flex-wrap gap-1">
-          {opt.chips.map((c) => (
+          {opt.chips.map((c, i) => (
             <span
               key={c}
               className="text-[10.5px] font-bold text-text-black/70 bg-surface-gray rounded-full px-2 py-0.5"
             >
-              {c}
+              {t({ ko: c, en: opt.chipsEn?.[i] })}
             </span>
           ))}
         </div>
