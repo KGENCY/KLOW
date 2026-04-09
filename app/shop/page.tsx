@@ -4,9 +4,10 @@ import MobileFrame from '@/components/layout/MobileFrame';
 import SkinCard from '@/components/common/SkinCard';
 import PromoBanner from '@/components/shop/PromoBanner';
 import MySkinPicks from '@/components/shop/MySkinPicks';
+import ShopCategorySheet from '@/components/shop/ShopCategorySheet';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Search, ArrowRight, ChevronRight } from 'lucide-react';
 import { creators, products, brands } from '@/data/mock';
 import { motion } from 'framer-motion';
@@ -123,6 +124,7 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
 
 export default function ShopHome() {
   const t = useT();
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   // KLOW 할인 제품: 할인율이 가장 큰 제품 상위 6개
   const dealProducts = useMemo(
     () =>
@@ -169,29 +171,51 @@ export default function ShopHome() {
           </div>
 
           <div className="grid grid-cols-4 gap-x-2 gap-y-4">
-            {CATEGORIES.map((c, i) => (
-              <motion.div
-                key={c.key}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 + i * 0.04, duration: 0.35 }}
-              >
-                <Link
-                  href={`/discover?cat=${c.key}`}
-                  className="flex flex-col items-center gap-2 group"
+            {CATEGORIES.map((c, i) => {
+              const isActive = selectedCategory === c.key;
+              return (
+                <motion.div
+                  key={c.key}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 + i * 0.04, duration: 0.35 }}
                 >
-                  <div className="w-[58px] h-[58px] rounded-2xl bg-surface-gray flex items-center justify-center text-text-black transition-colors group-hover:bg-brand-mintBg">
-                    {c.icon}
-                  </div>
-                  <span className="text-[11.5px] font-semibold text-text-black">
-                    {t(c.label)}
-                  </span>
-                </Link>
-              </motion.div>
-            ))}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedCategory(isActive ? null : c.key)
+                    }
+                    className="flex flex-col items-center gap-2 group w-full"
+                  >
+                    <div
+                      className={`w-[58px] h-[58px] rounded-2xl flex items-center justify-center transition-all ${
+                        isActive
+                          ? 'bg-brand-mintBg text-brand-mintInk ring-2 ring-brand-mint'
+                          : 'bg-surface-gray text-text-black group-hover:bg-brand-mintBg'
+                      }`}
+                    >
+                      {c.icon}
+                    </div>
+                    <span
+                      className={`text-[11.5px] font-semibold ${
+                        isActive ? 'text-brand-mintInk' : 'text-text-black'
+                      }`}
+                    >
+                      {t(c.label)}
+                    </span>
+                  </button>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
+
+      {/* 카테고리 시트 — 클릭 시 풀스크린 */}
+      <ShopCategorySheet
+        categoryKey={selectedCategory}
+        onClose={() => setSelectedCategory(null)}
+      />
 
       {/* K-SKINCARE PICK — 내 피부 맞춤 섹션 (미온보딩 시 null) */}
       <MySkinPicks />
