@@ -68,7 +68,7 @@ function VideoFeedInner() {
         <button
           onClick={() => router.back()}
           className="w-10 h-10 rounded-full bg-black/40 backdrop-blur flex items-center justify-center"
-          aria-label={t({ ko: '뒤로', en: 'Back' })}
+          aria-label={t({ ko: '뒤로', en: 'Back', th: 'ย้อนกลับ' })}
         >
           <ChevronLeft size={20} className="text-white" />
         </button>
@@ -83,6 +83,7 @@ function VideoFeedInner() {
                   return t({
                     ko: `${sk} 맞춤 피드`,
                     en: `Picked for ${sk.toLowerCase()} skin`,
+                    th: `ฟีดสำหรับผิว${sk}`,
                   });
                 })()}
               </span>
@@ -93,7 +94,7 @@ function VideoFeedInner() {
               className="bg-brand-mint rounded-full px-3 py-1.5"
             >
               <span className="text-[11px] font-extrabold text-white">
-                {t({ ko: '내 피부 찾기', en: 'Find my skin' })}
+                {t({ ko: '내 피부 찾기', en: 'Find my skin', th: 'ค้นหาผิวฉัน' })}
               </span>
             </button>
           )}

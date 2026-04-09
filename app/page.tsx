@@ -114,7 +114,7 @@ function HomeFeed() {
         {/* Primary tab (추천) */}
         <div className="mt-3 flex items-center justify-center">
           <TabPill
-            label={t({ ko: '추천', en: 'For you' })}
+            label={t({ ko: '추천', en: 'For you', th: 'แนะนำ' })}
             active={tab.kind === 'foryou'}
             onClick={() => setTab({ kind: 'foryou' })}
           />
@@ -213,24 +213,27 @@ function EmptyTheme({ onReset }: { onReset: () => void }) {
         {t({
           ko: '해당 주제의 영상이 아직 없어요',
           en: 'No videos for this topic yet',
+          th: 'ยังไม่มีวิดีโอในหัวข้อนี้',
         })}
       </h2>
       <p className="text-white/65 text-[13px] mt-2 leading-relaxed">
         {t({
           ko: '다른 태그를 골라보거나',
           en: 'Try a different tag or',
+          th: 'ลองเลือกแท็กอื่น หรือ',
         })}
         <br />
         {t({
           ko: '추천 피드로 돌아가 보세요.',
           en: 'go back to your For You feed.',
+          th: 'กลับไปที่ฟีดแนะนำของคุณ',
         })}
       </p>
       <button
         onClick={onReset}
         className="mt-5 rounded-full bg-brand-mint text-white px-5 py-2.5 text-[13px] font-extrabold"
       >
-        {t({ ko: '추천 피드로', en: 'For You feed' })}
+        {t({ ko: '추천 피드로', en: 'For You feed', th: 'ฟีดแนะนำ' })}
       </button>
     </div>
   );

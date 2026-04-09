@@ -47,6 +47,7 @@ export default function MySkinPicks() {
             {t({
               ko: `${skinTypeLabel} 피부 K-SKINCARE PICK`,
               en: `K-skincare picks for ${skinTypeLabel} skin`,
+              th: `K-skincare สำหรับ${skinTypeLabel}`,
             })}
           </h3>
           <p className="text-[12px] text-text-gray mt-0.5">
@@ -54,10 +55,12 @@ export default function MySkinPicks() {
               ? t({
                   ko: `${concernLabel}에 집중한 오늘의 셀렉션`,
                   en: `Today's selection focused on ${concernLabel.toLowerCase()}`,
+                  th: `เซ็ตวันนี้เน้น${concernLabel}`,
                 })
               : t({
                   ko: '내 피부에 딱 맞춘 오늘의 셀렉션',
                   en: "Today's selection picked for your skin",
+                  th: 'เซ็ตวันนี้เลือกมาเพื่อผิวคุณ',
                 })}
           </p>
         </div>
@@ -65,7 +68,8 @@ export default function MySkinPicks() {
           href="/discover"
           className="text-[12px] text-text-gray font-semibold flex items-center gap-0.5"
         >
-          {t({ ko: '전체보기', en: 'See all' })} <ArrowRight size={12} />
+          {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}{' '}
+          <ArrowRight size={12} />
         </Link>
       </div>
 
@@ -108,7 +112,7 @@ export default function MySkinPicks() {
                 {/* "딱 맞아요" chip */}
                 <div className="absolute top-3 left-3 inline-flex items-center gap-1 bg-brand-mint text-white text-[10px] font-extrabold px-2 py-[3px] rounded-full shadow-[0_4px_10px_rgba(62,226,176,0.35)]">
                   <Check size={10} strokeWidth={3.2} />
-                  {t({ ko: '딱 맞아요', en: 'Perfect match' })}
+                  {t({ ko: '딱 맞아요', en: 'Perfect match', th: 'เหมาะมาก' })}
                 </div>
 
                 {/* brand label on image */}

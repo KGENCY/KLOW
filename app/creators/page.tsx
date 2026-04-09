@@ -26,7 +26,7 @@ export default function CreatorsPage() {
           <ChevronLeft size={24} />
         </button>
         <span className="text-[14px] font-semibold text-text-black">
-          {t({ ko: '매칭 결과', en: 'Match results' })}
+          {t({ ko: '매칭 결과', en: 'Match results', th: 'ผลการจับคู่' })}
         </span>
         <div className="w-10" />
       </header>
@@ -34,23 +34,30 @@ export default function CreatorsPage() {
       <section className="px-5 pt-4">
         <div className="inline-flex items-center gap-1 bg-brand-mintBg text-brand-mint text-[11px] font-extrabold px-2.5 py-1 rounded-full">
           <Sparkles size={11} />{' '}
-          {t({ ko: 'AI 매칭 완료', en: 'AI match complete' })}
+          {t({
+            ko: 'AI 매칭 완료',
+            en: 'AI match complete',
+            th: 'AI จับคู่เสร็จแล้ว',
+          })}
         </div>
         <h1 className="text-[26px] font-extrabold tracking-tight text-text-black mt-3 leading-[1.25]">
           {t({
             ko: `${skinTypeLabel}인 당신과`,
             en: 'Creators just like',
+            th: `ครีเอเตอร์ที่ผิว${skinTypeLabel}`,
           })}
           <br />
           {t({
             ko: '닮은 크리에이터',
             en: `your ${skinTypeLabel.toLowerCase()} skin`,
+            th: 'เหมือนคุณ',
           })}
         </h1>
         <p className="text-[13px] text-text-gray mt-2">
           {t({
             ko: '매칭률이 높은 순서로 보여드려요',
             en: 'Sorted by best match',
+            th: 'เรียงตามความตรงกันสูงสุด',
           })}
         </p>
       </section>
@@ -66,6 +73,7 @@ export default function CreatorsPage() {
           {t({
             ko: '더 많은 크리에이터가 곧 추가됩니다 ✨',
             en: 'More creators coming soon ✨',
+            th: 'เร็วๆ นี้จะมีครีเอเตอร์เพิ่ม ✨',
           })}
         </p>
       </div>

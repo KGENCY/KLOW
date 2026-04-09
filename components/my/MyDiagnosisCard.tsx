@@ -43,11 +43,13 @@ export default function MyDiagnosisCard() {
               {t({
                 ko: '내 피부 진단하고',
                 en: 'Diagnose your skin',
+                th: 'ตรวจวิเคราะห์ผิว',
               })}
               <br />
               {t({
                 ko: '나만의 루틴 받기',
                 en: 'and get your routine',
+                th: 'รับรูทีนเฉพาะคุณ',
               })}
             </h2>
           </div>
@@ -86,13 +88,18 @@ export default function MyDiagnosisCard() {
             <>
               <span className="text-text-light/60 text-[9px]">·</span>
               <span className="text-[10px] font-extrabold text-text-gray">
-                {countryInfo.flag} {t({ ko: countryInfo.name, en: countryInfo.en })}
+                {countryInfo.flag}{' '}
+                {t({
+                  ko: countryInfo.name,
+                  en: countryInfo.en,
+                  th: countryInfo.en,
+                })}
               </span>
             </>
           )}
         </div>
         <span className="text-[10px] font-extrabold text-text-light">
-          {t({ ko: '다시 진단 →', en: 'Retake →' })}
+          {t({ ko: '다시 진단 →', en: 'Retake →', th: 'ทำใหม่ →' })}
         </span>
       </div>
 
@@ -101,7 +108,11 @@ export default function MyDiagnosisCard() {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] font-bold text-text-light">
-              {t({ ko: '내가 진단받은 피부', en: 'My diagnosed skin' })}
+              {t({
+                ko: '내가 진단받은 피부',
+                en: 'My diagnosed skin',
+                th: 'ผลตรวจผิวของฉัน',
+              })}
             </p>
             <h2 className="mt-1 text-text-black text-[21px] font-extrabold leading-[1.2] tracking-tight">
               {tk(profile.title)}
@@ -135,7 +146,7 @@ export default function MyDiagnosisCard() {
                 <Check size={9} strokeWidth={3.5} className="text-white" />
               </div>
               <span className="text-[9.5px] font-extrabold text-text-gray tracking-wider">
-                {t({ ko: '딱 맞아요', en: 'Perfect fit' })}
+                {t({ ko: '딱 맞아요', en: 'Perfect fit', th: 'เหมาะมาก' })}
               </span>
             </div>
             <div className="mt-1.5 flex flex-wrap gap-1">
@@ -158,7 +169,7 @@ export default function MyDiagnosisCard() {
                 <X size={9} strokeWidth={3.5} className="text-text-light" />
               </div>
               <span className="text-[9.5px] font-extrabold text-text-light tracking-wider">
-                {t({ ko: '피하세요', en: 'Avoid' })}
+                {t({ ko: '피하세요', en: 'Avoid', th: 'หลีกเลี่ยง' })}
               </span>
             </div>
             <div className="mt-1.5 flex flex-wrap gap-1">
@@ -200,13 +211,21 @@ export default function MyDiagnosisCard() {
               />
             </div>
             <span className="pl-2.5 text-[10.5px] font-bold text-text-gray">
-              {t({ ko: '내 피부에 맞춰 12개', en: '12 picked for your skin' })}
+              {t({
+                ko: '내 피부에 맞춰 12개',
+                en: '12 picked for your skin',
+                th: 'เลือกมาเพื่อผิวคุณ 12 รายการ',
+              })}
             </span>
           </div>
 
           <div className="flex items-center gap-1 rounded-full bg-text-black text-white px-3 py-1.5">
             <span className="text-[11px] font-extrabold">
-              {t({ ko: '내 셋업 보기', en: 'See my setup' })}
+              {t({
+                ko: '내 셋업 보기',
+                en: 'See my setup',
+                th: 'ดูเซ็ตของฉัน',
+              })}
             </span>
             <ArrowUpRight size={12} strokeWidth={2.8} />
           </div>

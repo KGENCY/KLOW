@@ -6,14 +6,42 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Check, Search, Sparkles, X } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
-import { useT, countryToLocale } from '@/lib/i18n';
+import { useT, countryToLocale, type Translatable } from '@/lib/i18n';
 import {
   COUNTRIES,
-  CONTINENT_LABEL,
   CONTINENT_ORDER,
   type Continent,
   type Country,
 } from '@/data/countries';
+
+// Region tab key — 'all' is a synthetic tab that surfaces a curated
+// short-list of the highest-traffic markets BEFORE all the actual
+// continents, so most users never need to scroll the regional tabs
+// or search at all.
+type RegionTabKey = 'all' | Continent;
+
+// Curated "전체" tab contents (keep small — this is the default view).
+// Order is the user-facing display order, top-to-bottom in the grid.
+const MAJOR_COUNTRY_CODES = ['KR', 'US', 'TH', 'JP', 'CN', 'UZ'] as const;
+
+// Translated labels for the region tab strip. Includes 'all' as well
+// as every continent — replaces the Korean-only CONTINENT_LABEL when
+// rendering the tabs (the underlying continent type stays intact).
+const REGION_TAB_LABEL: Record<RegionTabKey, Translatable> = {
+  all: { ko: '전체', en: 'All', th: 'ทั้งหมด' },
+  asia: { ko: '아시아', en: 'Asia', th: 'เอเชีย' },
+  ca: {
+    ko: '중앙아시아 · 코카서스',
+    en: 'Central Asia',
+    th: 'เอเชียกลาง',
+  },
+  me: { ko: '중동', en: 'Middle East', th: 'ตะวันออกกลาง' },
+  eu: { ko: '유럽', en: 'Europe', th: 'ยุโรป' },
+  na: { ko: '북미', en: 'N. America', th: 'อเมริกาเหนือ' },
+  sa: { ko: '중남미', en: 'Latin America', th: 'ละตินอเมริกา' },
+  oc: { ko: '오세아니아', en: 'Oceania', th: 'โอเชียเนีย' },
+  af: { ko: '아프리카', en: 'Africa', th: 'แอฟริกา' },
+};
 import {
   products as MOCK_PRODUCTS,
   creators as MOCK_CREATORS,
@@ -27,10 +55,13 @@ type CardOption = {
   id: string;
   title: string;
   titleEn?: string;
+  titleTh?: string;
   sub: string;
   subEn?: string;
+  subTh?: string;
   chips: string[];
   chipsEn?: string[];
+  chipsTh?: string[];
   bg: string;
   accent: string;
   icon: React.ReactNode;
@@ -56,10 +87,13 @@ const SKIN: CardOption[] = [
     id: '건성',
     title: '건성 피부',
     titleEn: 'Dry skin',
+    titleTh: 'ผิวแห้ง',
     sub: '세안 후 당김이 느껴져요',
     subEn: 'Tight feeling after washing',
+    subTh: 'รู้สึกตึงหลังล้างหน้า',
     chips: ['#수분부족', '#당김', '#각질'],
     chipsEn: ['#dehydrated', '#tight', '#flaky'],
+    chipsTh: ['#ขาดน้ำ', '#ตึง', '#ลอก'],
     bg: 'bg-[#EAF7FF]',
     accent: 'text-[#5BB8E8]',
     icon: ICON(
@@ -73,10 +107,13 @@ const SKIN: CardOption[] = [
     id: '지성',
     title: '지성 피부',
     titleEn: 'Oily skin',
+    titleTh: 'ผิวมัน',
     sub: 'T존 번들거림이 고민이에요',
     subEn: 'T-zone gets shiny',
+    subTh: 'T-zone มันเป็นเงา',
     chips: ['#피지', '#모공', '#번들거림'],
     chipsEn: ['#sebum', '#pores', '#shine'],
+    chipsTh: ['#ความมัน', '#รูขุมขน', '#เป็นเงา'],
     bg: 'bg-[#FFF6E5]',
     accent: 'text-[#E8A85B]',
     icon: ICON(
@@ -90,10 +127,13 @@ const SKIN: CardOption[] = [
     id: '복합성',
     title: '복합성 피부',
     titleEn: 'Combination skin',
+    titleTh: 'ผิวผสม',
     sub: 'T존은 유분, U존·속은 건조해요',
     subEn: 'Oily T-zone, dry cheeks',
+    subTh: 'T-zone มัน แก้มแห้ง',
     chips: ['#밸런스', '#존별케어', '#속건조'],
     chipsEn: ['#balance', '#zone-care', '#dehydrated'],
+    chipsTh: ['#สมดุล', '#ดูแลแยกโซน', '#ขาดน้ำใน'],
     bg: 'bg-[#FFE9F0]',
     accent: 'text-[#E87BA0]',
     icon: ICON(
@@ -108,10 +148,13 @@ const SKIN: CardOption[] = [
     id: '민감성',
     title: '민감성 피부',
     titleEn: 'Sensitive skin',
+    titleTh: 'ผิวบอบบาง',
     sub: '쉽게 붉어지고 따가워요',
     subEn: 'Easily red and stinging',
+    subTh: 'แดงและแสบง่าย',
     chips: ['#저자극', '#진정', '#장벽케어'],
     chipsEn: ['#gentle', '#calming', '#barrier-care'],
+    chipsTh: ['#อ่อนโยน', '#ปลอบประโลม', '#ฟื้นฟูเกราะผิว'],
     bg: 'bg-brand-mintBg',
     accent: 'text-brand-mint',
     icon: ICON(
@@ -128,10 +171,13 @@ const CONCERN: CardOption[] = [
     id: 'hydration',
     title: '깊은 수분 충전',
     titleEn: 'Deep hydration',
+    titleTh: 'เติมความชุ่มชื้นล้ำลึก',
     sub: '속부터 채우는 보습 루틴',
     subEn: 'A routine that hydrates from within',
+    subTh: 'รูทีนที่เติมความชุ่มชื้นจากภายใน',
     chips: ['#히알루론', '#속보습', '#광채'],
     chipsEn: ['#hyaluronic', '#deep-moisture', '#glow'],
+    chipsTh: ['#ไฮยาลูรอน', '#ชุ่มชื้นลึก', '#เปล่งประกาย'],
     bg: 'bg-[#EAF7FF]',
     accent: 'text-[#5BB8E8]',
     icon: ICON(
@@ -142,10 +188,13 @@ const CONCERN: CardOption[] = [
     id: 'soothing',
     title: '진정 · 민감 케어',
     titleEn: 'Calm & soothe',
+    titleTh: 'ปลอบประโลมผิวบอบบาง',
     sub: '붉은기와 트러블을 가라앉혀요',
     subEn: 'Quiets redness and breakouts',
+    subTh: 'ลดรอยแดงและสิว',
     chips: ['#시카', '#저자극', '#장벽'],
     chipsEn: ['#cica', '#gentle', '#barrier'],
+    chipsTh: ['#ซิก้า', '#อ่อนโยน', '#เกราะผิว'],
     bg: 'bg-brand-mintBg',
     accent: 'text-brand-mint',
     icon: ICON(
@@ -159,10 +208,13 @@ const CONCERN: CardOption[] = [
     id: 'brightening',
     title: '브라이트닝 · 톤업',
     titleEn: 'Brightening',
+    titleTh: 'ผิวกระจ่างใส',
     sub: '맑고 균일한 피부톤',
     subEn: 'Clear and even skin tone',
+    subTh: 'สีผิวกระจ่างและสม่ำเสมอ',
     chips: ['#비타민C', '#잡티', '#광채'],
     chipsEn: ['#vitamin-c', '#dark-spots', '#glow'],
+    chipsTh: ['#วิตามินซี', '#รอยดำ', '#เปล่งประกาย'],
     bg: 'bg-[#FFFAE5]',
     accent: 'text-[#E0B82E]',
     icon: ICON(
@@ -176,10 +228,13 @@ const CONCERN: CardOption[] = [
     id: 'anti-aging',
     title: '탄력 · 안티에이징',
     titleEn: 'Firming & anti-aging',
+    titleTh: 'ยกกระชับและแอนตี้เอจ',
     sub: '늘어짐과 잔주름 케어',
     subEn: 'For sagging and fine lines',
+    subTh: 'ดูแลผิวหย่อนคล้อยและริ้วรอย',
     chips: ['#콜라겐', '#리프팅', '#레티놀'],
     chipsEn: ['#collagen', '#lifting', '#retinol'],
+    chipsTh: ['#คอลลาเจน', '#ยกกระชับ', '#เรตินอล'],
     bg: 'bg-[#FFE9F0]',
     accent: 'text-[#E87BA0]',
     icon: ICON(
@@ -194,10 +249,13 @@ const CONCERN: CardOption[] = [
     id: 'pore',
     title: '모공 · 피지 컨트롤',
     titleEn: 'Pore & sebum control',
+    titleTh: 'ควบคุมรูขุมขนและความมัน',
     sub: '매끈한 결과 깨끗한 모공',
     subEn: 'Smooth texture, clean pores',
+    subTh: 'ผิวเรียบเนียน รูขุมขนสะอาด',
     chips: ['#BHA', '#클레이', '#모공'],
     chipsEn: ['#bha', '#clay', '#pores'],
+    chipsTh: ['#BHA', '#เคลย์', '#รูขุมขน'],
     bg: 'bg-[#F1ECFF]',
     accent: 'text-[#9F87E8]',
     icon: ICON(
@@ -291,26 +349,49 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
       ? t({
           ko: '이 지역으로 시작하기',
           en: 'Start with this region',
+          th: 'เริ่มต้นในภูมิภาคนี้',
         })
       : stepIdx === 1
         ? t({
             ko: '이 피부에 맞는 제품 보기',
             en: 'See products for this skin',
+            th: 'ดูสินค้าสำหรับผิวประเภทนี้',
           })
-        : t({ ko: '이 조건으로 추천 받기', en: 'Get my picks' });
+        : t({
+            ko: '이 조건으로 추천 받기',
+            en: 'Get my picks',
+            th: 'รับคำแนะนำของฉัน',
+          });
 
   const stepHint = [
     t({
       ko: '맞춤 추천을 시작하기 전에',
       en: 'Before we tailor your routine',
+      th: 'ก่อนปรับรูทีนให้คุณ',
     }),
-    t({ ko: '내 피부, 가장 가까운 건', en: 'Pick the closest match' }),
-    t({ ko: '마지막 한 가지만', en: 'One last thing' }),
+    t({
+      ko: '내 피부, 가장 가까운 건',
+      en: 'Pick the closest match',
+      th: 'เลือกแบบที่ใกล้เคียงที่สุด',
+    }),
+    t({ ko: '마지막 한 가지만', en: 'One last thing', th: 'สุดท้ายอีกข้อหนึ่ง' }),
   ][stepIdx];
   const stepQuestion = [
-    t({ ko: '어디에서 받아보세요?', en: 'Where do you ship to?' }),
-    t({ ko: '내 피부 타입은?', en: "What's your skin type?" }),
-    t({ ko: '어떤 케어가 필요해요?', en: 'What does your skin need?' }),
+    t({
+      ko: '어디에서 받아보세요?',
+      en: 'Where do you ship to?',
+      th: 'จัดส่งไปที่ไหน?',
+    }),
+    t({
+      ko: '내 피부 타입은?',
+      en: "What's your skin type?",
+      th: 'ผิวคุณเป็นแบบไหน?',
+    }),
+    t({
+      ko: '어떤 케어가 필요해요?',
+      en: 'What does your skin need?',
+      th: 'ผิวคุณต้องการอะไร?',
+    }),
   ][stepIdx];
 
   return (
@@ -459,7 +540,11 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
               onClick={onClose}
               className="w-full text-center text-[12px] text-text-light font-semibold pt-3"
             >
-              {t({ ko: '나중에 할게요', en: 'Maybe later' })}
+              {t({
+                ko: '나중에 할게요',
+                en: 'Maybe later',
+                th: 'ไว้ทีหลัง',
+              })}
             </button>
           </div>
 
@@ -481,10 +566,18 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
                   <Sparkles size={24} className="text-white" />
                 </motion.div>
                 <p className="mt-4 text-[15px] font-extrabold text-text-black">
-                  {t({ ko: '당신만을 위한 K-뷰티', en: 'K-beauty, just for you' })}
+                  {t({
+                    ko: '당신만을 위한 K-뷰티',
+                    en: 'K-beauty, just for you',
+                    th: 'K-beauty สำหรับคุณโดยเฉพาะ',
+                  })}
                 </p>
                 <p className="mt-1 text-[12px] text-text-gray">
-                  {t({ ko: '지금 매칭 중이에요...', en: 'Matching now…' })}
+                  {t({
+                    ko: '지금 매칭 중이에요...',
+                    en: 'Matching now…',
+                    th: 'กำลังจับคู่...',
+                  })}
                 </p>
               </motion.div>
             )}
@@ -498,11 +591,15 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
 // ─────────────────────────────────────────────────────────
 // Country step
 //
-// Strategy for "200개 국가" 문제:
-//   1) 80%는 자동감지 한 번에 끝 → 큰 hero pick
-//   2) K-뷰티 인기 시장 8개 chip 빠른 선택
-//   3) 검색 (한/영/코드) — 결과 즉시 평면 리스트
-//   4) 검색 비었을 때는 대륙별 sticky 헤더 그룹 리스트로 전체 노출
+// Strategy:
+//   1) The default tab is '전체' — every country in the catalogue,
+//      with the highest-traffic markets (KR, US, TH, JP, CN, UZ)
+//      pinned to the top so most users find their country without
+//      scrolling, but the rest are still right there underneath.
+//   2) Power users can switch to a region tab (Asia, Europe …)
+//      for a continent-only view.
+//   3) Search overrides everything — typing in the box hides the
+//      region tabs and runs a flat name/en/code match.
 // ─────────────────────────────────────────────────────────
 function CountryStep({
   selected,
@@ -513,29 +610,64 @@ function CountryStep({
   onSelect: (code: string) => void;
   detected: string | null;
 }) {
+  const t = useT();
   const [query, setQuery] = useState('');
-  // Default continent: detected user's continent if known, otherwise 아시아
-  const detectedCountry = detected
-    ? COUNTRIES.find((c) => c.code === detected)
-    : null;
-  const [continent, setContinent] = useState<Continent>(
-    detectedCountry?.continent ?? 'asia',
-  );
+  // Note: we no longer auto-jump to the user's detected continent —
+  // the curated 'all' tab is a better landing for almost everyone.
+  // `detected` is still passed in case future iterations want to
+  // pre-select the country itself, but we ignore the continent.
+  void detected;
+  const [tab, setTab] = useState<RegionTabKey>('all');
 
   const isSearching = query.trim().length > 0;
+
+  // Resolve curated codes once. `find` picks the first match in
+  // COUNTRIES — that's the canonical entry even when the same code
+  // appears under multiple continents (e.g. UZ in both 'asia' and 'ca').
+  const majorCountries = useMemo(
+    () =>
+      MAJOR_COUNTRY_CODES.map((code) =>
+        COUNTRIES.find((c) => c.code === code),
+      ).filter((c): c is Country => Boolean(c)),
+    [],
+  );
+
+  // '전체' = the 6 major countries pinned at the top, then every
+  // other country in the catalogue (deduped by code so cross-listed
+  // entries like UZ/KZ don't appear twice).
+  const allCountries = useMemo(() => {
+    const seen = new Set<string>(MAJOR_COUNTRY_CODES);
+    const rest: Country[] = [];
+    for (const c of COUNTRIES) {
+      if (seen.has(c.code)) continue;
+      seen.add(c.code);
+      rest.push(c);
+    }
+    return [...majorCountries, ...rest];
+  }, [majorCountries]);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (q) {
-      return COUNTRIES.filter(
-        (c) =>
+      // Searches dedupe too, otherwise typing "uz" matches both
+      // continent rows for Uzbekistan.
+      const seen = new Set<string>();
+      return COUNTRIES.filter((c) => {
+        if (seen.has(c.code)) return false;
+        const hit =
           c.name.toLowerCase().includes(q) ||
           c.en.toLowerCase().includes(q) ||
-          c.code.toLowerCase().includes(q),
-      );
+          c.code.toLowerCase().includes(q);
+        if (hit) seen.add(c.code);
+        return hit;
+      });
     }
-    return COUNTRIES.filter((c) => c.continent === continent);
-  }, [query, continent]);
+    if (tab === 'all') return allCountries;
+    return COUNTRIES.filter((c) => c.continent === tab);
+  }, [query, tab, allCountries]);
+
+  // Tab order: 'all' first, then the existing continent order.
+  const tabOrder: RegionTabKey[] = ['all', ...CONTINENT_ORDER];
 
   return (
     <div className="px-5 pb-3">
@@ -548,28 +680,32 @@ function CountryStep({
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="국가 검색 (예: 카자흐스탄, Japan, BR)"
+          placeholder={t({
+            ko: '국가 검색 (예: 카자흐스탄, Japan, TH)',
+            en: 'Search countries (e.g. Korea, Japan, TH)',
+            th: 'ค้นหาประเทศ (เช่น ไทย, Japan, KR)',
+          })}
           className="w-full bg-surface-gray rounded-full pl-9 pr-4 py-2.5 text-[12.5px] font-semibold text-text-black placeholder:text-text-light outline-none focus:bg-brand-mintBg transition-colors"
         />
       </div>
 
-      {/* ── Continent pills (hidden while searching) ── */}
+      {/* ── Region tabs (hidden while searching) ── */}
       {!isSearching && (
         <div className="mt-3 -mx-5 px-5 overflow-x-auto no-scrollbar">
           <div className="flex gap-1.5 w-max">
-            {CONTINENT_ORDER.map((cont) => {
-              const active = continent === cont;
+            {tabOrder.map((key) => {
+              const active = tab === key;
               return (
                 <button
-                  key={cont}
-                  onClick={() => setContinent(cont)}
+                  key={key}
+                  onClick={() => setTab(key)}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-extrabold transition-colors ${
                     active
                       ? 'bg-text-black text-white'
                       : 'bg-surface-gray text-text-gray'
                   }`}
                 >
-                  {CONTINENT_LABEL[cont]}
+                  {t(REGION_TAB_LABEL[key])}
                 </button>
               );
             })}
@@ -581,13 +717,17 @@ function CountryStep({
       <div className="mt-3 max-h-[260px] overflow-y-auto no-scrollbar -mx-5 px-5 pb-1">
         {list.length === 0 ? (
           <div className="text-center py-10 text-[12px] text-text-light">
-            검색 결과가 없어요
+            {t({
+              ko: '검색 결과가 없어요',
+              en: 'No matching countries',
+              th: 'ไม่พบประเทศที่ตรงกัน',
+            })}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-1.5">
             {list.map((c) => (
               <CountryTile
-                key={c.code}
+                key={`${c.code}-${c.continent}`}
                 c={c}
                 selected={selected === c.code}
                 onSelect={onSelect}
@@ -781,7 +921,11 @@ function CardView({
             />
           </div>
           <span className="ml-0.5 text-[9.5px] font-extrabold text-text-black/65 tracking-wide">
-            {t({ ko: '추천 대기중', en: 'Picks pending' })}
+            {t({
+              ko: '추천 대기중',
+              en: 'Picks pending',
+              th: 'รอคำแนะนำ',
+            })}
           </span>
         </div>
       </div>
@@ -789,10 +933,10 @@ function CardView({
       {/* Bottom */}
       <div className="px-4 pt-4 pb-5 bg-white">
         <h3 className="text-[18px] font-extrabold text-text-black tracking-tight">
-          {t({ ko: opt.title, en: opt.titleEn })}
+          {t({ ko: opt.title, en: opt.titleEn, th: opt.titleTh })}
         </h3>
         <p className="text-[12px] text-text-gray mt-0.5">
-          {t({ ko: opt.sub, en: opt.subEn })}
+          {t({ ko: opt.sub, en: opt.subEn, th: opt.subTh })}
         </p>
         <div className="mt-2.5 flex flex-wrap gap-1">
           {opt.chips.map((c, i) => (
@@ -800,7 +944,7 @@ function CardView({
               key={c}
               className="text-[10.5px] font-bold text-text-black/70 bg-surface-gray rounded-full px-2 py-0.5"
             >
-              {t({ ko: c, en: opt.chipsEn?.[i] })}
+              {t({ ko: c, en: opt.chipsEn?.[i], th: opt.chipsTh?.[i] })}
             </span>
           ))}
         </div>

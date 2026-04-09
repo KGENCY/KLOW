@@ -33,7 +33,7 @@ const CategoryIcon = ({ children }: { children: ReactNode }) => (
 const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
   {
     key: 'cleanser',
-    label: { ko: '클렌저', en: 'Cleanser' },
+    label: { ko: '클렌저', en: 'Cleanser', th: 'คลีนเซอร์' },
     icon: (
       <CategoryIcon>
         <path d="M10 3h4v2h1.5L17 7v1H7V7l1.5-2H10V3z" />
@@ -44,7 +44,7 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
   },
   {
     key: 'toner',
-    label: { ko: '토너', en: 'Toner' },
+    label: { ko: '토너', en: 'Toner', th: 'โทเนอร์' },
     icon: (
       <CategoryIcon>
         <rect x="9" y="3" width="6" height="3" rx="0.6" />
@@ -54,7 +54,7 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
   },
   {
     key: 'serum',
-    label: { ko: '세럼', en: 'Serum' },
+    label: { ko: '세럼', en: 'Serum', th: 'เซรั่ม' },
     icon: (
       <CategoryIcon>
         <rect x="9.5" y="2.5" width="5" height="3" rx="0.5" />
@@ -66,7 +66,7 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
   },
   {
     key: 'cream',
-    label: { ko: '크림', en: 'Cream' },
+    label: { ko: '크림', en: 'Cream', th: 'ครีม' },
     icon: (
       <CategoryIcon>
         <ellipse cx="12" cy="7" rx="6" ry="2" />
@@ -77,7 +77,7 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
   },
   {
     key: 'mist',
-    label: { ko: '미스트', en: 'Mist' },
+    label: { ko: '미스트', en: 'Mist', th: 'มิสต์' },
     icon: (
       <CategoryIcon>
         <path d="M10 3h4v3l1.5 2v11a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V8L10 6V3z" />
@@ -87,7 +87,7 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
   },
   {
     key: 'suncream',
-    label: { ko: '선크림', en: 'Sunscreen' },
+    label: { ko: '선크림', en: 'Sunscreen', th: 'กันแดด' },
     icon: (
       <CategoryIcon>
         <circle cx="12" cy="12" r="3.5" />
@@ -97,7 +97,7 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
   },
   {
     key: 'mask',
-    label: { ko: '마스크', en: 'Mask' },
+    label: { ko: '마스크', en: 'Mask', th: 'มาสก์' },
     icon: (
       <CategoryIcon>
         <path d="M12 3c-4 0-7 3-7 8 0 6 4 10 7 10s7-4 7-10c0-5-3-8-7-8z" />
@@ -109,7 +109,7 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
   },
   {
     key: 'etc',
-    label: { ko: '기타', en: 'More' },
+    label: { ko: '기타', en: 'More', th: 'อื่นๆ' },
     icon: (
       <CategoryIcon>
         <circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none" />
@@ -148,13 +148,13 @@ export default function ShopHome() {
         <div className="mt-6">
           <div className="flex items-end justify-between mb-3">
             <h3 className="text-[15px] font-extrabold text-text-black tracking-tight">
-              {t({ ko: '카테고리', en: 'Categories' })}
+              {t({ ko: '카테고리', en: 'Categories', th: 'หมวดหมู่' })}
             </h3>
             <Link
               href="/discover"
               className="text-[12px] text-text-light font-semibold"
             >
-              {t({ ko: '전체보기', en: 'See all' })}
+              {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}
             </Link>
           </div>
 
@@ -191,12 +191,17 @@ export default function ShopHome() {
         <div className="flex items-end justify-between mb-4">
           <div>
             <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
-              {t({ ko: '지금 뜨는 루틴', en: 'Trending routines' })}
+              {t({
+                ko: '지금 뜨는 루틴',
+                en: 'Trending routines',
+                th: 'รูทีนยอดฮิต',
+              })}
             </h3>
             <p className="text-[12px] text-text-gray mt-0.5">
               {t({
                 ko: '이번 주 가장 많이 따라산 루틴',
                 en: "This week's most-shopped routines",
+                th: 'รูทีนที่ถูกซื้อมากที่สุดในสัปดาห์นี้',
               })}
             </p>
           </div>
@@ -204,7 +209,7 @@ export default function ShopHome() {
             href="/creators"
             className="text-[12px] text-text-gray font-semibold flex items-center gap-0.5"
           >
-            {t({ ko: '전체보기', en: 'See all' })} <ArrowRight size={12} />
+            {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })} <ArrowRight size={12} />
           </Link>
         </div>
 

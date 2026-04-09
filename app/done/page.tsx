@@ -31,11 +31,13 @@ export default function DonePage() {
           {t({
             ko: '루틴이 당신에게',
             en: 'Your routine is on',
+            th: 'รูทีนของคุณกำลัง',
           })}
           <br />
           {t({
             ko: '가고 있어요 ✨',
             en: 'its way ✨',
+            th: 'มาหาคุณ ✨',
           })}
         </motion.h1>
         <motion.p
@@ -47,11 +49,13 @@ export default function DonePage() {
           {t({
             ko: '오늘 밤부터 따라해볼 수 있도록',
             en: "We're getting it ready so you can",
+            th: 'เรากำลังเตรียมเพื่อให้คุณ',
           })}
           <br />
           {t({
             ko: '빠르게 준비할게요.',
             en: 'start your routine tonight.',
+            th: 'เริ่มรูทีนได้ในคืนนี้',
           })}
         </motion.p>
 
@@ -77,7 +81,7 @@ export default function DonePage() {
           onClick={() => router.push('/')}
           className="mt-10 w-full bg-text-black text-white rounded-full py-4 font-bold text-[15px]"
         >
-          {t({ ko: '홈으로', en: 'Back to home' })}
+          {t({ ko: '홈으로', en: 'Back to home', th: 'กลับหน้าหลัก' })}
         </motion.button>
       </div>
     </MobileFrame>

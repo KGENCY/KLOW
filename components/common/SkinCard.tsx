@@ -33,7 +33,7 @@ export default function SkinCard({
       >
         <Sparkles size={12} />
         <span className="text-[11px] font-extrabold">
-          {t({ ko: '내 피부 찾기', en: 'Find my skin' })}
+          {t({ ko: '내 피부 찾기', en: 'Find my skin', th: 'ค้นหาผิวฉัน' })}
         </span>
       </Link>
     );
@@ -52,7 +52,7 @@ export default function SkinCard({
     <Link
       href="/my"
       className={`flex items-center gap-2 rounded-full pl-1 pr-3 py-1 ${base}`}
-      aria-label={t({ ko: '내 피부 카드', en: 'My skin card' })}
+      aria-label={t({ ko: '내 피부 카드', en: 'My skin card', th: 'การ์ดผิวของฉัน' })}
     >
       <div
         className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-extrabold ${

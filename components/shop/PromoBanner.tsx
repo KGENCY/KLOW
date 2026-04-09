@@ -39,11 +39,13 @@ export default function PromoBanner() {
               {t({
                 ko: '트리플 콜라겐,',
                 en: 'Triple collagen,',
+                th: 'ทริปเปิ้ลคอลลาเจน',
               })}
               <br />
               {t({
                 ko: '홈 에스테틱의 기준',
                 en: 'home esthetic redefined',
+                th: 'มาตรฐานใหม่ของโฮมเอสเทติก',
               })}
             </h2>
 
@@ -52,6 +54,7 @@ export default function PromoBanner() {
                 {t({
                   ko: '자생케어 3종 세트',
                   en: '3-step regen kit',
+                  th: 'เซ็ตฟื้นฟู 3 ขั้นตอน',
                 })}
               </span>
               <span className="text-[10px] font-extrabold text-[#2F5A2A]">

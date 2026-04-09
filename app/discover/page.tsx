@@ -30,47 +30,67 @@ const KNOWN_CATEGORY_KEYS = [
   'mask',
 ];
 const categories: { id: string; label: Translatable }[] = [
-  { id: 'cleanser', label: { ko: '클렌저', en: 'Cleanser' } },
-  { id: 'toner', label: { ko: '토너', en: 'Toner' } },
-  { id: 'serum', label: { ko: '세럼', en: 'Serum' } },
-  { id: 'cream', label: { ko: '크림', en: 'Cream' } },
-  { id: 'mist', label: { ko: '미스트', en: 'Mist' } },
-  { id: 'suncream', label: { ko: '선크림', en: 'Sunscreen' } },
-  { id: 'mask', label: { ko: '마스크', en: 'Mask' } },
-  { id: 'etc', label: { ko: '기타', en: 'More' } },
+  { id: 'cleanser', label: { ko: '클렌저', en: 'Cleanser', th: 'คลีนเซอร์' } },
+  { id: 'toner', label: { ko: '토너', en: 'Toner', th: 'โทเนอร์' } },
+  { id: 'serum', label: { ko: '세럼', en: 'Serum', th: 'เซรั่ม' } },
+  { id: 'cream', label: { ko: '크림', en: 'Cream', th: 'ครีม' } },
+  { id: 'mist', label: { ko: '미스트', en: 'Mist', th: 'มิสต์' } },
+  { id: 'suncream', label: { ko: '선크림', en: 'Sunscreen', th: 'กันแดด' } },
+  { id: 'mask', label: { ko: '마스크', en: 'Mask', th: 'มาสก์' } },
+  { id: 'etc', label: { ko: '기타', en: 'More', th: 'อื่นๆ' } },
 ];
 
 const concerns: { id: string; label: Translatable; emoji: string; color: string }[] = [
-  { id: 'pore', label: { ko: '모공', en: 'Pores' }, emoji: '🔍', color: 'bg-blue-50' },
-  { id: 'acne', label: { ko: '트러블', en: 'Acne' }, emoji: '🩹', color: 'bg-red-50' },
-  { id: 'elasticity', label: { ko: '탄력', en: 'Firmness' }, emoji: '✨', color: 'bg-amber-50' },
-  { id: 'whitening', label: { ko: '미백', en: 'Brightening' }, emoji: '🌕', color: 'bg-purple-50' },
-  { id: 'soothing', label: { ko: '진정', en: 'Soothing' }, emoji: '🌿', color: 'bg-green-50' },
-  { id: 'wrinkle', label: { ko: '주름', en: 'Wrinkles' }, emoji: '〰️', color: 'bg-orange-50' },
-  { id: 'dead_skin', label: { ko: '각질', en: 'Flakes' }, emoji: '🧊', color: 'bg-sky-50' },
-  { id: 'hydration', label: { ko: '수분', en: 'Hydration' }, emoji: '💧', color: 'bg-cyan-50' },
+  { id: 'pore', label: { ko: '모공', en: 'Pores', th: 'รูขุมขน' }, emoji: '🔍', color: 'bg-blue-50' },
+  { id: 'acne', label: { ko: '트러블', en: 'Acne', th: 'สิว' }, emoji: '🩹', color: 'bg-red-50' },
+  { id: 'elasticity', label: { ko: '탄력', en: 'Firmness', th: 'ยืดหยุ่น' }, emoji: '✨', color: 'bg-amber-50' },
+  { id: 'whitening', label: { ko: '미백', en: 'Brightening', th: 'กระจ่างใส' }, emoji: '🌕', color: 'bg-purple-50' },
+  { id: 'soothing', label: { ko: '진정', en: 'Soothing', th: 'ปลอบประโลม' }, emoji: '🌿', color: 'bg-green-50' },
+  { id: 'wrinkle', label: { ko: '주름', en: 'Wrinkles', th: 'ริ้วรอย' }, emoji: '〰️', color: 'bg-orange-50' },
+  { id: 'dead_skin', label: { ko: '각질', en: 'Flakes', th: 'ผิวลอก' }, emoji: '🧊', color: 'bg-sky-50' },
+  { id: 'hydration', label: { ko: '수분', en: 'Hydration', th: 'ความชุ่มชื้น' }, emoji: '💧', color: 'bg-cyan-50' },
 ];
 
 const skinTypeMap: Record<string, { title: Translatable; subtitle: Translatable }> = {
   수부지: {
-    title: { ko: '수부지', en: 'Dehydrated' },
-    subtitle: { ko: '속은 건조하고 겉은 번들거려요', en: 'Dry inside, oily outside' },
+    title: { ko: '수부지', en: 'Dehydrated', th: 'ผิวขาดน้ำ' },
+    subtitle: {
+      ko: '속은 건조하고 겉은 번들거려요',
+      en: 'Dry inside, oily outside',
+      th: 'ภายในแห้ง ภายนอกมัน',
+    },
   },
   건성: {
-    title: { ko: '건성', en: 'Dry' },
-    subtitle: { ko: '늘 당기고 속건조가 심해요', en: 'Always tight, deeply dehydrated' },
+    title: { ko: '건성', en: 'Dry', th: 'ผิวแห้ง' },
+    subtitle: {
+      ko: '늘 당기고 속건조가 심해요',
+      en: 'Always tight, deeply dehydrated',
+      th: 'ตึงตลอดเวลา ขาดน้ำลึก',
+    },
   },
   지성: {
-    title: { ko: '지성', en: 'Oily' },
-    subtitle: { ko: '피지가 많고 번들거려요', en: 'Excess sebum and shine' },
+    title: { ko: '지성', en: 'Oily', th: 'ผิวมัน' },
+    subtitle: {
+      ko: '피지가 많고 번들거려요',
+      en: 'Excess sebum and shine',
+      th: 'มันมากและเป็นเงา',
+    },
   },
   복합성: {
-    title: { ko: '복합성', en: 'Combination' },
-    subtitle: { ko: 'T존 유분, U존·속은 건조', en: 'Oily T-zone, dry cheeks' },
+    title: { ko: '복합성', en: 'Combination', th: 'ผิวผสม' },
+    subtitle: {
+      ko: 'T존 유분, U존·속은 건조',
+      en: 'Oily T-zone, dry cheeks',
+      th: 'T-zone มัน แก้มแห้ง',
+    },
   },
   민감성: {
-    title: { ko: '민감성', en: 'Sensitive' },
-    subtitle: { ko: '쉽게 붉어지고 자극에 약해요', en: 'Reactive and easily red' },
+    title: { ko: '민감성', en: 'Sensitive', th: 'ผิวบอบบาง' },
+    subtitle: {
+      ko: '쉽게 붉어지고 자극에 약해요',
+      en: 'Reactive and easily red',
+      th: 'แดงง่ายและไวต่อสิ่งเร้า',
+    },
   },
 };
 
@@ -84,11 +104,11 @@ const concernExpansion: Record<string, string[]> = {
   pore: ['pore', 'dead_skin', 'acne'],
 };
 const concernLabel: Record<string, Translatable> = {
-  hydration: { ko: '깊은 수분', en: 'Deep hydration' },
-  soothing: { ko: '진정·민감', en: 'Calm & sensitive' },
-  brightening: { ko: '브라이트닝', en: 'Brightening' },
-  'anti-aging': { ko: '탄력·안티에이징', en: 'Firming & anti-aging' },
-  pore: { ko: '모공·피지', en: 'Pore & sebum' },
+  hydration: { ko: '깊은 수분', en: 'Deep hydration', th: 'ความชุ่มชื้นล้ำลึก' },
+  soothing: { ko: '진정·민감', en: 'Calm & sensitive', th: 'ปลอบประโลมและบอบบาง' },
+  brightening: { ko: '브라이트닝', en: 'Brightening', th: 'กระจ่างใส' },
+  'anti-aging': { ko: '탄력·안티에이징', en: 'Firming & anti-aging', th: 'ยกกระชับและแอนตี้เอจ' },
+  pore: { ko: '모공·피지', en: 'Pore & sebum', th: 'รูขุมขนและความมัน' },
 };
 // Test answers q2 → concern tags
 const testConcernMap: Record<string, string[]> = {
@@ -98,8 +118,8 @@ const testConcernMap: Record<string, string[]> = {
 };
 // Test answers q3 → finish preference label / theme
 const finishLabel: Record<string, Translatable> = {
-  glow: { ko: '촉촉 광채', en: 'Dewy glow' },
-  matte: { ko: '보송 매트', en: 'Soft matte' },
+  glow: { ko: '촉촉 광채', en: 'Dewy glow', th: 'โกลว์ฉ่ำ' },
+  matte: { ko: '보송 매트', en: 'Soft matte', th: 'เมตต์นวล' },
 };
 const finishTheme: Record<string, VideoTheme | null> = {
   glow: 'glow',
@@ -146,7 +166,7 @@ function MatchBadge({ score }: { score: number }) {
     <div className="absolute top-2 left-2 bg-white/95 rounded-full px-2 py-0.5 flex items-center gap-1 shadow-sm">
       <Sparkles size={9} className="text-brand-mint" />
       <span className="text-[10px] font-extrabold text-text-black">
-        {score}% {t({ ko: '매치', en: 'match' })}
+        {score}% {t({ ko: '매치', en: 'match', th: 'ตรงกัน' })}
       </span>
     </div>
   );
@@ -287,6 +307,7 @@ export default function DiscoverPage() {
         t({
           ko: `팔로우 ${followedCreators.length}`,
           en: `${followedCreators.length} following`,
+          th: `กำลังติดตาม ${followedCreators.length}`,
         }),
       );
     return chips;
@@ -387,6 +408,7 @@ export default function DiscoverPage() {
       return t({
         ko: `추천 ${activeCatLabel}`.trim(),
         en: `Recommended ${activeCatLabel}`.trim(),
+        th: `${activeCatLabel} แนะนำ`.trim(),
       });
     }
     const parts: string[] = [];
@@ -399,6 +421,7 @@ export default function DiscoverPage() {
     return t({
       ko: `${parts.join(' · ')}을 위한 ${activeCatLabel || '픽'}`,
       en: `${activeCatLabel || 'Picks'} for ${parts.join(' · ')}`,
+      th: `${activeCatLabel || 'แนะนำ'} สำหรับ ${parts.join(' · ')}`,
     });
   }, [hasPersona, skinType, concern, activeCatLabel, t]);
 
@@ -408,7 +431,7 @@ export default function DiscoverPage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center justify-between mb-5">
           <h1 className="text-2xl font-bold text-text-black">
-            {t({ ko: '탐색', en: 'Discover' })}
+            {t({ ko: '탐색', en: 'Discover', th: 'สำรวจ' })}
           </h1>
           <SkinCard variant="light" />
         </div>
@@ -423,6 +446,7 @@ export default function DiscoverPage() {
             placeholder={t({
               ko: '어떤 고민이 있나요?',
               en: "What's your skin concern?",
+              th: 'มีปัญหาผิวอะไรอยู่?',
             })}
             className="w-full rounded-full bg-surface-gray py-3.5 pl-11 pr-4 text-sm placeholder:text-text-light focus:outline-none"
             readOnly
@@ -446,15 +470,23 @@ export default function DiscoverPage() {
                   ? SKIN_TYPE_NAME[skinType]
                     ? t(SKIN_TYPE_NAME[skinType])
                     : skinType
-                  : t({ ko: '당신', en: 'you' });
+                  : t({ ko: '당신', en: 'you', th: 'คุณ' });
                 if (concern && concernLabel[concern]) {
                   const c = t(concernLabel[concern]);
                   return (
                     <>
-                      {t({ ko: `${sk}을 위한`, en: `For ${sk.toLowerCase()} skin` })}
+                      {t({
+                        ko: `${sk}을 위한`,
+                        en: `For ${sk.toLowerCase()} skin`,
+                        th: `สำหรับ${sk}`,
+                      })}
                       <br />
                       <span>
-                        {t({ ko: `${c} 루틴`, en: `${c} routine` })}
+                        {t({
+                          ko: `${c} 루틴`,
+                          en: `${c} routine`,
+                          th: `รูทีน${c}`,
+                        })}
                       </span>
                     </>
                   );
@@ -462,6 +494,7 @@ export default function DiscoverPage() {
                 return t({
                   ko: `${sk}을 위한 맞춤 루틴`,
                   en: `A routine for ${sk.toLowerCase()} skin`,
+                  th: `รูทีนสำหรับ${sk}`,
                 });
               })()}
             </h3>
@@ -482,7 +515,11 @@ export default function DiscoverPage() {
               href="/test"
               className="inline-flex items-center gap-1 text-sm font-bold text-brand-mint"
             >
-              {t({ ko: '내 프로필 다시 분석', en: 'Re-analyze my profile' })}
+              {t({
+                ko: '내 프로필 다시 분석',
+                en: 'Re-analyze my profile',
+                th: 'วิเคราะห์โปรไฟล์ใหม่',
+              })}
               <ChevronRight size={16} />
             </Link>
           </div>
@@ -493,16 +530,18 @@ export default function DiscoverPage() {
                 {t({
                   ko: '내 피부 타입이 궁금해요',
                   en: "What's my skin type?",
+                  th: 'ผิวฉันเป็นแบบไหน?',
                 })}
               </h3>
               <p className="text-sm text-text-gray mb-3">
                 {t({
                   ko: '3초 테스트로 알아보세요',
                   en: 'Find out in a 3-second quiz',
+                  th: 'หาคำตอบในแบบทดสอบ 3 วินาที',
                 })}
               </p>
               <span className="text-sm font-medium text-brand-mint">
-                {t({ ko: '테스트 시작 →', en: 'Start quiz →' })}
+                {t({ ko: '테스트 시작 →', en: 'Start quiz →', th: 'เริ่มทดสอบ →' })}
               </span>
             </div>
           </Link>
@@ -520,6 +559,7 @@ export default function DiscoverPage() {
               {t({
                 ko: `${reasonChips.join(' · ')} 기반으로 골랐어요`,
                 en: `Picked based on ${reasonChips.join(' · ')}`,
+                th: `เลือกจาก ${reasonChips.join(' · ')}`,
               })}
             </p>
           )}
@@ -548,18 +588,18 @@ export default function DiscoverPage() {
         <div className="flex items-center w-full bg-surface-gray rounded-full p-1 mb-4">
           <button
             onClick={() => setViewMode('product')}
-            aria-label={t({ ko: '상품 보기', en: 'View products' })}
+            aria-label={t({ ko: '상품 보기', en: 'View products', th: 'ดูสินค้า' })}
             className={`flex-1 flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-bold transition-colors ${
               viewMode === 'product'
                 ? 'bg-text-black text-white shadow-sm'
                 : 'text-text-gray'
             }`}
           >
-            <Grid3x3 size={15} /> {t({ ko: '상품', en: 'Products' })}
+            <Grid3x3 size={15} /> {t({ ko: '상품', en: 'Products', th: 'สินค้า' })}
           </button>
           <button
             onClick={() => setViewMode('video')}
-            aria-label={t({ ko: '영상 보기', en: 'View videos' })}
+            aria-label={t({ ko: '영상 보기', en: 'View videos', th: 'ดูวิดีโอ' })}
             className={`flex-1 flex items-center justify-center gap-1.5 rounded-full py-2.5 text-sm font-bold transition-colors ${
               viewMode === 'video'
                 ? 'bg-text-black text-white shadow-sm'
@@ -567,7 +607,7 @@ export default function DiscoverPage() {
             }`}
           >
             <Play size={13} fill="currentColor" />{' '}
-            {t({ ko: '영상', en: 'Videos' })}
+            {t({ ko: '영상', en: 'Videos', th: 'วิดีโอ' })}
           </button>
         </div>
 
@@ -588,6 +628,7 @@ export default function DiscoverPage() {
                 {t({
                   ko: '해당 카테고리 제품을 준비 중이에요',
                   en: "We're stocking products for this category",
+                  th: 'เรากำลังเตรียมสินค้าสำหรับหมวดนี้',
                 })}
               </p>
             </div>
@@ -608,6 +649,7 @@ export default function DiscoverPage() {
               {t({
                 ko: '해당 카테고리 영상을 준비 중이에요',
                 en: "We're filming videos for this category",
+                th: 'เรากำลังถ่ายวิดีโอสำหรับหมวดนี้',
               })}
             </p>
           </div>
@@ -623,17 +665,19 @@ export default function DiscoverPage() {
                 {t({
                   ko: '팔로우한 크리에이터의 새 영상',
                   en: 'New from creators you follow',
+                  th: 'วิดีโอใหม่จากครีเอเตอร์ที่คุณติดตาม',
                 })}
               </h3>
               <p className="text-[11px] text-text-gray mt-0.5">
                 {t({
                   ko: `${followedCreators.length}명을 팔로우하고 있어요`,
                   en: `Following ${followedCreators.length} creators`,
+                  th: `กำลังติดตามครีเอเตอร์ ${followedCreators.length} คน`,
                 })}
               </p>
             </div>
             <span className="text-sm text-text-gray flex items-center">
-              {t({ ko: '전체', en: 'See all' })}{' '}
+              {t({ ko: '전체', en: 'See all', th: 'ทั้งหมด' })}{' '}
               <ChevronRight size={14} className="inline" />
             </span>
           </div>
@@ -659,12 +703,14 @@ export default function DiscoverPage() {
                 {t({
                   ko: '찜한 제품과 어울리는',
                   en: 'Pairs with your wishlist',
+                  th: 'เข้ากับรายการโปรดของคุณ',
                 })}
               </h3>
               <p className="text-[11px] text-text-gray mt-0.5">
                 {t({
                   ko: `찜한 ${wishlist.length}개와 함께 쓰면 좋아요`,
                   en: `Goes well with your ${wishlist.length} saved`,
+                  th: `ใช้คู่กับ ${wishlist.length} รายการที่บันทึกไว้`,
                 })}
               </p>
             </div>
@@ -684,7 +730,7 @@ export default function DiscoverPage() {
       {/* Section 4: Concerns grid */}
       <section className="px-5 mb-8">
         <h3 className="text-lg font-bold text-text-black mb-4">
-          {t({ ko: '고민별로 둘러보기', en: 'Browse by concern' })}
+          {t({ ko: '고민별로 둘러보기', en: 'Browse by concern', th: 'เลือกตามปัญหาผิว' })}
         </h3>
         <div className="grid grid-cols-4 gap-3">
           {concerns.map((c) => (
@@ -717,10 +763,14 @@ export default function DiscoverPage() {
       <section className="mb-8">
         <div className="flex items-center justify-between px-5 mb-4">
           <h3 className="text-lg font-bold text-text-black">
-            {t({ ko: '지금 많이 담는 제품', en: 'Most-added right now' })}
+            {t({
+              ko: '지금 많이 담는 제품',
+              en: 'Most-added right now',
+              th: 'สินค้าที่ถูกหยิบมากสุด',
+            })}
           </h3>
           <span className="text-sm text-text-gray flex items-center">
-            {t({ ko: '전체', en: 'See all' })}{' '}
+            {t({ ko: '전체', en: 'See all', th: 'ทั้งหมด' })}{' '}
             <ChevronRight size={14} className="inline" />
           </span>
         </div>
@@ -739,7 +789,7 @@ export default function DiscoverPage() {
       <section className="mb-12">
         <div className="flex items-center justify-between px-5 mb-4">
           <h3 className="text-lg font-bold text-text-black">
-            {t({ ko: '브랜드', en: 'Brands' })}
+            {t({ ko: '브랜드', en: 'Brands', th: 'แบรนด์' })}
           </h3>
         </div>
         <div className="overflow-x-auto scrollbar-hide">

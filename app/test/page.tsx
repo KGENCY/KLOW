@@ -19,65 +19,85 @@ type TQuestion = {
 
 const QUESTIONS: TQuestion[] = [
   {
-    q: { ko: '세안 후 10분, 피부가 어때요?', en: '10 minutes after washing, how does your skin feel?' },
+    q: {
+      ko: '세안 후 10분, 피부가 어때요?',
+      en: '10 minutes after washing, how does your skin feel?',
+      th: 'หลังล้างหน้า 10 นาที ผิวคุณเป็นอย่างไร?',
+    },
     choices: [
       {
         id: 'dry',
-        label: { ko: '당겨요', en: 'Tight' },
+        label: { ko: '당겨요', en: 'Tight', th: 'ตึง' },
         emoji: '🌵',
-        desc: { ko: '속까지 건조한 느낌', en: 'Dry deep down' },
+        desc: { ko: '속까지 건조한 느낌', en: 'Dry deep down', th: 'รู้สึกแห้งลึก' },
       },
       {
         id: 'oily',
-        label: { ko: '번들거려요', en: 'Shiny' },
+        label: { ko: '번들거려요', en: 'Shiny', th: 'มันเป็นเงา' },
         emoji: '✨',
-        desc: { ko: 'T존부터 유분이', en: 'Oil on the T-zone' },
+        desc: { ko: 'T존부터 유분이', en: 'Oil on the T-zone', th: 'มันที่ T-zone' },
       },
       {
         id: 'combo',
-        label: { ko: '괜찮아요', en: 'Just fine' },
+        label: { ko: '괜찮아요', en: 'Just fine', th: 'ปกติดี' },
         emoji: '🧖‍♀️',
-        desc: { ko: '편안하고 매끈해요', en: 'Calm and smooth' },
+        desc: { ko: '편안하고 매끈해요', en: 'Calm and smooth', th: 'สบายและเรียบเนียน' },
       },
     ],
   },
   {
-    q: { ko: '요즘 가장 신경 쓰이는 건?', en: "What's bothering you most lately?" },
+    q: {
+      ko: '요즘 가장 신경 쓰이는 건?',
+      en: "What's bothering you most lately?",
+      th: 'ช่วงนี้กังวลเรื่องอะไรมากที่สุด?',
+    },
     choices: [
       {
         id: 'trouble',
-        label: { ko: '트러블', en: 'Breakouts' },
+        label: { ko: '트러블', en: 'Breakouts', th: 'สิว' },
         emoji: '🩹',
-        desc: { ko: '여드름·붉은기', en: 'Acne and redness' },
+        desc: { ko: '여드름·붉은기', en: 'Acne and redness', th: 'สิวและรอยแดง' },
       },
       {
         id: 'pore',
-        label: { ko: '모공·피지', en: 'Pores & sebum' },
+        label: { ko: '모공·피지', en: 'Pores & sebum', th: 'รูขุมขนและความมัน' },
         emoji: '🫧',
-        desc: { ko: '확장된 모공', en: 'Enlarged pores' },
+        desc: { ko: '확장된 모공', en: 'Enlarged pores', th: 'รูขุมขนกว้าง' },
       },
       {
         id: 'dull',
-        label: { ko: '건조·칙칙함', en: 'Dry & dull' },
+        label: { ko: '건조·칙칙함', en: 'Dry & dull', th: 'แห้งและหมองคล้ำ' },
         emoji: '🌫️',
-        desc: { ko: '광이 사라진 피부', en: 'Skin that lost its glow' },
+        desc: {
+          ko: '광이 사라진 피부',
+          en: 'Skin that lost its glow',
+          th: 'ผิวที่หมดประกาย',
+        },
       },
     ],
   },
   {
-    q: { ko: '원하는 마무리감은?', en: 'What finish do you prefer?' },
+    q: {
+      ko: '원하는 마무리감은?',
+      en: 'What finish do you prefer?',
+      th: 'ชอบสัมผัสจบแบบไหน?',
+    },
     choices: [
       {
         id: 'glow',
-        label: { ko: '촉촉 광채', en: 'Dewy glow' },
+        label: { ko: '촉촉 광채', en: 'Dewy glow', th: 'โกลว์ฉ่ำ' },
         emoji: '💧',
-        desc: { ko: '윤기가 도는 피부', en: 'Skin that catches light' },
+        desc: {
+          ko: '윤기가 도는 피부',
+          en: 'Skin that catches light',
+          th: 'ผิวที่สะท้อนแสง',
+        },
       },
       {
         id: 'matte',
-        label: { ko: '보송 세미매트', en: 'Soft semi-matte' },
+        label: { ko: '보송 세미매트', en: 'Soft semi-matte', th: 'เซมิเมตต์นวล' },
         emoji: '🌸',
-        desc: { ko: '뽀송한 마무리', en: 'Powdery finish' },
+        desc: { ko: '뽀송한 마무리', en: 'Powdery finish', th: 'สัมผัสแป้ง' },
       },
     ],
   },
@@ -165,12 +185,14 @@ export default function TestPage() {
                 {t({
                   ko: '당신의 피부를 분석 중이에요',
                   en: 'Analyzing your skin',
+                  th: 'กำลังวิเคราะห์ผิวของคุณ',
                 })}
               </p>
               <p className="text-[13px] text-text-gray mt-2">
                 {t({
                   ko: '가장 닮은 크리에이터를 찾고 있어요...',
                   en: 'Finding creators that match you…',
+                  th: 'กำลังหาครีเอเตอร์ที่ใกล้เคียงคุณที่สุด...',
                 })}
               </p>
             </motion.div>

@@ -6,10 +6,10 @@ import { Home, Store, Compass, Heart } from 'lucide-react';
 import { useT, type Translatable } from '@/lib/i18n';
 
 const tabs: { href: string; label: Translatable; icon: typeof Home }[] = [
-  { href: '/', label: { ko: '피드', en: 'Feed' }, icon: Home },
-  { href: '/shop', label: { ko: '샵', en: 'Shop' }, icon: Store },
-  { href: '/discover', label: { ko: '탐색', en: 'Discover' }, icon: Compass },
-  { href: '/my', label: { ko: '내루틴', en: 'My Routine' }, icon: Heart },
+  { href: '/', label: { ko: '피드', en: 'Feed', th: 'ฟีด' }, icon: Home },
+  { href: '/shop', label: { ko: '샵', en: 'Shop', th: 'ช็อป' }, icon: Store },
+  { href: '/discover', label: { ko: '탐색', en: 'Discover', th: 'สำรวจ' }, icon: Compass },
+  { href: '/my', label: { ko: '내루틴', en: 'My Routine', th: 'รูทีนของฉัน' }, icon: Heart },
 ];
 
 const VISIBLE_PATHS = new Set(['/', '/shop', '/discover', '/my']);

@@ -83,6 +83,7 @@ export default function CreatorDetail() {
           {t({
             ko: '크리에이터를 찾을 수 없어요.',
             en: "We couldn't find that creator.",
+            th: 'ไม่พบครีเอเตอร์นี้',
           })}
         </div>
       </MobileFrame>
@@ -111,13 +112,13 @@ export default function CreatorDetail() {
   const tabs: { kind: RoutineKind; label: Translatable; icon: typeof Sun; routine?: Routine }[] = [
     {
       kind: 'morning',
-      label: { ko: '아침 루틴', en: 'Morning routine' },
+      label: { ko: '아침 루틴', en: 'Morning routine', th: 'รูทีนเช้า' },
       icon: Sun,
       routine: morningRoutine,
     },
     {
       kind: 'evening',
-      label: { ko: '저녁 루틴', en: 'Evening routine' },
+      label: { ko: '저녁 루틴', en: 'Evening routine', th: 'รูทีนเย็น' },
       icon: Moon,
       routine: eveningRoutine,
     },
@@ -172,7 +173,7 @@ export default function CreatorDetail() {
                   <span className="text-[13px] leading-none">
                     {country.flag}
                   </span>
-                  {t({ ko: country.name, en: country.en })}
+                  {t({ ko: country.name, en: country.en, th: country.en })}
                 </span>
               )}
               <span className="inline-flex items-center gap-1 bg-surface-gray rounded-full px-2.5 py-1 text-[11px] font-bold text-text-black">
@@ -201,6 +202,7 @@ export default function CreatorDetail() {
                 return t({
                   ko: `나랑 같은 ${sk}`,
                   en: `Same ${sk.toLowerCase()} skin as you`,
+                  th: `${sk}เหมือนคุณ`,
                 });
               })()}
             </span>
@@ -225,7 +227,7 @@ export default function CreatorDetail() {
               className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 rounded-full border border-surface-line text-[12px] font-bold text-text-black"
             >
               <Instagram size={14} />
-              {t({ ko: '인스타그램', en: 'Instagram' })}
+              {t({ ko: '인스타그램', en: 'Instagram', th: 'อินสตาแกรม' })}
             </a>
           )}
           {creator.tiktok && (
@@ -243,7 +245,7 @@ export default function CreatorDetail() {
               >
                 <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43V8.84a8.16 8.16 0 0 0 4.77 1.52V6.93a4.85 4.85 0 0 1-1.84-.24z" />
               </svg>
-              {t({ ko: '틱톡', en: 'TikTok' })}
+              {t({ ko: '틱톡', en: 'TikTok', th: 'TikTok' })}
             </a>
           )}
         </div>
@@ -262,6 +264,7 @@ export default function CreatorDetail() {
               {t({
                 ko: `${creator.name}님이 직접 보여드려요`,
                 en: `${creator.name} shows you in person`,
+                th: `${creator.name} โชว์ให้คุณเอง`,
               })}
             </h2>
           </div>
@@ -300,6 +303,7 @@ export default function CreatorDetail() {
                     {t({
                       ko: `조회 ${(v.views / 1000).toFixed(0)}K`,
                       en: `${(v.views / 1000).toFixed(0)}K views`,
+                      th: `${(v.views / 1000).toFixed(0)}K วิว`,
                     })}
                   </p>
                 </div>
@@ -365,6 +369,7 @@ export default function CreatorDetail() {
               {t({
                 ko: `${routineProducts.length}단계`,
                 en: `${routineProducts.length} steps`,
+                th: `${routineProducts.length} ขั้นตอน`,
               })}
             </p>
 
@@ -385,6 +390,7 @@ export default function CreatorDetail() {
                 {t({
                   ko: `ROUTINE BUNDLE · ${routineProducts.length}개 함께`,
                   en: `ROUTINE BUNDLE · ${routineProducts.length} items together`,
+                  th: `เซ็ตรูทีน · ${routineProducts.length} รายการ`,
                 })}
               </p>
 
@@ -411,6 +417,7 @@ export default function CreatorDetail() {
                   {t({
                     ko: `$${activeRoutine.savedAmount.toLocaleString()} 절약`,
                     en: `Save $${activeRoutine.savedAmount.toLocaleString()}`,
+                    th: `ประหยัด $${activeRoutine.savedAmount.toLocaleString()}`,
                   })}
                 </span>
               </div>
@@ -432,6 +439,7 @@ export default function CreatorDetail() {
               {t({
                 ko: `${creator.name}님이 함께 판매하는 제품`,
                 en: `Other products from ${creator.name}`,
+                th: `สินค้าอื่นจาก ${creator.name}`,
               })}
             </h2>
           </div>
@@ -454,7 +462,7 @@ export default function CreatorDetail() {
                     <div className="absolute top-2 left-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/65 backdrop-blur">
                       <Play size={9} className="text-white" fill="white" />
                       <span className="text-[9px] font-bold text-white">
-                        {t({ ko: '영상', en: 'Video' })}
+                        {t({ ko: '영상', en: 'Video', th: 'วิดีโอ' })}
                       </span>
                     </div>
                   )}
@@ -490,7 +498,7 @@ export default function CreatorDetail() {
       >
         <div className="px-4 py-3 flex items-center gap-2">
           <button
-            aria-label={t({ ko: '찜', en: 'Save' })}
+            aria-label={t({ ko: '찜', en: 'Save', th: 'บันทึก' })}
             className="w-12 h-12 rounded-2xl border border-surface-line flex items-center justify-center flex-shrink-0"
           >
             <Heart size={20} className="text-text-black" />
@@ -502,7 +510,7 @@ export default function CreatorDetail() {
           >
             <ShoppingBag size={16} className="text-text-black" />
             <span className="text-[12px] font-extrabold text-text-black">
-              {t({ ko: '담기', en: 'Add' })}
+              {t({ ko: '담기', en: 'Add', th: 'เพิ่ม' })}
             </span>
           </motion.button>
           <motion.button
@@ -510,7 +518,7 @@ export default function CreatorDetail() {
             onClick={handleBuyNow}
             className="flex-1 h-12 rounded-2xl bg-brand-mint text-white font-extrabold text-[14px] shadow-[0_8px_20px_rgba(62,226,176,0.35)]"
           >
-            {t({ ko: '바로구매', en: 'Buy now' })}
+            {t({ ko: '바로구매', en: 'Buy now', th: 'ซื้อเลย' })}
           </motion.button>
         </div>
       </motion.div>

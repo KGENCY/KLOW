@@ -75,7 +75,7 @@ export default function CartPage() {
             <ChevronLeft size={24} />
           </button>
           <h1 className="text-[16px] font-bold mx-auto pr-10">
-            {t({ ko: '장바구니', en: 'Cart' })}
+            {t({ ko: '장바구니', en: 'Cart', th: 'ตะกร้า' })}
           </h1>
         </header>
         <div className="flex flex-col items-center justify-center pt-32 px-10 text-center">
@@ -83,19 +83,28 @@ export default function CartPage() {
             🛍️
           </div>
           <p className="text-[15px] font-bold text-text-black mt-4">
-            {t({ ko: '장바구니가 비어있어요', en: 'Your cart is empty' })}
+            {t({
+              ko: '장바구니가 비어있어요',
+              en: 'Your cart is empty',
+              th: 'ตะกร้าของคุณว่างเปล่า',
+            })}
           </p>
           <p className="text-[13px] text-text-gray mt-1">
             {t({
               ko: '나와 닮은 크리에이터의 루틴을 담아보세요',
               en: 'Save a routine from a creator like you',
+              th: 'บันทึกรูทีนจากครีเอเตอร์ที่คล้ายคุณ',
             })}
           </p>
           <button
             onClick={() => router.push('/creators')}
             className="mt-6 bg-brand-mint text-white rounded-full px-6 py-3 text-[14px] font-bold"
           >
-            {t({ ko: '크리에이터 보러가기', en: 'Browse creators' })}
+            {t({
+              ko: '크리에이터 보러가기',
+              en: 'Browse creators',
+              th: 'ดูครีเอเตอร์',
+            })}
           </button>
         </div>
       </MobileFrame>
@@ -112,7 +121,7 @@ export default function CartPage() {
           <ChevronLeft size={24} />
         </button>
         <h1 className="text-[16px] font-bold mx-auto pr-10">
-          {t({ ko: '장바구니', en: 'Cart' })}
+          {t({ ko: '장바구니', en: 'Cart', th: 'ตะกร้า' })}
         </h1>
       </header>
 
@@ -127,6 +136,7 @@ export default function CartPage() {
             return t({
               ko: `지금 ${n}명이 이 상품들을 보고 있어요`,
               en: `${n} people are viewing these right now`,
+              th: `ขณะนี้มี ${n} คนกำลังดูสินค้าเหล่านี้`,
             });
           })()}
         </p>
@@ -141,6 +151,7 @@ export default function CartPage() {
               {t({
                 ko: '닥터오아시스랩 세트 적용 중',
                 en: 'Dr. OASIS LAB set applied',
+                th: 'ใช้เซ็ต Dr. OASIS LAB อยู่',
               })}
             </p>
           </div>
@@ -148,6 +159,7 @@ export default function CartPage() {
             {t({
               ko: `슈퍼겐 트리플 자생 케어 3종 세트가 $${droasislabBundle.bundlePrice.toLocaleString()} ($${droasislabBundle.savedAmount} 절약)`,
               en: `Supergen Triple Regen 3-step set for $${droasislabBundle.bundlePrice.toLocaleString()} (save $${droasislabBundle.savedAmount})`,
+              th: `เซ็ตฟื้นฟู Supergen Triple 3 ขั้นตอน $${droasislabBundle.bundlePrice.toLocaleString()} (ประหยัด $${droasislabBundle.savedAmount})`,
             })}
           </p>
         </div>
@@ -223,16 +235,16 @@ export default function CartPage() {
       <section className="px-5 pt-2">
         <div className="bg-surface-gray rounded-2xl p-4 space-y-2">
           <div className="flex justify-between text-[13px] text-text-gray">
-            <span>{t({ ko: '상품 금액', en: 'Subtotal' })}</span>
+            <span>{t({ ko: '상품 금액', en: 'Subtotal', th: 'ยอดรวม' })}</span>
             <span>${originalTotal.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-[13px] text-brand-coral font-semibold">
-            <span>{t({ ko: '할인', en: 'Discount' })}</span>
+            <span>{t({ ko: '할인', en: 'Discount', th: 'ส่วนลด' })}</span>
             <span>-${saved.toLocaleString()}</span>
           </div>
           <div className="border-t border-surface-line pt-2 flex justify-between items-baseline">
             <span className="text-[14px] font-bold">
-              {t({ ko: '결제 예정', en: 'Total' })}
+              {t({ ko: '결제 예정', en: 'Total', th: 'รวมทั้งสิ้น' })}
             </span>
             <span className="text-[20px] font-extrabold tracking-tight">
               ${total.toLocaleString()}
@@ -251,6 +263,7 @@ export default function CartPage() {
           {t({
             ko: `$${total.toLocaleString()} 결제하기`,
             en: `Checkout · $${total.toLocaleString()}`,
+            th: `ชำระเงิน · $${total.toLocaleString()}`,
           })}
         </motion.button>
       </div>
@@ -277,17 +290,20 @@ export default function CartPage() {
                 {t({
                   ko: 'LAST STEP · 함께 쓰면 좋아요',
                   en: 'LAST STEP · Pairs perfectly',
+                  th: 'ขั้นตอนสุดท้าย · เข้ากันดี',
                 })}
               </p>
               <h3 className="text-[20px] font-extrabold tracking-tight text-text-black mt-1 leading-snug">
                 {t({
                   ko: '지우가 함께 쓰는',
-                  en: "Add the sunscreen",
+                  en: 'Add the sunscreen',
+                  th: 'เพิ่มกันแดด',
                 })}
                 <br />
                 {t({
                   ko: '선크림도 추가할까요?',
                   en: 'Jiwoo uses too?',
+                  th: 'ที่จีอูใช้ด้วย?',
                 })}
               </h3>
 
@@ -316,6 +332,7 @@ export default function CartPage() {
                       {t({
                         ko: `+$${UPSELL.price - UPSELL.discountPrice} 추가 할인`,
                         en: `Save $${UPSELL.price - UPSELL.discountPrice} more`,
+                        th: `ประหยัดเพิ่ม $${UPSELL.price - UPSELL.discountPrice}`,
                       })}
                     </span>
                   </div>
@@ -327,13 +344,17 @@ export default function CartPage() {
                   onClick={finalize}
                   className="col-span-2 py-3.5 rounded-full bg-surface-gray text-text-gray font-bold text-[14px]"
                 >
-                  {t({ ko: '괜찮아요', en: 'No thanks' })}
+                  {t({ ko: '괜찮아요', en: 'No thanks', th: 'ไม่เป็นไร' })}
                 </button>
                 <button
                   onClick={acceptUpsell}
                   className="col-span-3 py-3.5 rounded-full bg-brand-mint text-white font-extrabold text-[14px] shadow-[0_8px_20px_rgba(62,226,176,0.35)]"
                 >
-                  {t({ ko: '함께 담고 결제하기', en: 'Add and checkout' })}
+                  {t({
+                    ko: '함께 담고 결제하기',
+                    en: 'Add and checkout',
+                    th: 'เพิ่มและชำระเงิน',
+                  })}
                 </button>
               </div>
             </motion.div>
