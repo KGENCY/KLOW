@@ -276,6 +276,7 @@ const CONCERN: CardOption[] = [
 export default function OnboardingModal({ onClose }: { onClose: () => void }) {
   const setOnboarding = useAppStore((s) => s.setOnboarding);
   const setLocale = useAppStore((s) => s.setLocale);
+  const locale = useAppStore((s) => s.locale);
   const t = useT();
   const router = useRouter();
 
@@ -458,6 +459,27 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
                 transition={{ duration: 0.22 }}
                 className="mt-3"
               >
+                {/* Locale switch notice — only on the very first
+                    step *after* country selection (i.e. step 1 = skin
+                    type) and only when we actually flipped to a
+                    non-Korean locale. Pinned at the very top of the
+                    title block so the user immediately sees that the
+                    app is now speaking their language. */}
+                {stepIdx === 1 && locale !== 'ko' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.45, delay: 0.12, ease: 'easeOut' }}
+                    className="inline-flex items-center gap-1.5 mb-2.5 bg-brand-mintBg border border-brand-mint/40 rounded-full pl-2 pr-3 py-[5px] max-w-full"
+                  >
+                    <Sparkles size={11} className="text-brand-mint shrink-0" />
+                    <span className="text-[11px] font-semibold text-brand-mint truncate">
+                      {locale === 'en'
+                        ? "From here, we'll guide you in English"
+                        : 'จากนี้ เราจะแนะนำเป็นภาษาไทยให้คุณ'}
+                    </span>
+                  </motion.div>
+                )}
                 <p className="text-[11px] text-text-light font-semibold">
                   {stepHint}
                 </p>
