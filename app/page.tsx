@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 
 import VideoFeedCard from '@/components/video/VideoFeedCard';
 import SkinCard from '@/components/common/SkinCard';
@@ -159,9 +160,14 @@ function HomeFeed() {
       {/* ── Top bar: brand + tabs + skin card ────────────────── */}
       <header className="absolute top-0 inset-x-0 z-30 pt-4 pb-2 bg-gradient-to-b from-black/70 via-black/30 to-transparent">
         <div className="flex items-center justify-between px-4">
-          <h1 className="text-white text-[20px] font-extrabold tracking-tight">
-            KLOW
-          </h1>
+          <Image
+            src="/KLOW 클로우 텍스트 로고 .png"
+            alt="KLOW"
+            width={80}
+            height={28}
+            className="brightness-0 invert"
+            priority
+          />
           <SkinCard variant="dark" />
         </div>
 

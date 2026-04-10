@@ -106,7 +106,7 @@ export default function CreatorDetail() {
   const handleBuyNow = () => {
     if (routineProducts.length === 0) return;
     addToCart(routineProducts.map((p) => p.id), creator.id);
-    router.push('/cart');
+    router.push('/bag');
   };
 
   const tabs: { kind: RoutineKind; label: Translatable; icon: typeof Sun; routine?: Routine }[] = [

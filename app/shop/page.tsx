@@ -7,12 +7,13 @@ import MySkinPicks from '@/components/shop/MySkinPicks';
 import ShopCategorySheet from '@/components/shop/ShopCategorySheet';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Search, ArrowRight, ChevronRight } from 'lucide-react';
 import { creators, products, brands } from '@/data/mock';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
-import { useT, type Translatable } from '@/lib/i18n';
+import { useT, type Translatable, SKIN_TYPE_NAME, CONCERN_LABEL } from '@/lib/i18n';
+import { useAppStore } from '@/store/useAppStore';
 
 // ─────────────────────────────────────────────────────────
 // Custom category icons (clean line SVGs — no emoji)
@@ -125,22 +126,24 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
 export default function ShopHome() {
   const t = useT();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  // KLOW 할인 제품: 할인율이 가장 큰 제품 상위 6개
-  const dealProducts = useMemo(
-    () =>
-      [...products]
-        .filter((p) => (p.discount ?? 0) > 0)
-        .sort((a, b) => (b.discount ?? 0) - (a.discount ?? 0))
-        .slice(0, 6),
-    [],
-  );
+  const skinType = useAppStore((s) => s.skinType);
+  const concern = useAppStore((s) => s.concern);
+
+  const skinTypeT = skinType ? SKIN_TYPE_NAME[skinType] : undefined;
+  const skinTypeLabel = skinTypeT ? t(skinTypeT) : '';
+  const concernT = concern ? CONCERN_LABEL[concern] : undefined;
+  const concernLabel = concernT ? t(concernT) : '';
   return (
     <MobileFrame className="pb-24">
       {/* Top bar */}
       <header className="flex items-center justify-between px-5 pt-5 pb-2">
-        <h1 className="text-text-black text-[22px] font-extrabold tracking-tight">
-          KLOW
-        </h1>
+        <Image
+          src="/KLOW 클로우 텍스트 로고 .png"
+          alt="KLOW"
+          width={80}
+          height={28}
+          priority
+        />
         <div className="flex items-center gap-2">
           <button
             aria-label="search"
@@ -225,18 +228,20 @@ export default function ShopHome() {
         <div className="flex items-end justify-between mb-4">
           <div>
             <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
-              {t({
-                ko: '지금 뜨는 루틴',
-                en: 'Trending routines',
-                th: 'รูทีนยอดฮิต',
-              })}
+              {skinTypeLabel && concernLabel
+                ? t({
+                    ko: `${skinTypeLabel} ${concernLabel}`,
+                    en: `${skinTypeLabel} ${concernLabel}`,
+                    th: `${skinTypeLabel} ${concernLabel}`,
+                  })
+                : t({
+                    ko: '지금 뜨는 루틴',
+                    en: 'Trending routines',
+                    th: 'รูทีนยอดฮิต',
+                  })}
             </h3>
-            <p className="text-[12px] text-text-gray mt-0.5">
-              {t({
-                ko: '이번 주 가장 많이 따라산 루틴',
-                en: "This week's most-shopped routines",
-                th: 'รูทีนที่ถูกซื้อมากที่สุดในสัปดาห์นี้',
-              })}
+            <p className="text-[15px] font-extrabold tracking-tight text-text-black mt-0.5">
+              K BEAUTY CREATOR&apos;S
             </p>
           </div>
           <Link
@@ -282,18 +287,24 @@ export default function ShopHome() {
         </div>
       </section>
 
-      {/* KLOW 할인 제품 — 옮겨온 "지금 많이 담는 제품" 자리 */}
+      {/* 크리에이터 루틴 — (피부타입)(케어) 루틴 */}
       <section className="pt-9">
         <div className="flex items-center justify-between px-5 mb-4">
           <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
-            {t({
-              ko: 'KLOW 할인 제품',
-              en: 'KLOW deals',
-              th: 'ดีล KLOW',
-            })}
+            {skinTypeLabel && concernLabel
+              ? t({
+                  ko: `${skinTypeLabel} ${concernLabel} 루틴`,
+                  en: `${skinTypeLabel} ${concernLabel} Routine`,
+                  th: `รูทีน ${skinTypeLabel} ${concernLabel}`,
+                })
+              : t({
+                  ko: '추천 루틴',
+                  en: 'Recommended Routines',
+                  th: 'รูทีนแนะนำ',
+                })}
           </h3>
           <Link
-            href="/discover"
+            href="/creators"
             className="text-[12px] text-text-gray font-semibold flex items-center gap-0.5"
           >
             {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}
@@ -302,37 +313,84 @@ export default function ShopHome() {
         </div>
         <div className="overflow-x-auto no-scrollbar">
           <div className="flex gap-3 px-5">
-            {dealProducts.map((p) => (
-              <Link
-                key={p.id}
-                href={`/product/${p.id}`}
-                className="shrink-0 w-[140px]"
-              >
-                <div className="relative aspect-square rounded-2xl overflow-hidden bg-white mb-2">
-                  <Image
-                    src={p.image}
-                    alt={p.name}
-                    fill
-                    sizes="140px"
-                    className="object-contain p-3"
-                  />
-                  {(p.discount ?? 0) > 0 && (
-                    <div className="absolute top-2 left-2 bg-brand-coral text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                      -{p.discount}%
-                    </div>
-                  )}
-                </div>
-                <p className="text-[11px] text-text-light mb-0.5 line-clamp-1">
-                  {p.brand}
-                </p>
-                <p className="text-[12px] font-semibold text-text-black line-clamp-2 leading-snug mb-1">
-                  {p.name}
-                </p>
-                <p className="text-[13px] font-extrabold text-text-black">
-                  ${p.salePrice.toLocaleString()}
-                </p>
-              </Link>
-            ))}
+            {creators.flatMap((c) =>
+              c.routines.slice(0, 1).map((r) => {
+                const routineProducts = r.products
+                  .map((pid) => products.find((p) => p.id === pid))
+                  .filter(Boolean);
+                return (
+                  <Link
+                    key={r.id}
+                    href={`/creator/${c.id}?routine=${r.id}`}
+                    className="shrink-0 w-[220px]"
+                  >
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="rounded-2xl bg-surface-gray p-4"
+                    >
+                      {/* 크리에이터 프로필 */}
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="relative w-8 h-8 rounded-full overflow-hidden bg-white">
+                          <Image
+                            src={c.profileImage}
+                            alt={c.name}
+                            fill
+                            className="object-cover"
+                            sizes="32px"
+                          />
+                        </div>
+                        <div>
+                          <p className="text-[12px] font-bold text-text-black">{c.name}</p>
+                          <p className="text-[10px] text-text-gray">{c.handle}</p>
+                        </div>
+                        <div className="ml-auto bg-brand-mint text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                          {c.match}%
+                        </div>
+                      </div>
+                      {/* 루틴 제목 */}
+                      <p className="text-[13px] font-bold text-text-black mb-3 line-clamp-2 leading-snug">
+                        {r.title}
+                      </p>
+                      {/* 제품 썸네일 */}
+                      <div className="flex gap-1.5 mb-3">
+                        {routineProducts.slice(0, 4).map((p) => (
+                          <div
+                            key={p!.id}
+                            className="w-11 h-11 rounded-lg bg-white flex items-center justify-center overflow-hidden"
+                          >
+                            <Image
+                              src={p!.image}
+                              alt={p!.name}
+                              width={36}
+                              height={36}
+                              className="object-contain"
+                            />
+                          </div>
+                        ))}
+                        {routineProducts.length > 4 && (
+                          <div className="w-11 h-11 rounded-lg bg-white flex items-center justify-center text-[10px] font-bold text-text-gray">
+                            +{routineProducts.length - 4}
+                          </div>
+                        )}
+                      </div>
+                      {/* 가격 */}
+                      <span className="text-[11px] text-[#9CA3AF] line-through">
+                        ${r.originalTotal}
+                      </span>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-[12px] font-extrabold text-brand-saleRed">
+                          -{r.savedPercent}%
+                        </span>
+                        <span className="text-[14px] font-extrabold text-[#111827]">
+                          ${r.bundlePrice}
+                        </span>
+                      </div>
+                    </motion.div>
+                  </Link>
+                );
+              }),
+            )}
           </div>
         </div>
       </section>

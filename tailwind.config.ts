@@ -14,6 +14,7 @@ const config: Config = {
           mintSoft: '#D6F5E8',
           mintInk: '#0E8A66',
           coral: '#FF6B6B',
+          saleRed: '#FF5A5F',
           coralBg: '#FFEEEE',
           coralInk: '#C13F3F',
         },

@@ -30,6 +30,30 @@ export type Product = {
   categoryKey?: ProductCategoryKey;
   recommendedFor?: string[];
   concerns?: string[];
+  // ── 성분 분석 필드 ─────────────────
+  keyIngredients?: KeyIngredient[];
+  purposeBreakdown?: PurposeBreakdown[];
+  skinTypeMatch?: SkinTypeMatchEntry[];
+};
+
+export type KeyIngredient = {
+  name: string;
+  nameEn: string;
+  effect: { ko: string; en?: string; th?: string };
+  forSkinTypes: string[];
+  purpose: string;
+};
+
+export type PurposeBreakdown = {
+  purpose: string;
+  purposeEn: string;
+  count: number;
+};
+
+export type SkinTypeMatchEntry = {
+  skinType: string;
+  good: number;
+  bad: number;
 };
 
 export type ProductCategoryKey =
@@ -131,6 +155,26 @@ export const droasislabProducts: Product[] = [
     categoryKey: 'mist',
     recommendedFor: ['수부지', '건성', '복합성'],
     concerns: ['hydration', 'soothing'],
+    keyIngredients: [
+      { name: '나이아신아마이드', nameEn: 'Niacinamide', effect: { ko: '피부 톤 개선, 피부 장벽 강화', en: 'Brightens skin tone, strengthens barrier', th: 'ปรับสีผิว เสริมผิวแข็งแรง' }, forSkinTypes: ['지성', '복합성', '수부지'], purpose: '피부 보호' },
+      { name: '판테놀', nameEn: 'Panthenol', effect: { ko: '진정 및 보습, 피부 장벽 회복', en: 'Soothes & hydrates, repairs barrier', th: 'สงบผิว ให้ความชุ่มชื้น' }, forSkinTypes: ['민감성', '건성', '수부지'], purpose: '수렴 진정' },
+      { name: '트레할로스', nameEn: 'Trehalose', effect: { ko: '강력한 수분 보유력, 건조 방지', en: 'Powerful moisture retention', th: 'กักเก็บความชุ่มชื้นสูง' }, forSkinTypes: ['건성', '수부지'], purpose: '피부 보습' },
+      { name: '마데카소사이드', nameEn: 'Madecassoside', effect: { ko: '피부 재생 촉진, 진정 효과', en: 'Promotes skin regeneration, calming', th: 'ส่งเสริมการฟื้นฟูผิว' }, forSkinTypes: ['민감성', '복합성'], purpose: '수렴 진정' },
+    ],
+    purposeBreakdown: [
+      { purpose: '피부 보습', purposeEn: 'Hydration', count: 27 },
+      { purpose: '피부 보호', purposeEn: 'Protection', count: 3 },
+      { purpose: '수렴 진정', purposeEn: 'Soothing', count: 1 },
+      { purpose: '수분 증발 차단', purposeEn: 'Moisture Lock', count: 0 },
+      { purpose: '각질 제거', purposeEn: 'Exfoliation', count: 0 },
+    ],
+    skinTypeMatch: [
+      { skinType: '지성', good: 1, bad: 0 },
+      { skinType: '건성', good: 4, bad: 0 },
+      { skinType: '민감성', good: 1, bad: 0 },
+      { skinType: '수부지', good: 3, bad: 0 },
+      { skinType: '복합성', good: 2, bad: 0 },
+    ],
   },
   {
     id: 'dol2',
@@ -167,6 +211,26 @@ export const droasislabProducts: Product[] = [
     categoryKey: 'serum',
     recommendedFor: ['수부지', '복합성'],
     concerns: ['elasticity', 'wrinkle'],
+    keyIngredients: [
+      { name: '스피큘', nameEn: 'Spicule', effect: { ko: '각질층 자극으로 흡수율 극대화', en: 'Micro-needling for max absorption', th: 'เพิ่มการดูดซึมสูงสุด' }, forSkinTypes: ['수부지', '복합성', '지성'], purpose: '각질 제거' },
+      { name: '펩타이드 콤플렉스', nameEn: 'Peptide Complex', effect: { ko: '콜라겐 생성 촉진, 탄력 개선', en: 'Boosts collagen, improves elasticity', th: 'กระตุ้นคอลลาเจน เพิ่มความยืดหยุ่น' }, forSkinTypes: ['건성', '복합성'], purpose: '피부 보호' },
+      { name: '히알루론산', nameEn: 'Hyaluronic Acid', effect: { ko: '깊은 보습, 수분 공급', en: 'Deep hydration, moisture supply', th: 'ให้ความชุ่มชื้นล้ำลึก' }, forSkinTypes: ['건성', '수부지', '민감성'], purpose: '피부 보습' },
+      { name: '나이아신아마이드', nameEn: 'Niacinamide', effect: { ko: '피부 톤 균일화, 모공 축소', en: 'Evens tone, minimizes pores', th: 'ปรับสีผิวสม่ำเสมอ กระชับรูขุมขน' }, forSkinTypes: ['지성', '복합성', '수부지'], purpose: '피부 보호' },
+    ],
+    purposeBreakdown: [
+      { purpose: '피부 보습', purposeEn: 'Hydration', count: 18 },
+      { purpose: '피부 보호', purposeEn: 'Protection', count: 8 },
+      { purpose: '각질 제거', purposeEn: 'Exfoliation', count: 4 },
+      { purpose: '수렴 진정', purposeEn: 'Soothing', count: 2 },
+      { purpose: '탄력 개선', purposeEn: 'Elasticity', count: 3 },
+    ],
+    skinTypeMatch: [
+      { skinType: '지성', good: 2, bad: 0 },
+      { skinType: '건성', good: 2, bad: 1 },
+      { skinType: '민감성', good: 1, bad: 1 },
+      { skinType: '수부지', good: 4, bad: 0 },
+      { skinType: '복합성', good: 3, bad: 0 },
+    ],
   },
   {
     id: 'dol3',
@@ -203,6 +267,26 @@ export const droasislabProducts: Product[] = [
     categoryKey: 'cream',
     recommendedFor: ['수부지', '건성'],
     concerns: ['hydration', 'soothing'],
+    keyIngredients: [
+      { name: '세라마이드 NP', nameEn: 'Ceramide NP', effect: { ko: '피부 장벽 강화, 수분 증발 차단', en: 'Strengthens barrier, locks moisture', th: 'เสริมผิวแข็งแรง กันการระเหยน้ำ' }, forSkinTypes: ['건성', '민감성', '수부지'], purpose: '피부 보호' },
+      { name: '스쿠알란', nameEn: 'Squalane', effect: { ko: '가볍고 깊은 보습, 유수분 밸런스', en: 'Lightweight deep moisture, oil-water balance', th: 'ให้ความชุ่มชื้นเบาสบาย' }, forSkinTypes: ['건성', '수부지', '복합성'], purpose: '피부 보습' },
+      { name: '시어버터', nameEn: 'Shea Butter', effect: { ko: '풍부한 영양 공급, 건조 방지', en: 'Rich nourishment, prevents dryness', th: 'บำรุงผิวอย่างล้ำลึก' }, forSkinTypes: ['건성', '수부지'], purpose: '피부 보습' },
+      { name: '판테놀', nameEn: 'Panthenol', effect: { ko: '진정 및 장벽 회복', en: 'Calming & barrier repair', th: 'สงบผิว ซ่อมแซมผิว' }, forSkinTypes: ['민감성', '건성'], purpose: '수렴 진정' },
+    ],
+    purposeBreakdown: [
+      { purpose: '피부 보습', purposeEn: 'Hydration', count: 22 },
+      { purpose: '피부 보호', purposeEn: 'Protection', count: 5 },
+      { purpose: '수렴 진정', purposeEn: 'Soothing', count: 3 },
+      { purpose: '수분 증발 차단', purposeEn: 'Moisture Lock', count: 2 },
+      { purpose: '각질 제거', purposeEn: 'Exfoliation', count: 0 },
+    ],
+    skinTypeMatch: [
+      { skinType: '지성', good: 0, bad: 2 },
+      { skinType: '건성', good: 5, bad: 0 },
+      { skinType: '민감성', good: 2, bad: 0 },
+      { skinType: '수부지', good: 4, bad: 0 },
+      { skinType: '복합성', good: 1, bad: 1 },
+    ],
   },
 ];
 
@@ -252,6 +336,25 @@ const stub = (
   detailImages: [partial.image],
   ingredients: '정제수, 글리세린, 부틸렌글라이콜, 판테놀, 알란토인',
   howToUse: '적당량을 손에 덜어 얼굴 전체에 부드럽게 발라주세요.',
+  keyIngredients: [
+    { name: '글리세린', nameEn: 'Glycerin', effect: { ko: '피부 수분 공급, 보습막 형성', en: 'Moisturizes, forms hydration layer', th: 'ให้ความชุ่มชื้น' }, forSkinTypes: ['건성', '수부지'], purpose: '피부 보습' },
+    { name: '판테놀', nameEn: 'Panthenol', effect: { ko: '진정 및 보습, 피부 장벽 회복', en: 'Soothes & hydrates, repairs barrier', th: 'สงบผิว ให้ความชุ่มชื้น' }, forSkinTypes: ['민감성', '건성', '수부지'], purpose: '수렴 진정' },
+    { name: '알란토인', nameEn: 'Allantoin', effect: { ko: '자극 완화, 피부 보호', en: 'Relieves irritation, protects skin', th: 'บรรเทาอาการระคายเคือง' }, forSkinTypes: ['민감성', '복합성'], purpose: '피부 보호' },
+  ],
+  purposeBreakdown: [
+    { purpose: '피부 보습', purposeEn: 'Hydration', count: 12 },
+    { purpose: '수렴 진정', purposeEn: 'Soothing', count: 3 },
+    { purpose: '피부 보호', purposeEn: 'Protection', count: 2 },
+    { purpose: '각질 제거', purposeEn: 'Exfoliation', count: 0 },
+    { purpose: '수분 증발 차단', purposeEn: 'Moisture Lock', count: 0 },
+  ],
+  skinTypeMatch: [
+    { skinType: '지성', good: 1, bad: 0 },
+    { skinType: '건성', good: 3, bad: 0 },
+    { skinType: '민감성', good: 2, bad: 0 },
+    { skinType: '수부지', good: 2, bad: 0 },
+    { skinType: '복합성', good: 1, bad: 0 },
+  ],
   volume: '100ml',
   ...partial,
 });
@@ -282,6 +385,25 @@ export const dummyProducts: Product[] = [
     categoryKey: 'cleanser',
     recommendedFor: ['건성', '복합성'],
     concerns: ['hydration'],
+    keyIngredients: [
+      { name: '독도 해양 미네랄', nameEn: 'Dokdo Deep Sea Water', effect: { ko: '미네랄 풍부한 수분 공급', en: 'Mineral-rich hydration', th: 'ให้ความชุ่มชื้นจากแร่ธาตุ' }, forSkinTypes: ['건성', '수부지', '복합성'], purpose: '피부 보습' },
+      { name: '히알루론산', nameEn: 'Hyaluronic Acid', effect: { ko: '세안 후 수분 유지', en: 'Retains moisture after cleansing', th: 'รักษาความชุ่มชื้นหลังล้างหน้า' }, forSkinTypes: ['건성', '수부지'], purpose: '피부 보습' },
+      { name: '판테놀', nameEn: 'Panthenol', effect: { ko: '진정, 세안 후 당김 방지', en: 'Calms, prevents tightness', th: 'สงบผิว ป้องกันผิวตึง' }, forSkinTypes: ['민감성', '건성'], purpose: '수렴 진정' },
+    ],
+    purposeBreakdown: [
+      { purpose: '피부 보습', purposeEn: 'Hydration', count: 15 },
+      { purpose: '수렴 진정', purposeEn: 'Soothing', count: 4 },
+      { purpose: '피부 보호', purposeEn: 'Protection', count: 2 },
+      { purpose: '각질 제거', purposeEn: 'Exfoliation', count: 1 },
+      { purpose: '수분 증발 차단', purposeEn: 'Moisture Lock', count: 0 },
+    ],
+    skinTypeMatch: [
+      { skinType: '지성', good: 1, bad: 0 },
+      { skinType: '건성', good: 4, bad: 0 },
+      { skinType: '민감성', good: 2, bad: 0 },
+      { skinType: '수부지', good: 2, bad: 0 },
+      { skinType: '복합성', good: 3, bad: 0 },
+    ],
   }),
   stub({
     id: 'p5',
@@ -307,6 +429,25 @@ export const dummyProducts: Product[] = [
     categoryKey: 'toner',
     recommendedFor: ['건성', '수부지', '복합성'],
     concerns: ['hydration'],
+    keyIngredients: [
+      { name: '5종 히알루론산', nameEn: '5-Layer Hyaluronic Acid', effect: { ko: '분자 크기별 보습, 속부터 촉촉', en: 'Multi-layer hydration from within', th: 'ให้ความชุ่มชื้นหลายชั้น' }, forSkinTypes: ['건성', '수부지', '복합성'], purpose: '피부 보습' },
+      { name: '판테놀', nameEn: 'Panthenol', effect: { ko: '수분 장벽 강화, 진정', en: 'Strengthens moisture barrier', th: 'เสริมเกราะผิว' }, forSkinTypes: ['민감성', '건성'], purpose: '수렴 진정' },
+      { name: '알란토인', nameEn: 'Allantoin', effect: { ko: '자극 완화, 피부 컨디셔닝', en: 'Soothes irritation', th: 'บรรเทาอาการระคาย' }, forSkinTypes: ['민감성', '복합성'], purpose: '피부 보호' },
+    ],
+    purposeBreakdown: [
+      { purpose: '피부 보습', purposeEn: 'Hydration', count: 24 },
+      { purpose: '수렴 진정', purposeEn: 'Soothing', count: 3 },
+      { purpose: '피부 보호', purposeEn: 'Protection', count: 2 },
+      { purpose: '수분 증발 차단', purposeEn: 'Moisture Lock', count: 1 },
+      { purpose: '각질 제거', purposeEn: 'Exfoliation', count: 0 },
+    ],
+    skinTypeMatch: [
+      { skinType: '지성', good: 0, bad: 1 },
+      { skinType: '건성', good: 5, bad: 0 },
+      { skinType: '민감성', good: 2, bad: 0 },
+      { skinType: '수부지', good: 4, bad: 0 },
+      { skinType: '복합성', good: 3, bad: 0 },
+    ],
   }),
   stub({
     id: 'p6',
@@ -351,6 +492,25 @@ export const dummyProducts: Product[] = [
     categoryKey: 'cleanser',
     recommendedFor: ['지성', '복합성', '수부지'],
     concerns: ['acne', 'pore'],
+    keyIngredients: [
+      { name: '티트리 오일', nameEn: 'Tea Tree Oil', effect: { ko: '항균·항염, 트러블 진정', en: 'Antibacterial, calms breakouts', th: 'ต้านเชื้อแบคทีเรีย สงบสิว' }, forSkinTypes: ['지성', '복합성'], purpose: '피부 보호' },
+      { name: 'BHA (살리실산)', nameEn: 'BHA (Salicylic Acid)', effect: { ko: '모공 속 노폐물 제거, 각질 케어', en: 'Unclogs pores, exfoliates', th: 'ทำความสะอาดรูขุมขน' }, forSkinTypes: ['지성', '복합성', '수부지'], purpose: '각질 제거' },
+      { name: '글리세린', nameEn: 'Glycerin', effect: { ko: '세안 후 수분 보충', en: 'Hydrates after cleansing', th: 'เติมน้ำหลังล้างหน้า' }, forSkinTypes: ['건성', '수부지'], purpose: '피부 보습' },
+    ],
+    purposeBreakdown: [
+      { purpose: '피부 보호', purposeEn: 'Protection', count: 8 },
+      { purpose: '각질 제거', purposeEn: 'Exfoliation', count: 6 },
+      { purpose: '피부 보습', purposeEn: 'Hydration', count: 4 },
+      { purpose: '수렴 진정', purposeEn: 'Soothing', count: 2 },
+      { purpose: '수분 증발 차단', purposeEn: 'Moisture Lock', count: 0 },
+    ],
+    skinTypeMatch: [
+      { skinType: '지성', good: 4, bad: 0 },
+      { skinType: '건성', good: 1, bad: 2 },
+      { skinType: '민감성', good: 0, bad: 2 },
+      { skinType: '수부지', good: 2, bad: 0 },
+      { skinType: '복합성', good: 3, bad: 0 },
+    ],
   }),
   stub({
     id: 'p8',
@@ -375,6 +535,25 @@ export const dummyProducts: Product[] = [
     categoryKey: 'serum',
     recommendedFor: ['복합성', '지성'],
     concerns: ['acne', 'soothing'],
+    keyIngredients: [
+      { name: '센텔라 아시아티카', nameEn: 'Centella Asiatica', effect: { ko: '진정·재생, 트러블 흔적 케어', en: 'Soothes, repairs, fades marks', th: 'สงบผิว ฟื้นฟู ลดรอย' }, forSkinTypes: ['민감성', '복합성', '지성'], purpose: '수렴 진정' },
+      { name: '마데카소사이드', nameEn: 'Madecassoside', effect: { ko: '피부 재생, 상처 회복 촉진', en: 'Promotes skin regeneration', th: 'ส่งเสริมการฟื้นฟูผิว' }, forSkinTypes: ['민감성', '복합성'], purpose: '수렴 진정' },
+      { name: '아시아틱산', nameEn: 'Asiatic Acid', effect: { ko: '콜라겐 합성 촉진, 탄력 개선', en: 'Boosts collagen synthesis', th: 'กระตุ้นการสร้างคอลลาเจน' }, forSkinTypes: ['복합성', '건성'], purpose: '피부 보호' },
+    ],
+    purposeBreakdown: [
+      { purpose: '수렴 진정', purposeEn: 'Soothing', count: 18 },
+      { purpose: '피부 보호', purposeEn: 'Protection', count: 6 },
+      { purpose: '피부 보습', purposeEn: 'Hydration', count: 4 },
+      { purpose: '각질 제거', purposeEn: 'Exfoliation', count: 0 },
+      { purpose: '수분 증발 차단', purposeEn: 'Moisture Lock', count: 0 },
+    ],
+    skinTypeMatch: [
+      { skinType: '지성', good: 3, bad: 0 },
+      { skinType: '건성', good: 1, bad: 0 },
+      { skinType: '민감성', good: 4, bad: 0 },
+      { skinType: '수부지', good: 2, bad: 0 },
+      { skinType: '복합성', good: 3, bad: 0 },
+    ],
   }),
   stub({
     id: 'p9',

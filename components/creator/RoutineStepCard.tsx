@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, Heart, ShoppingBag } from 'lucide-react';
 import { Product } from '@/data/mock';
 import StockBadge from '@/components/product/StockBadge';
+import PriceTag from '@/components/common/PriceTag';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function RoutineStepCard({
@@ -91,20 +92,13 @@ export default function RoutineStepCard({
                     <StockBadge stockLeft={product.stockLeft} />
                   </div>
                 </div>
-                <div className="flex items-baseline gap-1.5 mt-1">
-                  {product.discount > 0 && (
-                    <>
-                      <span className="text-brand-coral text-[14px] font-extrabold">
-                        {product.discount}%
-                      </span>
-                      <span className="text-text-light text-[11px] line-through">
-                        ${product.price.toLocaleString()}
-                      </span>
-                    </>
-                  )}
-                  <span className="text-text-black text-[15px] font-extrabold">
-                    ${product.salePrice.toLocaleString()}
-                  </span>
+                <div className="mt-1">
+                  <PriceTag
+                    price={product.price}
+                    salePrice={product.salePrice}
+                    discount={product.discount}
+                    size="md"
+                  />
                 </div>
               </div>
             </div>
@@ -142,7 +136,7 @@ export default function RoutineStepCard({
                 onClick={(e) => {
                   e.stopPropagation();
                   addToCart([product.id]);
-                  router.push('/cart');
+                  router.push('/bag');
                 }}
                 className="flex-1 h-10 rounded-xl bg-brand-mint text-white text-[12.5px] font-extrabold"
               >

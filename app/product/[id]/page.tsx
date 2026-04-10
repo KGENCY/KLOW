@@ -1,23 +1,26 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronLeft,
   Heart,
   Share2,
   Star,
-  Users,
-  Flame,
   Play,
-  ChevronRight,
   Sparkles,
   ShoppingBag,
+  Droplets,
+  ShieldCheck,
+  Leaf,
+  Wind,
+  Zap,
 } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import ProductGallery from '@/components/product/ProductGallery';
+import BenefitTags from '@/components/product/BenefitTags';
+import MatchCard from '@/components/product/MatchCard';
 import ReviewCard from '@/components/product/ReviewCard';
 import ReviewFilter from '@/components/product/ReviewFilter';
 import VideoClipModal from '@/components/product/VideoClipModal';
@@ -26,19 +29,19 @@ import SkinCard from '@/components/common/SkinCard';
 import {
   getProductById,
   getReviewsByProduct,
-  getCreatorByProduct,
   getVideosByProduct,
   getCelebsCountByProduct,
 } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
-import { useT, type Translatable, SKIN_TYPE_NAME } from '@/lib/i18n';
+import { useT, type Translatable } from '@/lib/i18n';
+import PriceTag from '@/components/common/PriceTag';
 
-const TAB_KEYS = ['details', 'ingredients', 'howto'] as const;
+const TAB_KEYS = ['ingredients', 'howto', 'reviews'] as const;
 type Tab = (typeof TAB_KEYS)[number];
 const TAB_LABELS: Record<Tab, Translatable> = {
-  details: { ko: '상세 정보', en: 'Details', th: 'รายละเอียด' },
-  ingredients: { ko: '성분', en: 'Ingredients', th: 'ส่วนผสม' },
+  ingredients: { ko: '주요 성분', en: 'Key Ingredients', th: 'ส่วนผสมหลัก' },
   howto: { ko: '사용법', en: 'How to use', th: 'วิธีใช้' },
+  reviews: { ko: '리뷰', en: 'Reviews', th: 'รีวิว' },
 };
 
 export default function ProductDetail() {
@@ -50,19 +53,14 @@ export default function ProductDetail() {
   const wishlist = useAppStore((s) => s.wishlist);
   const toggleWishlist = useAppStore((s) => s.toggleWishlist);
   const addToCart = useAppStore((s) => s.addToCart);
-  const skinType = useAppStore((s) => s.skinType);
 
-  const [tab, setTab] = useState<Tab>('details');
+  const [tab, setTab] = useState<Tab>('ingredients');
   const [skinFilter, setSkinFilter] = useState('전체');
   const [clipOpen, setClipOpen] = useState(false);
   const [toast, setToast] = useState(false);
 
   const reviews = useMemo(
     () => (product ? getReviewsByProduct(product.id) : []),
-    [product],
-  );
-  const creator = useMemo(
-    () => (product ? getCreatorByProduct(product.id) : undefined),
     [product],
   );
   const productVideos = useMemo(
@@ -73,59 +71,6 @@ export default function ProductDetail() {
     () => (product ? getCelebsCountByProduct(product.id) : 0),
     [product],
   );
-
-  // Match score: base 3 stars + 1 if skin type matches recommendedFor + 1 for high rating
-  const matchScore = useMemo<{
-    stars: number;
-    label: string;
-    isMatch: boolean;
-    isMismatch: boolean;
-  }>(() => {
-    if (!product)
-      return { stars: 0, label: '', isMatch: false, isMismatch: false };
-    let s = 3;
-    const isMatch =
-      !!skinType && !!product.recommendedFor?.includes(skinType);
-    const isMismatch =
-      !!skinType &&
-      !!product.recommendedFor &&
-      !product.recommendedFor.includes(skinType);
-    if (isMatch) s += 1;
-    if (product.rating >= 4.7) s += 1;
-    const skinName = skinType
-      ? SKIN_TYPE_NAME[skinType]
-        ? t(SKIN_TYPE_NAME[skinType])
-        : skinType
-      : '';
-    return {
-      stars: Math.min(5, s),
-      label: !skinType
-        ? t({
-            ko: '진단 후 매칭 점수가 나와요',
-            en: 'Take the quiz to see your match',
-            th: 'ทำแบบทดสอบเพื่อดูคะแนนความเข้ากัน',
-          })
-        : isMatch
-          ? t({
-              ko: `${skinName}에 잘 맞아요`,
-              en: `Great for ${skinName.toLowerCase()} skin`,
-              th: `เหมาะกับผิว${skinName}`,
-            })
-          : isMismatch
-            ? t({
-                ko: `${skinName}에는 추천하지 않아요`,
-                en: `Not recommended for ${skinName.toLowerCase()} skin`,
-                th: `ไม่แนะนำสำหรับผิว${skinName}`,
-              })
-            : t({
-                ko: `${skinName}에 무난해요`,
-                en: `Fine for ${skinName.toLowerCase()} skin`,
-                th: `ใช้ได้กับผิว${skinName}`,
-              }),
-      isMatch,
-      isMismatch,
-    };
-  }, [product, skinType, t]);
 
   if (!product) {
     return (
@@ -149,14 +94,14 @@ export default function ProductDetail() {
       : reviews.filter((r) => r.userSkinType === skinFilter);
 
   const handleAdd = () => {
-    addToCart([product.id], creator?.id);
+    addToCart([product.id]);
     setToast(true);
     setTimeout(() => setToast(false), 1800);
   };
 
   const handleBuyNow = () => {
-    addToCart([product.id], creator?.id);
-    router.push('/cart');
+    addToCart([product.id]);
+    router.push('/bag');
   };
 
   return (
@@ -222,23 +167,22 @@ export default function ProductDetail() {
 
       {/* Title */}
       <section className="px-5 pt-5">
-        <p className="text-[11px] text-text-light font-bold uppercase tracking-wide">
+        <p className="text-[11px] text-text-gray font-medium tracking-wide">
           {product.brand} · {product.category}
         </p>
-        <h1 className="text-[20px] font-extrabold tracking-tight text-text-black mt-1 leading-snug">
+        <h1 className="text-[18px] font-bold text-text-black mt-1 leading-snug">
           {product.name}
         </h1>
-        <div className="flex items-center gap-3 mt-2 text-[12px] text-text-gray">
+        <div className="flex items-center gap-2.5 mt-2.5 text-[12px] text-text-gray">
           <span className="inline-flex items-center gap-1">
-            <Star size={12} className="fill-brand-mint text-brand-mint" />
-            <span className="font-bold text-text-black">
+            <Star size={11} className="fill-brand-mint text-brand-mint" />
+            <span className="font-semibold text-text-black">
               {product.rating.toFixed(1)}
             </span>
-            ({product.reviewCount.toLocaleString()})
+            <span className="text-text-light">({product.reviewCount.toLocaleString()})</span>
           </span>
-          <span>·</span>
-          <span>
-            🛒{' '}
+          <span className="text-text-light/40">·</span>
+          <span className="text-text-light">
             {t({
               ko: `${product.totalSold.toLocaleString()}개 판매`,
               en: `${product.totalSold.toLocaleString()} sold`,
@@ -248,63 +192,12 @@ export default function ProductDetail() {
         </div>
       </section>
 
-      {/* ── Match score ───────────────────────────────────── */}
-      <section className="px-5 mt-3">
-        <div
-          className={`rounded-2xl p-3 flex items-center gap-3 ${
-            matchScore.isMismatch
-              ? 'bg-brand-coral/10'
-              : matchScore.isMatch
-                ? 'bg-brand-mintBg'
-                : 'bg-surface-gray'
-          }`}
-        >
-          <div className="flex">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                size={14}
-                className={
-                  i < matchScore.stars
-                    ? matchScore.isMismatch
-                      ? 'fill-brand-coral text-brand-coral'
-                      : 'fill-brand-mint text-brand-mint'
-                    : 'text-text-light/40'
-                }
-              />
-            ))}
-          </div>
-          <p className="text-[12px] font-bold text-text-black flex-1">
-            {t({
-              ko: '이 제품, 당신의 피부에 ',
-              en: 'For your skin, this is ',
-              th: 'สำหรับผิวคุณ ',
-            })}
-            <span
-              className={
-                matchScore.isMismatch ? 'text-brand-coral' : 'text-brand-mint'
-              }
-            >
-              {matchScore.label}
-            </span>
-          </p>
-          {!skinType && (
-            <button
-              onClick={() => router.push('/test')}
-              className="text-[11px] font-extrabold text-brand-mint flex items-center gap-0.5"
-            >
-              {t({ ko: '진단', en: 'Quiz', th: 'ทดสอบ' })}{' '}
-              <ChevronRight size={11} />
-            </button>
-          )}
-        </div>
-      </section>
 
       {/* ── 셀럽 영상 갤러리 (상품 상세 = 영상이 먼저) ──────── */}
       {productVideos.length > 0 && (
         <section className="mt-5">
           <div className="flex items-end justify-between px-5 mb-3">
-            <h3 className="text-[15px] font-extrabold text-text-black tracking-tight">
+            <h3 className="text-[14px] font-bold text-text-black">
               {t({
                 ko: '이 제품을 쓴 셀럽 영상',
                 en: 'Creators using this product',
@@ -333,211 +226,230 @@ export default function ProductDetail() {
 
       {/* Price */}
       <section className="px-5">
-        <div className="flex items-baseline gap-2">
-          <span className="text-[26px] font-extrabold tracking-tight text-text-black">
-            ${product.salePrice.toLocaleString()}
-          </span>
-          <span className="text-[12px] text-text-gray">/ {product.volume}</span>
-        </div>
-        <p className="text-[12px] text-text-gray mt-1">
+        <PriceTag
+          price={product.price}
+          salePrice={product.salePrice}
+          discount={product.discount}
+          size="lg"
+          animate
+          label={product.discount >= 30 ? 'KLOW DEAL' : product.isHero ? 'CREATOR PICK' : undefined}
+        />
+        <span className="text-[12px] text-[#9CA3AF] ml-0.5">/ {product.volume}</span>
+        <p className="text-[11px] text-text-light mt-1">
           {t({
-            ko: '정가 · 시그니처 키트 포함',
-            en: 'List price · signature kit included',
-            th: 'ราคาเต็ม · รวมเซ็ตซิกเนเจอร์',
+            ko: '시그니처 키트 포함',
+            en: 'Signature kit included',
+            th: 'รวมเซ็ตซิกเนเจอร์',
           })}
         </p>
       </section>
 
-      {/* FOMO */}
-      <section className="px-5 mt-4 space-y-2">
-        <div className="bg-brand-mintBg rounded-2xl px-4 py-3 flex items-center gap-2">
-          <Users size={14} className="text-brand-mint" />
-          <p className="text-[12px] text-text-black font-semibold">
-            {t({
-              ko: '지금 ',
-              en: '',
-              th: 'ขณะนี้ ',
-            })}
-            <span className="text-brand-mint font-extrabold">
-              {t({
-                ko: `${product.viewersNow}명`,
-                en: `${product.viewersNow} people`,
-                th: `${product.viewersNow} คน`,
-              })}
-            </span>
-            {t({
-              ko: '이 이 상품을 보고 있어요',
-              en: ' are viewing this right now',
-              th: ' กำลังดูสินค้านี้',
-            })}
-          </p>
-        </div>
-        <div className="bg-brand-coral/10 rounded-2xl px-4 py-3 flex items-center gap-2">
-          <Flame size={14} className="text-brand-coral" />
-          <p className="text-[12px] text-text-black font-semibold">
-            {t({ ko: '남은 재고 ', en: 'Only ', th: 'เหลือ ' })}
-            <span className="text-brand-coral font-extrabold">
-              {t({
-                ko: `${product.stockLeft}개`,
-                en: `${product.stockLeft} left`,
-                th: `${product.stockLeft} ชิ้น`,
-              })}
-            </span>
-          </p>
-        </div>
-      </section>
-
-      {/* Creator block */}
-      {creator && (
-        <section className="px-5 mt-6">
-          <p className="text-[11px] font-extrabold text-brand-mint tracking-wider mb-2">
-            📹{' '}
-            {t({
-              ko: '이 제품을 쓰는 크리에이터',
-              en: 'Creator using this',
-              th: 'ครีเอเตอร์ที่ใช้สินค้านี้',
-            })}
-          </p>
-          <button
-            onClick={() => router.push(`/creator/${creator.id}`)}
-            className="w-full bg-surface-gray rounded-2xl p-4 flex items-center gap-3 text-left"
-          >
-            <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-              <Image
-                src={creator.profileImage}
-                alt={creator.name}
-                fill
-                className="object-cover"
-                sizes="48px"
-              />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[13px] font-bold text-text-black">
-                {t({
-                  ko: `${creator.name}의 루틴에서 사용`,
-                  en: `Used in ${creator.name}'s routine`,
-                  th: `ใช้ในรูทีนของ ${creator.name}`,
-                })}
-              </p>
-              <p className="text-[11px] text-text-gray mt-0.5 line-clamp-1">
-                {creator.routineTitle}
-              </p>
-            </div>
-            <ChevronRight size={18} className="text-text-light" />
-          </button>
-
-          <div className="mt-3 bg-brand-mintBg rounded-2xl p-4 relative">
-            <div className="absolute -top-1.5 left-6 w-3 h-3 bg-brand-mintBg rotate-45" />
-            <p className="text-[11px] font-extrabold text-brand-mint mb-1">
-              💬{' '}
-              {t({
-                ko: '크리에이터 한마디',
-                en: 'A note from the creator',
-                th: 'ข้อความจากครีเอเตอร์',
-              })}
-            </p>
-            <p className="text-[13px] text-text-black leading-relaxed">
-              “{product.tip}”
-            </p>
-          </div>
+      {/* ── Benefit Tags ──────────────────────────────────── */}
+      {product.purposeBreakdown && (
+        <section className="px-5 mt-5">
+          <BenefitTags data={product.purposeBreakdown} />
         </section>
       )}
 
-      {/* Tabs */}
-      <section className="px-5 mt-8">
-        <div className="flex gap-1 border-b border-surface-line">
+      {/* ── Match Card ───────────────────────────────────── */}
+      <section className="px-5 mt-4">
+        <MatchCard
+          recommendedFor={product.recommendedFor}
+          skinTypeMatch={product.skinTypeMatch}
+          keyIngredients={product.keyIngredients}
+          purposeBreakdown={product.purposeBreakdown}
+          rating={product.rating}
+        />
+      </section>
+
+
+      {/* Tabs: 성분 · 사용법 · 리뷰 */}
+      <section className="mt-8">
+        <div className="flex border-b border-surface-line mx-5">
           {TAB_KEYS.map((key) => (
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`flex-1 py-3 text-[13px] font-bold transition-colors relative ${
+              className={`flex-1 py-2.5 text-[13px] font-semibold transition-colors relative ${
                 tab === key ? 'text-text-black' : 'text-text-light'
               }`}
             >
               {t(TAB_LABELS[key])}
+              {key === 'reviews' && (
+                <span className="ml-1 text-[11px] text-text-light font-normal">
+                  {product.reviewCount.toLocaleString()}
+                </span>
+              )}
               {tab === key && (
                 <motion.div
                   layoutId="pdp-tab"
-                  className="absolute bottom-0 inset-x-0 h-[2px] bg-brand-mint"
+                  className="absolute bottom-0 inset-x-0 h-[2px] bg-brand-mint rounded-full"
                 />
               )}
             </button>
           ))}
         </div>
 
-        <div className="pt-5 text-[13px] text-text-black leading-relaxed">
-          {tab === 'details' && (
-            <div className="space-y-4">
-              {product.detailImages.slice(1).map((img, i) => (
-                <div
-                  key={i}
-                  className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-surface-gray"
-                >
-                  <Image
-                    src={img}
-                    alt={`detail ${i + 1}`}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 480px) 100vw, 480px"
-                  />
+        <div className="px-5 pt-5 pb-4">
+          {/* ── 주요 성분 탭 ── */}
+          {tab === 'ingredients' && (
+            <div className="space-y-3">
+              {product.keyIngredients && product.keyIngredients.length > 0 && (
+                <div className="space-y-3">
+                  {product.keyIngredients.slice(0, 4).map((ing, i) => (
+                    <div
+                      key={i}
+                      className="rounded-2xl bg-surface-base border border-surface-line/60 p-4"
+                    >
+                      <div className="flex items-center gap-2.5 mb-2">
+                        <div className="w-9 h-9 rounded-xl bg-brand-mint/10 flex items-center justify-center flex-shrink-0">
+                          {ing.purpose === '피부 보습' ? <Droplets size={18} className="text-brand-mint" strokeWidth={2} /> :
+                           ing.purpose === '피부 보호' ? <ShieldCheck size={18} className="text-brand-mint" strokeWidth={2} /> :
+                           ing.purpose === '수렴 진정' ? <Leaf size={18} className="text-brand-mint" strokeWidth={2} /> :
+                           ing.purpose === '각질 제거' ? <Wind size={18} className="text-brand-mint" strokeWidth={2} /> :
+                           <Zap size={18} className="text-brand-mint" strokeWidth={2} />}
+                        </div>
+                        <p className="text-[17px] font-extrabold text-text-black tracking-tight">
+                          {ing.nameEn}
+                        </p>
+                      </div>
+
+                      <p className="text-[14px] text-text-gray leading-relaxed">
+                        {t(ing.effect)}
+                      </p>
+
+                      {ing.forSkinTypes.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-3">
+                          {ing.forSkinTypes.map((st) => (
+                            <span
+                              key={st}
+                              className="px-2.5 py-1 rounded-full bg-brand-mint/8 text-[12px] font-semibold text-brand-mint border border-brand-mint/15"
+                            >
+                              {t({
+                                ko: st,
+                                en: ({ '건성': 'Dry', '지성': 'Oily', '복합성': 'Combo', '민감성': 'Sensitive', '수부지': 'Dehydrated' } as Record<string, string>)[st] ?? st,
+                                th: st,
+                              })}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              ))}
-              <p className="text-text-gray">
-                {t({
-                  ko: `${product.brand}의 시그니처 라인. 매일의 루틴에 자연스럽게 녹아드는 구성으로, 결과 톤을 함께 다듬어 줍니다.`,
-                  en: `${product.brand}'s signature line. Designed to slip into your daily routine and refine texture and tone over time.`,
-                  th: `ไลน์ซิกเนเจอร์ของ ${product.brand} ออกแบบมาให้เข้ากับรูทีนประจำวันของคุณ ปรับปรุงพื้นผิวและสีผิวอย่างค่อยเป็นค่อยไป`,
-                })}
-              </p>
+              )}
+
+              {/* 전성분 접이식 */}
+              <details className="group mt-2">
+                <summary className="text-[12px] text-text-light font-medium cursor-pointer py-2 flex items-center gap-1">
+                  {t({
+                    ko: '전 성분 보기',
+                    en: 'View all ingredients',
+                    th: 'ดูส่วนผสมทั้งหมด',
+                  })}
+                  <span className="text-[10px] transition-transform group-open:rotate-180">▼</span>
+                </summary>
+                <p className="text-[11px] text-text-light leading-relaxed pt-1">
+                  {product.ingredients}
+                </p>
+              </details>
             </div>
           )}
-          {tab === 'ingredients' && <p>{product.ingredients}</p>}
-          {tab === 'howto' && <p>{product.howToUse}</p>}
-        </div>
-      </section>
 
-      {/* Reviews */}
-      <section className="px-5 mt-10">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-[16px] font-extrabold text-text-black">
-            {t({ ko: '리뷰', en: 'Reviews', th: 'รีวิว' })} (
-            {product.reviewCount.toLocaleString()})
-          </h3>
-          <div className="flex items-center gap-1 text-[13px]">
-            <Star size={14} className="fill-brand-mint text-brand-mint" />
-            <span className="font-bold text-text-black">
-              {product.rating.toFixed(1)}
-            </span>
-          </div>
-        </div>
+          {/* ── 사용법 탭 ── */}
+          {tab === 'howto' && (
+            <div className="space-y-4">
+              {/* 스텝별 사용법 */}
+              {product.howToUse.split('. ').filter(Boolean).map((step, i, arr) => {
+                const cleanStep = step.replace(/\.$/, '').trim();
+                if (!cleanStep) return null;
+                return (
+                  <div key={i} className="flex gap-3.5">
+                    {/* 스텝 넘버 + 커넥터 라인 */}
+                    <div className="flex flex-col items-center">
+                      <div className="w-7 h-7 rounded-full bg-brand-mint flex items-center justify-center flex-shrink-0">
+                        <span className="text-[12px] font-extrabold text-white">
+                          {i + 1}
+                        </span>
+                      </div>
+                      {i < arr.filter(s => s.replace(/\.$/, '').trim()).length - 1 && (
+                        <div className="w-[1.5px] flex-1 bg-brand-mint/20 mt-1.5" />
+                      )}
+                    </div>
 
-        <ReviewFilter active={skinFilter} onChange={setSkinFilter} />
-
-        <div className="mt-3">
-          {filteredReviews.length === 0 ? (
-            <p className="py-6 text-center text-[13px] text-text-light">
-              {t({
-                ko: '해당 피부타입 리뷰가 아직 없어요.',
-                en: 'No reviews yet for this skin type.',
-                th: 'ยังไม่มีรีวิวสำหรับผิวประเภทนี้',
+                    {/* 스텝 내용 */}
+                    <div className="flex-1 pb-4">
+                      <p className="text-[13px] font-medium text-text-black leading-relaxed pt-0.5">
+                        {cleanStep}.
+                      </p>
+                    </div>
+                  </div>
+                );
               })}
-            </p>
-          ) : (
-            filteredReviews
-              .slice(0, 5)
-              .map((r) => <ReviewCard key={r.id} review={r} />)
+
+              {/* 추가 팁 */}
+              {product.step && (
+                <div className="rounded-2xl bg-brand-mint/5 border border-brand-mint/15 px-4 py-3.5 mt-2">
+                  <p className="text-[12px] font-semibold text-brand-mint mb-1">
+                    {t({ ko: '💡 KLOW Tip', en: '💡 KLOW Tip', th: '💡 KLOW Tip' })}
+                  </p>
+                  <p className="text-[12px] text-text-gray leading-relaxed">
+                    {t({
+                      ko: `${product.category} 단계에서 사용하면 가장 효과적이에요.${product.recommendedFor ? ` ${product.recommendedFor.join(', ')} 피부에 특히 추천!` : ''}`,
+                      en: `Best used during the ${product.category} step.${product.recommendedFor ? ` Especially recommended for ${product.recommendedFor.map(s => ({ '건성': 'dry', '지성': 'oily', '복합성': 'combo', '민감성': 'sensitive', '수부지': 'dehydrated' } as Record<string, string>)[s] ?? s).join(', ')} skin!` : ''}`,
+                      th: `ใช้ในขั้นตอน ${product.category} จะได้ผลดีที่สุด`,
+                    })}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── 리뷰 탭 ── */}
+          {tab === 'reviews' && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-1.5">
+                  <Star size={13} className="fill-brand-mint text-brand-mint" />
+                  <span className="text-[14px] font-semibold text-text-black">
+                    {product.rating.toFixed(1)}
+                  </span>
+                  <span className="text-[12px] text-text-light">
+                    ({product.reviewCount.toLocaleString()})
+                  </span>
+                </div>
+              </div>
+
+              <ReviewFilter active={skinFilter} onChange={setSkinFilter} />
+
+              <div className="mt-3">
+                {filteredReviews.length === 0 ? (
+                  <p className="py-8 text-center text-[13px] text-text-light">
+                    {t({
+                      ko: '해당 피부타입 리뷰가 아직 없어요.',
+                      en: 'No reviews yet for this skin type.',
+                      th: 'ยังไม่มีรีวิวสำหรับผิวประเภทนี้',
+                    })}
+                  </p>
+                ) : (
+                  filteredReviews
+                    .slice(0, 5)
+                    .map((r) => <ReviewCard key={r.id} review={r} />)
+                )}
+              </div>
+
+              {filteredReviews.length > 5 && (
+                <button className="w-full mt-3 py-2.5 rounded-full border border-surface-line text-[12px] font-semibold text-text-gray">
+                  {t({
+                    ko: '리뷰 더보기',
+                    en: 'See more reviews',
+                    th: 'ดูรีวิวเพิ่มเติม',
+                  })}
+                </button>
+              )}
+            </div>
           )}
         </div>
-
-        {filteredReviews.length > 5 && (
-          <button className="w-full mt-3 py-3 rounded-full border border-surface-line text-[13px] font-bold text-text-black">
-            {t({
-              ko: '리뷰 전체 보기 →',
-              en: 'See all reviews →',
-              th: 'ดูรีวิวทั้งหมด →',
-            })}
-          </button>
-        )}
       </section>
 
       {/* Sticky bottom bar */}

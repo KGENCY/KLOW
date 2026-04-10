@@ -17,6 +17,7 @@ import { useT, SKIN_TYPE_NAME, type Translatable } from '@/lib/i18n';
 
 import MatchGauge from './MatchGauge';
 import AddToTrayButton from './AddToTrayButton';
+import PriceTag from '@/components/common/PriceTag';
 
 // Layer 2 — Today's Prescription
 //
@@ -187,10 +188,13 @@ export default function TodayPrescription() {
                 <MatchGauge score={p._score} />
               </div>
 
-              <div className="flex items-center justify-between mt-2 mb-2">
-                <span className="text-[13px] font-extrabold text-text-black">
-                  ${p.salePrice}
-                </span>
+              <div className="mt-2 mb-2">
+                <PriceTag
+                  price={p.price}
+                  salePrice={p.salePrice}
+                  discount={p.discount}
+                  size="xs"
+                />
               </div>
 
               <AddToTrayButton slot={s.slot} productId={p.id} size="md" />

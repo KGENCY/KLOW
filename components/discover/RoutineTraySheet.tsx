@@ -15,6 +15,7 @@ import {
 import { getProductById } from '@/data/mock';
 import { summarizeBundle } from '@/lib/bundleDiscount';
 import { useT, type Translatable } from '@/lib/i18n';
+import PriceTag from '@/components/common/PriceTag';
 
 const SLOT_LABELS: Record<RoutineSlot, Translatable> = {
   cleanse: { ko: '클렌저', en: 'Cleanse', th: 'คลีนเซอร์' },
@@ -67,7 +68,7 @@ export default function RoutineTraySheet({
     if (ordered.length === 0) return;
     addToCart(ordered.map((it) => it.productId));
     onClose();
-    router.push('/cart');
+    router.push('/bag');
   };
 
   return (
@@ -162,9 +163,14 @@ export default function RoutineTraySheet({
                           <p className="text-[12.5px] font-semibold text-text-black line-clamp-1 leading-snug">
                             {product.name}
                           </p>
-                          <p className="text-[12px] font-extrabold text-text-black mt-0.5">
-                            ${product.salePrice.toLocaleString()}
-                          </p>
+                          <div className="mt-0.5">
+                            <PriceTag
+                              price={product.price}
+                              salePrice={product.salePrice}
+                              discount={product.discount}
+                              size="xs"
+                            />
+                          </div>
                         </div>
                         <button
                           aria-label="Remove"

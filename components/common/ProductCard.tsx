@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { Product } from '@/data/mock';
+import PriceTag from './PriceTag';
 
 export default function ProductCard({ product }: { product: Product }) {
   return (
@@ -22,15 +23,13 @@ export default function ProductCard({ product }: { product: Product }) {
         <p className="text-[14px] text-text-black font-medium leading-snug truncate">
           {product.name}
         </p>
-        <div className="flex items-center gap-1.5 mt-1">
-          {product.discount > 0 && (
-            <span className="text-brand-coral text-[13px] font-bold">
-              {product.discount}%
-            </span>
-          )}
-          <span className="text-text-black text-[14px] font-bold">
-            ${product.salePrice.toLocaleString()}
-          </span>
+        <div className="mt-1">
+          <PriceTag
+            price={product.price}
+            salePrice={product.salePrice}
+            discount={product.discount}
+            size="sm"
+          />
         </div>
       </div>
     </div>

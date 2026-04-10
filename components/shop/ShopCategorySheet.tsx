@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { products } from '@/data/mock';
 import { useT, useTKo, type Translatable } from '@/lib/i18n';
+import PriceTag from '@/components/common/PriceTag';
 
 const KNOWN_KEYS = ['cleanser', 'toner', 'serum', 'cream', 'mist', 'suncream', 'mask'];
 
@@ -245,11 +246,6 @@ export default function ShopCategorySheet({
                                   sizes="(max-width: 480px) 40vw, 200px"
                                   className="object-contain p-3"
                                 />
-                                {(p.discount ?? 0) > 0 && (
-                                  <div className="absolute top-2 left-2 bg-brand-coral text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                                    -{p.discount}%
-                                  </div>
-                                )}
                               </div>
                               <div className="px-2.5 pt-2 pb-3">
                                 <p className="text-[10px] text-text-light line-clamp-1">
@@ -258,9 +254,14 @@ export default function ShopCategorySheet({
                                 <p className="text-[12px] font-semibold text-text-black line-clamp-2 leading-snug min-h-[30px]">
                                   {p.name}
                                 </p>
-                                <p className="text-[12.5px] font-extrabold text-text-black mt-1">
-                                  ${p.salePrice.toLocaleString()}
-                                </p>
+                                <div className="mt-1">
+                                  <PriceTag
+                                    price={p.price}
+                                    salePrice={p.salePrice}
+                                    discount={p.discount ?? 0}
+                                    size="xs"
+                                  />
+                                </div>
                                 {reasons.length > 0 && (
                                   <div className="flex flex-wrap gap-1 mt-1.5">
                                     {reasons.map((r, idx) => (

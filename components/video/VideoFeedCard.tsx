@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   Heart,
-  MessageCircle,
   Share2,
   ShoppingBag,
   Play,
@@ -87,12 +86,7 @@ export default function VideoFeedCard({
           <Volume2 size={16} className="text-white" />
         )}
       </button>
-      <div className="absolute top-5 left-5 z-10 bg-white/15 backdrop-blur rounded-full px-2.5 py-1 flex items-center gap-1">
-        <Play size={9} className="text-white" fill="currentColor" />
-        <span className="text-[10px] font-extrabold text-white">
-          {video.durationSec}s
-        </span>
-      </div>
+
 
       {/* Right action rail */}
       <div className="absolute right-3 bottom-36 z-10 flex flex-col items-center gap-4">
@@ -138,10 +132,6 @@ export default function VideoFeedCard({
           <span className="text-[11px] font-bold text-white">
             {(video.likes + (liked ? 1 : 0)).toLocaleString()}
           </span>
-        </button>
-        <button className="flex flex-col items-center gap-1" aria-label="댓글">
-          <MessageCircle size={28} className="text-white" strokeWidth={2} />
-          <span className="text-[11px] font-bold text-white">댓글</span>
         </button>
         <button className="flex flex-col items-center gap-1" aria-label="공유">
           <Share2 size={26} className="text-white" strokeWidth={2} />
@@ -193,10 +183,7 @@ export default function VideoFeedCard({
                     <span className="text-[11px] font-bold text-text-black truncate">
                       {p.brand}
                     </span>
-                    <span className="text-[11px] font-extrabold text-brand-mint flex items-center gap-0.5">
-                      <ShoppingBag size={10} />
-                      ${p.salePrice.toLocaleString()}
-                    </span>
+                    <ShoppingBag size={10} className="text-brand-mint shrink-0" />
                   </div>
                 </motion.div>
               </Link>

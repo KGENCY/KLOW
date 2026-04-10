@@ -16,6 +16,7 @@ import { getSkinProfile, type SkinTypeProfile } from '@/data/skinTypes';
 import { useAppStore } from '@/store/useAppStore';
 import SkinCard from '@/components/common/SkinCard';
 import { useT, SKIN_TYPE_NAME, type Translatable } from '@/lib/i18n';
+import PriceTag from '@/components/common/PriceTag';
 
 // ── Personalization helpers ────────────────────────────────
 const concernExpansion: Record<string, string[]> = {
@@ -110,22 +111,15 @@ function buildReason(
 
 // ── PriceLine — 카드 하단 가격 (할인 시 원가 + 할인율) ──
 function PriceLine({ p }: { p: Product }) {
-  const hasDiscount = (p.discount ?? 0) > 0 && p.salePrice < p.price;
   return (
-    <div className="flex items-baseline gap-1 mt-1">
-      {hasDiscount && (
-        <span className="text-[11px] font-extrabold text-brand-coral">
-          {p.discount}%
-        </span>
-      )}
-      <span className="text-[12.5px] font-extrabold text-text-black">
-        ${p.salePrice.toLocaleString()}
-      </span>
-      {hasDiscount && (
-        <span className="text-[10px] text-text-light line-through">
-          ${p.price.toLocaleString()}
-        </span>
-      )}
+    <div className="mt-1">
+      <PriceTag
+        price={p.price}
+        salePrice={p.salePrice}
+        discount={p.discount ?? 0}
+        size="xs"
+        animate
+      />
     </div>
   );
 }
