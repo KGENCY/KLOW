@@ -71,7 +71,7 @@ export default function MatchCard({
         </p>
         <button
           onClick={() => router.push('/test')}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-brand-mint text-white text-[13px] font-bold"
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full klow-gradient text-white text-[13px] font-bold"
         >
           {t({ ko: '피부 진단 받기', en: 'Take the quiz', th: 'ทำแบบทดสอบ' })}
           <ChevronRight size={15} />

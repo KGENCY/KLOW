@@ -3,11 +3,8 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
 
 import VideoFeedCard from '@/components/video/VideoFeedCard';
-import SkinCard from '@/components/common/SkinCard';
 import {
   videos as allVideos,
   getRecommendedVideos,
@@ -158,34 +155,11 @@ function HomeFeed() {
   return (
     <main className="fixed inset-x-0 top-0 bottom-[64px] max-w-[480px] mx-auto bg-black overflow-hidden">
       {/* ── Top bar: brand + tabs + skin card ────────────────── */}
-      <header className="absolute top-0 inset-x-0 z-30 pt-4 pb-2 bg-gradient-to-b from-black/70 via-black/30 to-transparent">
-        <div className="flex items-center justify-between px-4">
-          <Image
-            src="/KLOW 클로우 텍스트 로고 .png"
-            alt="KLOW"
-            width={80}
-            height={28}
-            className="brightness-0 invert"
-            priority
-          />
-          <SkinCard variant="dark" />
-        </div>
-
-        {/* Primary tab (추천) */}
-        <div className="mt-3 flex items-center justify-center">
-          <TabPill
-            label={t({ ko: '추천', en: 'For you', th: 'แนะนำ' })}
-            active={tab.kind === 'foryou' && highlightedTheme === null}
-            onClick={() => setTab({ kind: 'foryou' })}
-          />
-        </div>
-
-        {/* Theme strip — horizontally scrollable, larger pills.
-            The highlighted pill follows the currently visible video so
-            the user sees the #카테고리 update as the feed drifts. */}
+      <header className="absolute top-0 inset-x-0 z-30 pt-3 pb-2 bg-gradient-to-b from-black/70 via-black/30 to-transparent">
+        {/* Theme strip — horizontally scrollable keyword pills */}
         <div
           ref={themeStripRef}
-          className="mt-3 -mx-2 px-3 overflow-x-auto no-scrollbar"
+          className="mt-1 -mx-2 px-3 overflow-x-auto no-scrollbar"
         >
           <div className="flex gap-2 w-max mx-auto">
             {FEED_THEMES.map((theme) => {
@@ -240,34 +214,6 @@ function HomeFeed() {
   );
 }
 
-function TabPill({
-  label,
-  active,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button onClick={onClick} className="relative pb-1">
-      <span
-        className={`text-[14px] font-extrabold tracking-tight transition-colors ${
-          active ? 'text-white' : 'text-white/55'
-        }`}
-      >
-        {label}
-      </span>
-      {active && (
-        <motion.div
-          layoutId="home-tab"
-          className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-6 h-[2px] rounded-full bg-white"
-        />
-      )}
-    </button>
-  );
-}
-
 function EmptyTheme({ onReset }: { onReset: () => void }) {
   const t = useT();
   return (
@@ -297,7 +243,7 @@ function EmptyTheme({ onReset }: { onReset: () => void }) {
       </p>
       <button
         onClick={onReset}
-        className="mt-5 rounded-full bg-brand-mint text-white px-5 py-2.5 text-[13px] font-extrabold"
+        className="mt-5 rounded-full klow-gradient text-white px-5 py-2.5 text-[13px] font-extrabold"
       >
         {t({ ko: '추천 피드로', en: 'For You feed', th: 'ฟีดแนะนำ' })}
       </button>

@@ -27,7 +27,7 @@ export default function SkinCard({
         href="/test"
         className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 backdrop-blur ${
           variant === 'dark'
-            ? 'bg-brand-mint/95 text-white'
+            ? 'klow-gradient text-white'
             : 'bg-text-black text-white'
         }`}
       >
@@ -56,7 +56,7 @@ export default function SkinCard({
     >
       <div
         className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-extrabold ${
-          variant === 'dark' ? 'bg-white text-text-black' : 'bg-brand-mint text-white'
+          variant === 'dark' ? 'bg-white text-text-black' : 'klow-gradient text-white'
         }`}
       >
         ME

@@ -6,42 +6,11 @@ import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Check, Search, Sparkles, X } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
-import { useT, countryToLocale, type Translatable } from '@/lib/i18n';
+import { useT, countryToLocale } from '@/lib/i18n';
 import {
   COUNTRIES,
-  CONTINENT_ORDER,
-  type Continent,
   type Country,
 } from '@/data/countries';
-
-// Region tab key — 'all' is a synthetic tab that surfaces a curated
-// short-list of the highest-traffic markets BEFORE all the actual
-// continents, so most users never need to scroll the regional tabs
-// or search at all.
-type RegionTabKey = 'all' | Continent;
-
-// Curated "전체" tab contents (keep small — this is the default view).
-// Order is the user-facing display order, top-to-bottom in the grid.
-const MAJOR_COUNTRY_CODES = ['KR', 'US', 'TH', 'JP', 'CN', 'UZ'] as const;
-
-// Translated labels for the region tab strip. Includes 'all' as well
-// as every continent — replaces the Korean-only CONTINENT_LABEL when
-// rendering the tabs (the underlying continent type stays intact).
-const REGION_TAB_LABEL: Record<RegionTabKey, Translatable> = {
-  all: { ko: '전체', en: 'All', th: 'ทั้งหมด' },
-  asia: { ko: '아시아', en: 'Asia', th: 'เอเชีย' },
-  ca: {
-    ko: '중앙아시아 · 코카서스',
-    en: 'Central Asia',
-    th: 'เอเชียกลาง',
-  },
-  me: { ko: '중동', en: 'Middle East', th: 'ตะวันออกกลาง' },
-  eu: { ko: '유럽', en: 'Europe', th: 'ยุโรป' },
-  na: { ko: '북미', en: 'N. America', th: 'อเมริกาเหนือ' },
-  sa: { ko: '중남미', en: 'Latin America', th: 'ละตินอเมริกา' },
-  oc: { ko: '오세아니아', en: 'Oceania', th: 'โอเชียเนีย' },
-  af: { ko: '아프리카', en: 'Africa', th: 'แอฟริกา' },
-};
 import {
   products as MOCK_PRODUCTS,
   creators as MOCK_CREATORS,
@@ -285,6 +254,7 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
   const [skin, setSkin] = useState<string | null>(null);
   const [concern, setConcern] = useState<string | null>(null);
   const [committing, setCommitting] = useState(false);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // ── browser-locale auto-detect (꿀팁) ──
   const detectedCountry = useMemo<string | null>(() => {
@@ -310,66 +280,47 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
-  const canNext =
-    (stepIdx === 0 && !!country) ||
-    (stepIdx === 1 && !!skin) ||
-    (stepIdx === 2 && !!concern);
+  // Clean up advance timer on unmount
+  useEffect(() => {
+    return () => {
+      if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    };
+  }, []);
 
-  const next = () => {
-    if (!canNext) return;
-    // The instant a country is picked we flip the app's locale so
-    // every step from "skin type" onwards renders in the user's
-    // language. Country selection itself stays in Korean (the page
-    // they hit before they've told us what to use).
-    if (stepIdx === 0 && country) {
-      setLocale(countryToLocale(country));
-    }
-    if (stepIdx < 2) {
-      setStepIdx(stepIdx + 1);
-    } else {
-      setCommitting(true);
-      setOnboarding({
-        country: country!,
-        skinType: skin!,
-        concern: concern!,
-      });
-      // Map the chosen care concern → matching feed theme pill, then jump
-      // straight into the feed tab with that pill pre-selected.
-      const matched = FEED_THEMES.find((t) => t.concernId === concern);
-      const themeQuery = matched ? `?theme=${matched.id}` : '';
-      setTimeout(() => {
-        setCommitting(false);
-        onClose();
-        router.push(`/${themeQuery}`);
-      }, 1100);
-    }
+  // Toss-style: select → auto-advance after short delay
+  const confirmCountry = (code: string) => {
+    setCountry(code);
+    setLocale(countryToLocale(code));
+    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    advanceTimer.current = setTimeout(() => setStepIdx(1), 400);
   };
 
-  const ctaLabel =
-    stepIdx === 0
-      ? t({
-          ko: '이 지역으로 시작하기',
-          en: 'Start with this region',
-          th: 'เริ่มต้นในภูมิภาคนี้',
-        })
-      : stepIdx === 1
-        ? t({
-            ko: '이 피부에 맞는 제품 보기',
-            en: 'See products for this skin',
-            th: 'ดูสินค้าสำหรับผิวประเภทนี้',
-          })
-        : t({
-            ko: '이 조건으로 추천 받기',
-            en: 'Get my picks',
-            th: 'รับคำแนะนำของฉัน',
-          });
+  const confirmSkin = () => {
+    if (!skin) return;
+    setStepIdx(2);
+  };
 
+  const confirmConcern = () => {
+    if (!concern) return;
+    setCommitting(true);
+    setOnboarding({
+      country: country!,
+      skinType: skin!,
+      concern: concern!,
+    });
+    const matched = FEED_THEMES.find((ft) => ft.concernId === concern);
+    const themeQuery = matched ? `?theme=${matched.id}` : '';
+    setTimeout(() => {
+      setCommitting(false);
+      onClose();
+      router.push(`/${themeQuery}`);
+    }, 1100);
+  };
+
+  // Step 0 is always English (locale not yet determined).
+  // Steps 1-2 use the user's locale.
   const stepHint = [
-    t({
-      ko: '맞춤 추천을 시작하기 전에',
-      en: 'Before we tailor your routine',
-      th: 'ก่อนปรับรูทีนให้คุณ',
-    }),
+    "We'll become the perfect KLOW for you",
     t({
       ko: '내 피부, 가장 가까운 건',
       en: 'Pick the closest match',
@@ -378,11 +329,7 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
     t({ ko: '마지막 한 가지만', en: 'One last thing', th: 'สุดท้ายอีกข้อหนึ่ง' }),
   ][stepIdx];
   const stepQuestion = [
-    t({
-      ko: '어디에서 받아보세요?',
-      en: 'Where do you ship to?',
-      th: 'จัดส่งไปที่ไหน?',
-    }),
+    'Choose your country!',
     t({
       ko: '내 피부 타입은?',
       en: "What's your skin type?",
@@ -503,7 +450,7 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
                 >
                   <CountryStep
                     selected={country}
-                    onSelect={setCountry}
+                    onConfirm={confirmCountry}
                     detected={detectedCountry}
                   />
                 </motion.div>
@@ -543,30 +490,37 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
             </AnimatePresence>
           </div>
 
-          {/* Footer CTAs */}
-          <div className="px-5 pt-3 pb-5 bg-white border-t border-surface-line/60">
-            <motion.button
-              whileTap={{ scale: 0.98 }}
-              onClick={next}
-              disabled={!canNext}
-              className={`w-full h-[54px] rounded-2xl font-extrabold text-[14.5px] flex items-center justify-center gap-2 transition-colors ${
-                canNext
-                  ? 'bg-text-black text-white'
-                  : 'bg-surface-gray text-text-light'
-              }`}
-            >
-              {ctaLabel}
-              <ArrowRight size={17} strokeWidth={2.6} />
-            </motion.button>
+          {/* Footer — CTA + skip */}
+          <div className="px-5 pt-3 pb-5 bg-white">
+            {stepIdx >= 1 && (
+              <motion.button
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={stepIdx === 1 ? confirmSkin : confirmConcern}
+                disabled={stepIdx === 1 ? !skin : !concern}
+                className={`w-full rounded-full py-3.5 text-[15px] font-extrabold transition-all ${
+                  (stepIdx === 1 ? skin : concern)
+                    ? 'bg-text-black text-white shadow-[0_8px_20px_-6px_rgba(0,0,0,0.3)]'
+                    : 'bg-surface-gray text-text-light'
+                }`}
+              >
+                {stepIdx === 1
+                  ? t({ ko: '내 루틴 찾으러 가기', en: 'Find my routine', th: 'ค้นหารูทีนของฉัน' })
+                  : t({ ko: '나만의 K-뷰티 시작하기', en: 'Start my K-beauty', th: 'เริ่ม K-beauty ของฉัน' })}
+              </motion.button>
+            )}
             <button
               onClick={onClose}
-              className="w-full text-center text-[12px] text-text-light font-semibold pt-3"
+              className="w-full text-center text-[12px] text-text-light font-semibold py-2 mt-1"
             >
-              {t({
-                ko: '나중에 할게요',
-                en: 'Maybe later',
-                th: 'ไว้ทีหลัง',
-              })}
+              {stepIdx === 0
+                ? 'Maybe later'
+                : t({
+                    ko: '나중에 할게요',
+                    en: 'Maybe later',
+                    th: 'ไว้ทีหลัง',
+                  })}
             </button>
           </div>
 
@@ -611,185 +565,164 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
 }
 
 // ─────────────────────────────────────────────────────────
-// Country step
-//
-// Strategy:
-//   1) The default tab is '전체' — every country in the catalogue,
-//      with the highest-traffic markets (KR, US, TH, JP, CN, UZ)
-//      pinned to the top so most users find their country without
-//      scrolling, but the rest are still right there underneath.
-//   2) Power users can switch to a region tab (Asia, Europe …)
-//      for a continent-only view.
-//   3) Search overrides everything — typing in the box hides the
-//      region tabs and runs a flat name/en/code match.
+// Country step — Popular cards + search only (no table)
 // ─────────────────────────────────────────────────────────
+const POPULAR_CARDS = ['US', 'JP', 'CN', 'VN', 'TH', 'SG', 'ID', 'KZ'] as const;
+
 function CountryStep({
   selected,
-  onSelect,
+  onConfirm,
   detected,
 }: {
   selected: string | null;
-  onSelect: (code: string) => void;
+  onConfirm: (code: string) => void;
   detected: string | null;
 }) {
-  const t = useT();
-  const [query, setQuery] = useState('');
-  // Note: we no longer auto-jump to the user's detected continent —
-  // the curated 'all' tab is a better landing for almost everyone.
-  // `detected` is still passed in case future iterations want to
-  // pre-select the country itself, but we ignore the continent.
   void detected;
-  const [tab, setTab] = useState<RegionTabKey>('all');
-
+  const [query, setQuery] = useState('');
   const isSearching = query.trim().length > 0;
 
-  // Resolve curated codes once. `find` picks the first match in
-  // COUNTRIES — that's the canonical entry even when the same code
-  // appears under multiple continents (e.g. UZ in both 'asia' and 'ca').
-  const majorCountries = useMemo(
+  const popularCountries = useMemo(
     () =>
-      MAJOR_COUNTRY_CODES.map((code) =>
+      POPULAR_CARDS.map((code) =>
         COUNTRIES.find((c) => c.code === code),
       ).filter((c): c is Country => Boolean(c)),
     [],
   );
 
-  // '전체' = the 6 major countries pinned at the top, then every
-  // other country in the catalogue (deduped by code so cross-listed
-  // entries like UZ/KZ don't appear twice).
-  const allCountries = useMemo(() => {
-    const seen = new Set<string>(MAJOR_COUNTRY_CODES);
-    const rest: Country[] = [];
-    for (const c of COUNTRIES) {
-      if (seen.has(c.code)) continue;
-      seen.add(c.code);
-      rest.push(c);
-    }
-    return [...majorCountries, ...rest];
-  }, [majorCountries]);
-
-  const list = useMemo(() => {
+  const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (q) {
-      // Searches dedupe too, otherwise typing "uz" matches both
-      // continent rows for Uzbekistan.
-      const seen = new Set<string>();
-      return COUNTRIES.filter((c) => {
-        if (seen.has(c.code)) return false;
-        const hit =
-          c.name.toLowerCase().includes(q) ||
-          c.en.toLowerCase().includes(q) ||
-          c.code.toLowerCase().includes(q);
-        if (hit) seen.add(c.code);
-        return hit;
-      });
-    }
-    if (tab === 'all') return allCountries;
-    return COUNTRIES.filter((c) => c.continent === tab);
-  }, [query, tab, allCountries]);
-
-  // Tab order: 'all' first, then the existing continent order.
-  const tabOrder: RegionTabKey[] = ['all', ...CONTINENT_ORDER];
+    if (!q) return [];
+    return COUNTRIES.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.en.toLowerCase().includes(q) ||
+        c.code.toLowerCase().includes(q),
+    );
+  }, [query]);
 
   return (
     <div className="px-5 pb-3">
-      {/* ── Search ── */}
+      {/* ── Search bar ── */}
       <div className="relative">
         <Search
-          size={14}
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-light"
+          size={16}
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-text-light pointer-events-none"
         />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t({
-            ko: '국가 검색 (예: 카자흐스탄, Japan, TH)',
-            en: 'Search countries (e.g. Korea, Japan, TH)',
-            th: 'ค้นหาประเทศ (เช่น ไทย, Japan, KR)',
-          })}
-          className="w-full bg-surface-gray rounded-full pl-9 pr-4 py-2.5 text-[12.5px] font-semibold text-text-black placeholder:text-text-light outline-none focus:bg-brand-mintBg transition-colors"
+          placeholder="Search your country"
+          className="w-full h-[46px] bg-white border-[1.5px] border-text-black rounded-2xl pl-11 pr-4 text-[14px] font-semibold text-text-black placeholder:text-text-light outline-none focus:shadow-[0_2px_12px_-4px_rgba(0,0,0,0.08)] transition-all"
         />
       </div>
 
-      {/* ── Region tabs (hidden while searching) ── */}
-      {!isSearching && (
-        <div className="mt-3 -mx-5 px-5 overflow-x-auto no-scrollbar">
-          <div className="flex gap-1.5 w-max">
-            {tabOrder.map((key) => {
-              const active = tab === key;
-              return (
-                <button
-                  key={key}
-                  onClick={() => setTab(key)}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-extrabold transition-colors ${
-                    active
-                      ? 'bg-text-black text-white'
-                      : 'bg-surface-gray text-text-gray'
-                  }`}
-                >
-                  {t(REGION_TAB_LABEL[key])}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* ── Results grid ── */}
-      <div className="mt-3 max-h-[260px] overflow-y-auto no-scrollbar -mx-5 px-5 pb-1">
-        {list.length === 0 ? (
-          <div className="text-center py-10 text-[12px] text-text-light">
-            {t({
-              ko: '검색 결과가 없어요',
-              en: 'No matching countries',
-              th: 'ไม่พบประเทศที่ตรงกัน',
-            })}
-          </div>
+      <AnimatePresence mode="wait">
+        {isSearching ? (
+          /* ── Search results ── */
+          <motion.div
+            key="search"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.15 }}
+            className="mt-3 max-h-[320px] overflow-y-auto no-scrollbar"
+          >
+            {searchResults.length === 0 ? (
+              <div className="text-center py-12 text-[13px] text-text-light">
+                No countries found
+              </div>
+            ) : (
+              <div className="space-y-0.5">
+                {searchResults.map((c, i) => (
+                  <motion.button
+                    key={c.code}
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.15, delay: 0.025 * Math.min(i, 8) }}
+                    onClick={() => {
+                      setQuery('');
+                      onConfirm(c.code);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
+                      selected === c.code ? 'bg-surface-gray' : 'hover:bg-surface-gray/60'
+                    }`}
+                  >
+                    <span className="text-[22px] leading-none">{c.flag}</span>
+                    <span className="text-[14px] font-bold text-text-black flex-1 text-left truncate">
+                      {c.en}
+                    </span>
+                    {selected === c.code && (
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="w-5 h-5 rounded-full bg-text-black flex items-center justify-center"
+                      >
+                        <Check size={10} strokeWidth={3} className="text-white" />
+                      </motion.div>
+                    )}
+                  </motion.button>
+                ))}
+              </div>
+            )}
+          </motion.div>
         ) : (
-          <div className="grid grid-cols-2 gap-1.5">
-            {list.map((c) => (
-              <CountryTile
-                key={`${c.code}-${c.continent}`}
-                c={c}
-                selected={selected === c.code}
-                onSelect={onSelect}
-              />
-            ))}
-          </div>
+          /* ── Popular cards only ── */
+          <motion.div
+            key="browse"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <div className="mt-5">
+              <p className="text-[12px] text-text-light font-bold uppercase tracking-[0.14em] mb-2.5">
+                Popular
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {popularCountries.map((c, i) => {
+                  const isOn = selected === c.code;
+                  return (
+                    <motion.button
+                      key={c.code}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: 0.04 * i }}
+                      whileTap={{ scale: 0.96 }}
+                      onClick={() => onConfirm(c.code)}
+                      className={`relative h-[72px] rounded-2xl flex items-center gap-3 px-4 transition-all duration-200 ${
+                        isOn
+                          ? 'bg-text-black shadow-[0_4px_16px_-4px_rgba(0,0,0,0.3)]'
+                          : 'bg-white border border-surface-line hover:border-text-light/30'
+                      }`}
+                    >
+                      <span className="text-[28px] leading-none">{c.flag}</span>
+                      <span
+                        className={`text-[13px] font-extrabold flex-1 text-left truncate ${
+                          isOn ? 'text-white' : 'text-text-black'
+                        }`}
+                      >
+                        {c.en}
+                      </span>
+                      {isOn && (
+                        <motion.div
+                          initial={{ scale: 0, rotate: -90 }}
+                          animate={{ scale: 1, rotate: 0 }}
+                          transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+                          className="w-5 h-5 rounded-full bg-white flex items-center justify-center flex-shrink-0"
+                        >
+                          <Check size={11} strokeWidth={3} className="text-text-black" />
+                        </motion.div>
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
     </div>
-  );
-}
-
-function CountryTile({
-  c,
-  selected,
-  onSelect,
-}: {
-  c: Country;
-  selected: boolean;
-  onSelect: (code: string) => void;
-}) {
-  return (
-    <button
-      onClick={() => onSelect(c.code)}
-      className={`relative rounded-xl px-2.5 py-2 flex items-center gap-2 border transition-all ${
-        selected
-          ? 'bg-brand-mintBg border-brand-mint'
-          : 'bg-surface-gray border-transparent hover:bg-brand-mintBg/50'
-      }`}
-    >
-      <span className="text-[16px] leading-none">{c.flag}</span>
-      <span className="text-[11.5px] font-extrabold text-text-black truncate flex-1 text-left">
-        {c.name}
-      </span>
-      {selected && (
-        <div className="w-3.5 h-3.5 rounded-full bg-text-black flex items-center justify-center flex-shrink-0">
-          <Check size={8} strokeWidth={3.5} className="text-white" />
-        </div>
-      )}
-    </button>
   );
 }
 
@@ -840,9 +773,7 @@ function CardCarousel({
             <motion.button
               key={opt.id}
               onClick={() => {
-                if (isActive) {
-                  onSelect(opt.id);
-                } else {
+                if (!isActive) {
                   scrollerRef.current?.scrollTo({
                     left:
                       ((scrollerRef.current.firstElementChild as HTMLElement)

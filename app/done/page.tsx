@@ -17,7 +17,7 @@ export default function DonePage() {
           initial={{ scale: 0, rotate: -30 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 200, damping: 14 }}
-          className="w-24 h-24 rounded-full bg-brand-mint flex items-center justify-center shadow-[0_20px_40px_rgba(62,226,176,0.4)]"
+          className="w-24 h-24 rounded-full klow-gradient flex items-center justify-center shadow-[0_20px_40px_rgba(167,139,250,0.4)]"
         >
           <Check size={48} className="text-white" strokeWidth={3} />
         </motion.div>

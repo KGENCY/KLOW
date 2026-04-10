@@ -26,7 +26,7 @@ export default function CountdownBar({ label }: { label?: string }) {
   }, []);
 
   return (
-    <div className="bg-brand-coral/10 text-brand-coral px-5 py-2 flex items-center justify-center gap-1.5">
+    <div className="bg-brand-pink/10 text-brand-purple px-5 py-2 flex items-center justify-center gap-1.5">
       <Clock size={13} />
       <p className="text-[12px] font-bold">
         {label ?? '이 루틴 오늘까지 특별 구성'} ·{' '}

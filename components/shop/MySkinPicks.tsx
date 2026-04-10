@@ -98,7 +98,7 @@ export default function MySkinPicks() {
                 />
 
                 {/* "딱 맞아요" chip */}
-                <div className="absolute top-3 left-3 inline-flex items-center gap-1 bg-brand-mint text-white text-[10px] font-extrabold px-2 py-[3px] rounded-full shadow-[0_4px_10px_rgba(62,226,176,0.35)]">
+                <div className="absolute top-3 left-3 inline-flex items-center gap-1 klow-gradient text-white text-[10px] font-extrabold px-2 py-[3px] rounded-full shadow-[0_4px_10px_rgba(167,139,250,0.35)]">
                   <Check size={10} strokeWidth={3.2} />
                   {t({ ko: '딱 맞아요', en: 'Perfect match', th: 'เหมาะมาก' })}
                 </div>

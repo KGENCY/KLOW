@@ -9,14 +9,16 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          mint: '#3EE2B0',
-          mintBg: '#E8F9F3',
-          mintSoft: '#D6F5E8',
-          mintInk: '#0E8A66',
+          mint: '#A78BFA',
+          mintBg: '#F3EEFF',
+          mintSoft: '#EDE0FF',
+          mintInk: '#7C3AED',
           coral: '#FF6B6B',
           saleRed: '#FF5A5F',
           coralBg: '#FFEEEE',
           coralInk: '#C13F3F',
+          pink: '#FBA5D5',
+          purple: '#A78BFA',
         },
         surface: {
           white: '#FFFFFF',

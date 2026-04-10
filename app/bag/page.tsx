@@ -295,7 +295,7 @@ export default function BagPage() {
                 <motion.button
                   whileTap={{ scale: 0.96 }}
                   onClick={handleCheckout}
-                  className="w-full bg-brand-mint text-white rounded-full py-4 font-extrabold text-[16px] shadow-[0_10px_28px_rgba(62,226,176,0.4)]"
+                  className="w-full bg-text-black text-white rounded-full py-4 font-extrabold text-[16px]"
                 >
                   {t({
                     ko: `$${total.toLocaleString()} 결제하기`,

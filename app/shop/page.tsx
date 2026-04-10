@@ -138,11 +138,12 @@ export default function ShopHome() {
       {/* Top bar */}
       <header className="flex items-center justify-between px-5 pt-5 pb-2">
         <Image
-          src="/KLOW 클로우 텍스트 로고 .png"
+          src="/KLOW 텍스트로고.png"
           alt="KLOW"
-          width={80}
-          height={28}
+          width={110}
+          height={38}
           priority
+          className="h-[38px] w-auto object-contain"
         />
         <div className="flex items-center gap-2">
           <button
@@ -193,7 +194,7 @@ export default function ShopHome() {
                     <div
                       className={`w-[58px] h-[58px] rounded-2xl flex items-center justify-center transition-all ${
                         isActive
-                          ? 'bg-brand-mintBg text-brand-mintInk ring-2 ring-brand-mint'
+                          ? 'bg-brand-mintBg text-brand-mintInk ring-2 ring-brand-purple'
                           : 'bg-surface-gray text-text-black group-hover:bg-brand-mintBg'
                       }`}
                     >
@@ -241,7 +242,7 @@ export default function ShopHome() {
                   })}
             </h3>
             <p className="text-[15px] font-extrabold tracking-tight text-text-black mt-0.5">
-              K BEAUTY CREATOR&apos;S
+              K-BEAUTY CREATOR&apos;S PICK
             </p>
           </div>
           <Link
@@ -270,9 +271,6 @@ export default function ShopHome() {
                     sizes="180px"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                  <div className="absolute top-3 left-3 bg-brand-mint text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                    {c.match}% MATCH
-                  </div>
                   <div className="absolute bottom-3 inset-x-3 text-white">
                     <p className="text-[11px] opacity-80">{c.handle}</p>
                     <p className="text-[15px] font-bold">{c.name}</p>
@@ -343,9 +341,6 @@ export default function ShopHome() {
                         <div>
                           <p className="text-[12px] font-bold text-text-black">{c.name}</p>
                           <p className="text-[10px] text-text-gray">{c.handle}</p>
-                        </div>
-                        <div className="ml-auto bg-brand-mint text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                          {c.match}%
                         </div>
                       </div>
                       {/* 루틴 제목 */}

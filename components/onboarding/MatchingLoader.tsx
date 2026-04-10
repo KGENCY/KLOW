@@ -39,7 +39,7 @@ export default function MatchingLoader() {
           className="absolute inset-0 text-[44px] font-black tracking-tighter text-transparent bg-clip-text"
           style={{
             backgroundImage:
-              'linear-gradient(90deg, transparent 0%, #1A1A1A 45%, #3EE2B0 55%, transparent 100%)',
+              'linear-gradient(90deg, transparent 0%, #1A1A1A 45%, #A78BFA 55%, transparent 100%)',
             backgroundSize: '200% 100%',
           }}
         >

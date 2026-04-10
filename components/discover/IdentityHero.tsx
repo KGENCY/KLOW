@@ -94,7 +94,7 @@ export default function IdentityHero() {
               </span>
             ))}
         </h2>
-        <span className="inline-flex items-center gap-1.5 mt-5 text-[12px] font-extrabold text-brand-mint">
+        <span className="inline-flex items-center gap-1.5 mt-5 text-[12px] font-extrabold text-brand-purple">
           {t({ ko: '진단 시작', en: 'Start the quiz', th: 'เริ่มทดสอบ' })}
           <ArrowRight size={14} />
         </span>
@@ -180,7 +180,7 @@ export default function IdentityHero() {
                   </div>
                   <div className="h-[3px] rounded-full bg-white/15 overflow-hidden">
                     <div
-                      className="h-full bg-brand-mint rounded-full"
+                      className="h-full klow-gradient rounded-full"
                       style={{ width: `${trait.value}%` }}
                     />
                   </div>

@@ -44,7 +44,7 @@ export default function RoutineStep({
               STEP {product.step} · {product.category}
             </span>
             {product.isHero && (
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold bg-gradient-to-r from-brand-mint to-emerald-400 text-white px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold klow-gradient text-white px-2 py-0.5 rounded-full">
                 <Sparkles size={10} /> HERO
               </span>
             )}

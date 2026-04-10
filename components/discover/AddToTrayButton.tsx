@@ -64,8 +64,8 @@ export default function AddToTrayButton({
   if (state === 'mine') {
     const cls =
       size === 'sm'
-        ? `${baseSm} bg-brand-mint text-white active:scale-95 transition`
-        : `${baseMd} bg-brand-mint text-white active:scale-[0.98] transition`;
+        ? `${baseSm} klow-gradient text-white active:scale-95 transition`
+        : `${baseMd} klow-gradient text-white active:scale-[0.98] transition`;
     return (
       <button onClick={onClick} className={`${cls} ${className}`} aria-label="In routine">
         <Check size={size === 'sm' ? 16 : 14} strokeWidth={2.8} />

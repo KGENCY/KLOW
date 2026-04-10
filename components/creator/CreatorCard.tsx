@@ -37,17 +37,6 @@ export default function CreatorCard({
             sizes="(max-width: 480px) 100vw, 480px"
             priority={index === 0}
           />
-          {/* Match badge */}
-          <div className="absolute top-4 right-4 w-16 h-16 rounded-full bg-brand-mint flex items-center justify-center shadow-lg">
-            <div className="text-center">
-              <div className="text-white text-[18px] font-extrabold leading-none">
-                {creator.match}
-              </div>
-              <div className="text-white text-[10px] font-bold opacity-90">
-                MATCH
-              </div>
-            </div>
-          </div>
 
           {creator.isReal && (
             <div className="absolute top-4 left-4 inline-flex items-center gap-1 bg-white/95 backdrop-blur px-2.5 py-1 rounded-full shadow">

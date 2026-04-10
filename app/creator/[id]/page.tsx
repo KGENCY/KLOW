@@ -193,7 +193,7 @@ export default function CreatorDetail() {
         {/* 같은 피부타입 매칭 + 관심사 태그 */}
         <div className="mt-4 flex items-center gap-2 flex-wrap">
           {isSameSkinType && (
-            <span className="inline-flex items-center gap-1 bg-brand-mint text-white rounded-full px-3 py-1.5 text-[11px] font-extrabold">
+            <span className="inline-flex items-center gap-1 klow-gradient text-white rounded-full px-3 py-1.5 text-[11px] font-extrabold">
               <Sparkle />
               {(() => {
                 const sk = SKIN_TYPE_NAME[creator.skinType]
@@ -516,7 +516,7 @@ export default function CreatorDetail() {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={handleBuyNow}
-            className="flex-1 h-12 rounded-2xl bg-brand-mint text-white font-extrabold text-[14px] shadow-[0_8px_20px_rgba(62,226,176,0.35)]"
+            className="flex-1 h-12 rounded-2xl bg-text-black text-white font-extrabold text-[14px]"
           >
             {t({ ko: '바로구매', en: 'Buy now', th: 'ซื้อเลย' })}
           </motion.button>

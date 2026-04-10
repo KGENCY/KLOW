@@ -42,7 +42,7 @@ export default function BottomTabBar() {
                   strokeWidth={isActive ? 2.5 : 2}
                 />
                 {tab.badge === 'cart' && cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 rounded-full bg-brand-coral text-white text-[9px] font-bold flex items-center justify-center px-1">
+                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 rounded-full klow-gradient text-white text-[9px] font-bold flex items-center justify-center px-1">
                     {cartCount > 99 ? '99+' : cartCount}
                   </span>
                 )}

@@ -1,8 +1,23 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* KLOW brand gradient utilities */
+.klow-gradient {
+  background: linear-gradient(135deg, #FBA5D5 0%, #A78BFA 100%);
+}
+.klow-gradient-text {
+  background: linear-gradient(135deg, #FBA5D5 0%, #A78BFA 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.klow-gradient-border {
+  border-image: linear-gradient(135deg, #FBA5D5 0%, #A78BFA 100%) 1;
+}
 
 html, body {
   background: #F1F2F4;
