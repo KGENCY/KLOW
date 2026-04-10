@@ -516,7 +516,7 @@ export default function CreatorDetail() {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={handleBuyNow}
-            className="flex-1 h-12 rounded-2xl bg-text-black text-white font-extrabold text-[14px]"
+            className="flex-1 h-12 rounded-2xl bg-[#7C3AED] text-white font-extrabold text-[14px]"
           >
             {t({ ko: '바로구매', en: 'Buy now', th: 'ซื้อเลย' })}
           </motion.button>

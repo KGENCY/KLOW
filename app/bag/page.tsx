@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Heart,
   ShoppingBag,
@@ -12,7 +12,6 @@ import {
   X,
   Flame,
   Gift,
-  Trash2,
 } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import { useAppStore } from '@/store/useAppStore';
@@ -295,7 +294,7 @@ export default function BagPage() {
                 <motion.button
                   whileTap={{ scale: 0.96 }}
                   onClick={handleCheckout}
-                  className="w-full bg-text-black text-white rounded-full py-4 font-extrabold text-[16px]"
+                  className="w-full bg-[#7C3AED] text-white rounded-full py-4 font-extrabold text-[16px]"
                 >
                   {t({
                     ko: `$${total.toLocaleString()} 결제하기`,

@@ -138,7 +138,7 @@ export default function RoutineStepCard({
                   addToCart([product.id]);
                   router.push('/bag');
                 }}
-                className="flex-1 h-10 rounded-xl bg-text-black text-white text-[12.5px] font-extrabold"
+                className="flex-1 h-10 rounded-xl bg-[#7C3AED] text-white text-[12.5px] font-extrabold"
               >
                 개별 구매
               </button>

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Check, Search, Sparkles, X } from 'lucide-react';
+import { Check, Search, Sparkles, X } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
 import { useT, countryToLocale } from '@/lib/i18n';
 import {
@@ -451,7 +451,6 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
                   <CountryStep
                     selected={country}
                     onConfirm={confirmCountry}
-                    detected={detectedCountry}
                   />
                 </motion.div>
               )}
@@ -572,13 +571,10 @@ const POPULAR_CARDS = ['US', 'JP', 'CN', 'VN', 'TH', 'SG', 'ID', 'KZ'] as const;
 function CountryStep({
   selected,
   onConfirm,
-  detected,
 }: {
   selected: string | null;
   onConfirm: (code: string) => void;
-  detected: string | null;
 }) {
-  void detected;
   const [query, setQuery] = useState('');
   const isSearching = query.trim().length > 0;
 
@@ -906,5 +902,3 @@ function CardView({
   );
 }
 
-// Re-export type for convenience
-export type { Country };

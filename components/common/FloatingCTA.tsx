@@ -18,7 +18,7 @@ export default function FloatingCTA({
         animate={{ y: [0, -2, 0] }}
         transition={{ y: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
         onClick={onClick}
-        className="w-full bg-text-black text-white rounded-full py-4 font-bold text-[16px]"
+        className="w-full bg-[#7C3AED] text-white rounded-full py-4 font-bold text-[16px]"
       >
         {label}
         {subLabel && (
