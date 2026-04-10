@@ -4,12 +4,44 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import type { Locale } from '@/lib/i18n';
+import type { ProductCategoryKey } from '@/data/mock';
 
 export type CartItem = {
   productId: string;
   quantity: number;
   fromCreatorId?: string;
 };
+
+export type RoutineSlot = 'cleanse' | 'toner' | 'serum' | 'cream' | 'spf';
+
+export type TraySlotItem = {
+  slot: RoutineSlot;
+  productId: string;
+};
+
+export const ROUTINE_SLOTS: RoutineSlot[] = [
+  'cleanse',
+  'toner',
+  'serum',
+  'cream',
+  'spf',
+];
+
+const CATEGORY_TO_SLOT: Record<string, RoutineSlot> = {
+  cleanser: 'cleanse',
+  toner: 'toner',
+  serum: 'serum',
+  mist: 'serum',
+  cream: 'cream',
+  suncream: 'spf',
+};
+
+export function categoryKeyToSlot(
+  key: ProductCategoryKey | undefined,
+): RoutineSlot | null {
+  if (!key) return null;
+  return CATEGORY_TO_SLOT[key] ?? null;
+}
 
 type AppState = {
   skinType: string | null;
@@ -38,6 +70,10 @@ type AppState = {
   toggleLikeVideo: (videoId: string) => void;
   markWatched: (videoId: string) => void;
   toggleFollowCreator: (creatorId: string) => void;
+  routineTray: TraySlotItem[];
+  setTraySlot: (slot: RoutineSlot, productId: string) => void;
+  removeTraySlot: (slot: RoutineSlot) => void;
+  setTrayBundle: (items: TraySlotItem[]) => void;
 };
 
 export const useAppStore = create<AppState>()(
@@ -124,6 +160,28 @@ export const useAppStore = create<AppState>()(
             ? state.followedCreators.filter((id) => id !== creatorId)
             : [...state.followedCreators, creatorId],
         })),
+      routineTray: [],
+      setTraySlot: (slot, productId) =>
+        set((state) => ({
+          routineTray: [
+            ...state.routineTray.filter((it) => it.slot !== slot),
+            { slot, productId },
+          ],
+        })),
+      removeTraySlot: (slot) =>
+        set((state) => ({
+          routineTray: state.routineTray.filter((it) => it.slot !== slot),
+        })),
+      setTrayBundle: (items) =>
+        set((state) => {
+          const next = [...state.routineTray];
+          items.forEach(({ slot, productId }) => {
+            const idx = next.findIndex((it) => it.slot === slot);
+            if (idx >= 0) next[idx] = { slot, productId };
+            else next.push({ slot, productId });
+          });
+          return { routineTray: next };
+        }),
     }),
     { name: 'klow-store' },
   ),

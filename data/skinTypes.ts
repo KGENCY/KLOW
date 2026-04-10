@@ -31,6 +31,7 @@ export type SkinTypeProfile = {
   cautions: string[];
   goodCategories: { id: string; label: string; emoji: string }[];
   avoidCategories: { id: string; label: string; emoji: string }[];
+  creatorMatch: { creatorId: string };
 };
 
 // 카테고리는 mock.ts 의 product.category 와 자유롭게 매핑됩니다.
@@ -75,6 +76,7 @@ export const SKIN_TYPES: Record<string, SkinTypeProfile> = {
       { id: 'matte', label: '강한 매트 제품', emoji: '🚫' },
       { id: 'alcohol', label: '알코올 토너', emoji: '⚠️' },
     ],
+    creatorMatch: { creatorId: 'c2' },
   },
   지성: {
     code: '지성',
@@ -116,6 +118,7 @@ export const SKIN_TYPES: Record<string, SkinTypeProfile> = {
       { id: 'heavy', label: '오일·리치 크림', emoji: '🚫' },
       { id: 'wax', label: '왁스 함유 베이스', emoji: '⚠️' },
     ],
+    creatorMatch: { creatorId: 'c1' },
   },
   복합성: {
     code: '복합성',
@@ -157,6 +160,7 @@ export const SKIN_TYPES: Record<string, SkinTypeProfile> = {
       { id: 'one', label: '올인원 단일 제품', emoji: '🚫' },
       { id: 'fragrance', label: '강한 향 제품', emoji: '⚠️' },
     ],
+    creatorMatch: { creatorId: 'c3' },
   },
   수부지: {
     code: '수부지',
@@ -198,6 +202,7 @@ export const SKIN_TYPES: Record<string, SkinTypeProfile> = {
       { id: 'matte', label: '강한 매트 베이스', emoji: '🚫' },
       { id: 'thick', label: '무거운 오일 크림', emoji: '⚠️' },
     ],
+    creatorMatch: { creatorId: 'c1' },
   },
   민감성: {
     code: '민감성',
@@ -239,6 +244,7 @@ export const SKIN_TYPES: Record<string, SkinTypeProfile> = {
       { id: 'fragrance', label: '강한 향·에센셜오일', emoji: '🚫' },
       { id: 'acid', label: '고농도 산·레티놀', emoji: '⚠️' },
     ],
+    creatorMatch: { creatorId: 'c2' },
   },
 };
 

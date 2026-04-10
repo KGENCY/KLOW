@@ -45,8 +45,6 @@ export const COUNTRIES: Country[] = [
   { code: 'NP', flag: '🇳🇵', name: '네팔', en: 'Nepal', continent: 'asia' },
 
   // ── Central Asia ──
-  { code: 'KZ', flag: '🇰🇿', name: '카자흐스탄', en: 'Kazakhstan', continent: 'ca' },
-  { code: 'UZ', flag: '🇺🇿', name: '우즈베키스탄', en: 'Uzbekistan', continent: 'ca' },
   { code: 'KG', flag: '🇰🇬', name: '키르기스스탄', en: 'Kyrgyzstan', continent: 'ca' },
   { code: 'TJ', flag: '🇹🇯', name: '타지키스탄', en: 'Tajikistan', continent: 'ca' },
   { code: 'TM', flag: '🇹🇲', name: '투르크메니스탄', en: 'Turkmenistan', continent: 'ca' },
