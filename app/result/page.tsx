@@ -189,7 +189,7 @@ export default function ResultPage() {
           </div>
         </motion.div>
 
-        <div className="mt-3 flex gap-2 overflow-x-auto -mx-5 px-5 scrollbar-hide">
+        <div className="mt-3 flex gap-2 overflow-x-auto -mx-5 px-5 no-scrollbar">
           {profile.sideIdols.map((s) => (
             <div
               key={s.name}

@@ -9,14 +9,22 @@ import {
   CROSSSELL_COPY,
   CROSSSELL_PRODUCTS,
   AGE_GROUP_BY_INDEX,
+  TYPE_THEMES,
+  AGE_GROUP_LABEL,
+  AGE_COPY,
+  KEY_INGREDIENTS,
   getResultType,
 } from './explore-data';
 import type { ResultTypeKey } from './explore-data';
 import { writeKlowState, useKlowState, type AgeGroup } from '../../lib/klowUserState';
 
 /* ═══════════════════════════════════════════════════════════════
-   Layout data
+   Layout constants
    ═══════════════════════════════════════════════════════════════ */
+
+const PF = "'Playfair Display', serif";
+const QUIZ_LENGTH = QUESTIONS.length;
+const EXPLORE_RESULT_KEY = 'klow-explore-result';
 
 const FLOAT_TAGS: {
   text: string;
@@ -31,107 +39,12 @@ const FLOAT_TAGS: {
   { text: '민감도', pos: { right: -80, bottom: 40 }, appearDelay: 3.8, floatDur: 3.8, floatDelay: 1.5 },
 ];
 
-const PF = "'Playfair Display', serif";
-
-/* ═══════════════════════════════════════════════════════════════
-   Result screen data (theme, age copy, ingredients)
-   ═══════════════════════════════════════════════════════════════ */
-
-const AGE_GROUP_LABEL: Record<AgeGroup, string> = {
-  teen: '10대',
-  twenties: '20대',
-  thirties: '30대',
-  forties: '40대 이상',
-};
-
-type TypeTheme = { bg: string; border: string; accent: string; light: string };
-
-const TYPE_THEMES: Record<ResultTypeKey, TypeTheme> = {
-  속건조유목민: { bg: '#EFF8FF', border: '#BFDBFE', accent: '#3B82F6', light: '#EFF8FF' },
-  번들폭주형:   { bg: '#FFFBEB', border: '#FDE68A', accent: '#D97706', light: '#FFFBEB' },
-  민감폭발형:   { bg: '#F0FDF4', border: '#BBF7D0', accent: '#3d7a5f', light: '#f0f7f3' },
-  장벽붕괴형:   { bg: '#F0FDFA', border: '#99F6E4', accent: '#0D9488', light: '#F0FDFA' },
-  수분중독형:   { bg: '#EFF6FF', border: '#BAE6FD', accent: '#0284C7', light: '#EFF6FF' },
-  탄력저하형:   { bg: '#FFF1F2', border: '#FECDD3', accent: '#E11D48', light: '#FFF1F2' },
-};
-
-const AGE_COPY: Record<ResultTypeKey, Record<AgeGroup, string>> = {
-  속건조유목민: {
-    teen:     '10대 피부는 수분 공급만 잘 해줘도 확 달라져',
-    twenties: '20대 속건조는 지금 잡아야 나이 들어서 편해',
-    thirties: '30대부터는 수분이랑 영양을 같이 챙겨야 해',
-    forties:  '40대 이상은 수분 잠금이 핵심이야, 오일까지 함께',
-  },
-  번들폭주형: {
-    teen:     '10대 지성은 과도한 세안이 오히려 피지를 늘려',
-    twenties: '20대 번들거림은 수분 부족이 원인인 경우가 많아',
-    thirties: '30대는 피지 잡으면서 노화도 같이 신경 써야 해',
-    forties:  '40대는 피지보다 모공 케어에 더 집중해야 할 때야',
-  },
-  민감폭발형: {
-    teen:     '10대 민감성은 최대한 단순하게, 자극 없이가 답이야',
-    twenties: '20대 민감성은 장벽 강화가 근본적인 해결책이야',
-    thirties: '30대는 진정하면서 초기 노화도 같이 잡아야 해',
-    forties:  '40대는 얇아진 피부 장벽부터 다시 채워야 해',
-  },
-  장벽붕괴형: {
-    teen:     '10대 장벽 붕괴는 잘못된 세안 습관이 원인일 수 있어',
-    twenties: '20대는 지금 장벽 회복에만 집중하면 금방 나아져',
-    thirties: '30대 장벽 붕괴는 회복하면서 영양도 같이 줘야 해',
-    forties:  '40대는 장벽 회복과 탄력 케어를 동시에 해야 해',
-  },
-  수분중독형: {
-    teen:     '10대는 수분 레이어링 습관만 잡아도 피부가 달라져',
-    twenties: '20대 수분 중독형은 수분 잠금 마지막 단계가 핵심이야',
-    thirties: '30대는 수분 잠금에 콜라겐까지 더해줄 때야',
-    forties:  '40대는 수분이랑 유분을 같이 채워줘야 촉촉함이 유지돼',
-  },
-  탄력저하형: {
-    teen:     '10대에 탄력 케어라니, 나중에 진짜 감사하게 될 거야',
-    twenties: '20대부터 탄력 관리 시작하면 30대가 완전히 달라져',
-    thirties: '30대는 지금이 탄력 케어 골든타임이야, 지금 시작해',
-    forties:  '40대는 집중 리프팅 케어가 필요한 시점이야',
-  },
-};
-
-const KEY_INGREDIENTS: Record<ResultTypeKey, Record<AgeGroup, string[]>> = {
-  속건조유목민: {
-    teen:     ['히알루론산', '세라마이드', '알로에베라'],
-    twenties: ['히알루론산', '판테놀', '글리세린'],
-    thirties: ['히알루론산', '펩타이드', '나이아신아마이드'],
-    forties:  ['히알루론산', '콜라겐', '스쿠알란'],
-  },
-  번들폭주형: {
-    teen:     ['살리실산', '티트리', '나이아신아마이드'],
-    twenties: ['BHA', 'AHA', '나이아신아마이드'],
-    thirties: ['나이아신아마이드', '레티놀', 'AHA'],
-    forties:  ['나이아신아마이드', '레티놀', '펩타이드'],
-  },
-  민감폭발형: {
-    teen:     ['센텔라', '판테놀', '알로에베라'],
-    twenties: ['센텔라', '마데카소사이드', '베타글루칸'],
-    thirties: ['센텔라', '펩타이드', '아줄렌'],
-    forties:  ['센텔라', '세라마이드', '스쿠알란'],
-  },
-  장벽붕괴형: {
-    teen:     ['세라마이드', '판테놀', '마데카소사이드'],
-    twenties: ['세라마이드', '콜레스테롤', '베타글루칸'],
-    thirties: ['세라마이드', '펩타이드', '나이아신아마이드'],
-    forties:  ['세라마이드', '레티놀', '스쿠알란'],
-  },
-  수분중독형: {
-    teen:     ['히알루론산', '글리세린', '알란토인'],
-    twenties: ['히알루론산', '판테놀', '폴리글루타민산'],
-    thirties: ['히알루론산', '펩타이드', '마린콜라겐'],
-    forties:  ['히알루론산', '콜라겐', '스쿠알란'],
-  },
-  탄력저하형: {
-    teen:     ['나이아신아마이드', '비타민C', '펩타이드'],
-    twenties: ['레티놀', '비타민C', '펩타이드'],
-    thirties: ['레티놀', '콜라겐', 'EGF'],
-    forties:  ['레티놀', '콜라겐', '엘라스틴'],
-  },
-};
+const CONCIERGE_REQUESTS = [
+  { name: 'Medicube Zero Pore Pad 2.0', brand: 'Medicube', status: 'delivered' },
+  { name: 'Beauty of Joseon Relief Sun', brand: 'Beauty of Joseon', status: 'delivered' },
+  { name: 'Round Lab Dokdo Toner Pad', brand: 'Round Lab', status: 'finding' },
+  { name: 'Anua Heartleaf 77% Toner', brand: 'Anua', status: 'delivered' },
+] as const;
 
 /* ═══════════════════════════════════════════════════════════════
    Component
@@ -143,7 +56,7 @@ export default function DiscoverPage() {
   const [pageState, setPageState] = useState<PageState>('home');
   const [fading, setFading] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
-  const [answers, setAnswers] = useState<(number | null)[]>(Array(8).fill(null));
+  const [answers, setAnswers] = useState<(number | null)[]>(() => Array(QUIZ_LENGTH).fill(null));
   const [resultType, setResultType] = useState<ResultTypeKey | null>(null);
   const [crosssellKeys, setCrosssellKeys] = useState<string[]>([]);
   const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
@@ -173,9 +86,9 @@ export default function DiscoverPage() {
   // Clear stale localStorage from removed types
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('klow-explore-result');
+      const saved = localStorage.getItem(EXPLORE_RESULT_KEY);
       if (saved && !RESULT_COPY[saved as ResultTypeKey]) {
-        localStorage.removeItem('klow-explore-result');
+        localStorage.removeItem(EXPLORE_RESULT_KEY);
       }
     } catch { /* noop */ }
   }, []);
@@ -247,12 +160,12 @@ export default function DiscoverPage() {
     const type = getResultType(scores);
     setResultType(type);
     setCrosssellKeys(cs.filter(Boolean));
-    try { localStorage.setItem('klow-explore-result', type); } catch { /* noop */ }
+    try { localStorage.setItem(EXPLORE_RESULT_KEY, type); } catch { /* noop */ }
     fadeToState('analyzing');
   };
 
   const resetAll = () => {
-    setAnswers(Array(8).fill(null));
+    setAnswers(Array(QUIZ_LENGTH).fill(null));
     setCurrentQ(0);
     setResultType(null);
     setCrosssellKeys([]);
@@ -263,7 +176,7 @@ export default function DiscoverPage() {
 
   const skipToResult = () => {
     try {
-      const saved = localStorage.getItem('klow-explore-result') as ResultTypeKey | null;
+      const saved = localStorage.getItem(EXPLORE_RESULT_KEY) as ResultTypeKey | null;
       if (saved && RESULT_COPY[saved]) {
         setResultType(saved);
         fadeToState('result');
@@ -278,13 +191,6 @@ export default function DiscoverPage() {
   /* ═══════════════════════════════════════════════════════════
      STATE 0: HOME (탐색 tab identity)
      ═══════════════════════════════════════════════════════════ */
-
-  const conciergeRequests = [
-    { name: 'Medicube Zero Pore Pad 2.0', brand: 'Medicube', status: 'delivered' },
-    { name: 'Beauty of Joseon Relief Sun', brand: 'Beauty of Joseon', status: 'delivered' },
-    { name: 'Round Lab Dokdo Toner Pad', brand: 'Round Lab', status: 'finding' },
-    { name: 'Anua Heartleaf 77% Toner', brand: 'Anua', status: 'delivered' },
-  ] as const;
 
   const renderHome = () => (
     <div style={{ paddingBottom: 140 }}>
@@ -652,11 +558,9 @@ export default function DiscoverPage() {
             overflowX: 'auto',
             paddingRight: 20,
             paddingBottom: 6,
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
           }}
         >
-          {conciergeRequests.map((r) => {
+          {CONCIERGE_REQUESTS.map((r) => {
             const isDone = r.status === 'delivered';
             return (
               <div
@@ -1109,7 +1013,7 @@ export default function DiscoverPage() {
         <div style={{ width: 200, height: 3, background: '#e8e4de', borderRadius: 9999, position: 'relative' }}>
           <div
             style={{
-              width: `${((currentQ + 1) / 8) * 100}%`,
+              width: `${((currentQ + 1) / QUIZ_LENGTH) * 100}%`,
               height: '100%',
               background: '#3d7a5f',
               borderRadius: 9999,
@@ -1118,7 +1022,7 @@ export default function DiscoverPage() {
           />
         </div>
         <span style={{ fontSize: 12, color: '#9a9a9a', fontWeight: 500 }}>
-          Q{currentQ + 1} / 8
+          Q{currentQ + 1} / {QUIZ_LENGTH}
         </span>
       </div>
 
@@ -1240,7 +1144,7 @@ export default function DiscoverPage() {
       >
         <button
           disabled={selected === null}
-          onClick={currentQ === 7 ? submitQuiz : goNext}
+          onClick={currentQ === QUIZ_LENGTH - 1 ? submitQuiz : goNext}
           style={{
             width: '100%',
             height: 54,
@@ -1254,7 +1158,11 @@ export default function DiscoverPage() {
             pointerEvents: selected === null ? 'none' : 'auto',
           }}
         >
-          {selected === null ? '선택해주세요' : currentQ === 7 ? '결과 분석하기 →' : '다음 →'}
+          {selected === null
+            ? '선택해주세요'
+            : currentQ === QUIZ_LENGTH - 1
+            ? '결과 분석하기 →'
+            : '다음 →'}
         </button>
       </div>
     </div>
@@ -1348,8 +1256,6 @@ export default function DiscoverPage() {
             flex: 1,
             overflowY: 'auto',
             paddingBottom: '160px',
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
           }}
         >
         {/* ── Section 1: Header ── */}

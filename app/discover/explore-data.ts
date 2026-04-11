@@ -1,5 +1,8 @@
 // ── Types ─────────────────────────────────────────────────────
 
+import type { AgeGroup } from '../../lib/klowUserState';
+export type { AgeGroup };
+
 export interface QuizOption {
   emoji: string;
   text: string;
@@ -14,7 +17,6 @@ export interface QuizQuestion {
   options: QuizOption[];
 }
 
-export type AgeGroup = 'teen' | 'twenties' | 'thirties' | 'forties';
 export const AGE_GROUP_BY_INDEX: AgeGroup[] = ['teen', 'twenties', 'thirties', 'forties'];
 
 export interface ResultProduct {
@@ -150,29 +152,130 @@ export const QUESTIONS: QuizQuestion[] = [
   },
 ];
 
+// ── Result theme / age copy / ingredients ─────────────────────
+
+export interface TypeTheme {
+  bg: string;
+  border: string;
+  accent: string;
+  light: string;
+}
+
+export const TYPE_THEMES: Record<ResultTypeKey, TypeTheme> = {
+  속건조유목민: { bg: '#EFF8FF', border: '#BFDBFE', accent: '#3B82F6', light: '#EFF8FF' },
+  번들폭주형:   { bg: '#FFFBEB', border: '#FDE68A', accent: '#D97706', light: '#FFFBEB' },
+  민감폭발형:   { bg: '#F0FDF4', border: '#BBF7D0', accent: '#3d7a5f', light: '#f0f7f3' },
+  장벽붕괴형:   { bg: '#F0FDFA', border: '#99F6E4', accent: '#0D9488', light: '#F0FDFA' },
+  수분중독형:   { bg: '#EFF6FF', border: '#BAE6FD', accent: '#0284C7', light: '#EFF6FF' },
+  탄력저하형:   { bg: '#FFF1F2', border: '#FECDD3', accent: '#E11D48', light: '#FFF1F2' },
+};
+
+export const AGE_GROUP_LABEL: Record<AgeGroup, string> = {
+  teen: '10대',
+  twenties: '20대',
+  thirties: '30대',
+  forties: '40대 이상',
+};
+
+export const AGE_COPY: Record<ResultTypeKey, Record<AgeGroup, string>> = {
+  속건조유목민: {
+    teen:     '10대 피부는 수분 공급만 잘 해줘도 확 달라져',
+    twenties: '20대 속건조는 지금 잡아야 나이 들어서 편해',
+    thirties: '30대부터는 수분이랑 영양을 같이 챙겨야 해',
+    forties:  '40대 이상은 수분 잠금이 핵심이야, 오일까지 함께',
+  },
+  번들폭주형: {
+    teen:     '10대 지성은 과도한 세안이 오히려 피지를 늘려',
+    twenties: '20대 번들거림은 수분 부족이 원인인 경우가 많아',
+    thirties: '30대는 피지 잡으면서 노화도 같이 신경 써야 해',
+    forties:  '40대는 피지보다 모공 케어에 더 집중해야 할 때야',
+  },
+  민감폭발형: {
+    teen:     '10대 민감성은 최대한 단순하게, 자극 없이가 답이야',
+    twenties: '20대 민감성은 장벽 강화가 근본적인 해결책이야',
+    thirties: '30대는 진정하면서 초기 노화도 같이 잡아야 해',
+    forties:  '40대는 얇아진 피부 장벽부터 다시 채워야 해',
+  },
+  장벽붕괴형: {
+    teen:     '10대 장벽 붕괴는 잘못된 세안 습관이 원인일 수 있어',
+    twenties: '20대는 지금 장벽 회복에만 집중하면 금방 나아져',
+    thirties: '30대 장벽 붕괴는 회복하면서 영양도 같이 줘야 해',
+    forties:  '40대는 장벽 회복과 탄력 케어를 동시에 해야 해',
+  },
+  수분중독형: {
+    teen:     '10대는 수분 레이어링 습관만 잡아도 피부가 달라져',
+    twenties: '20대 수분 중독형은 수분 잠금 마지막 단계가 핵심이야',
+    thirties: '30대는 수분 잠금에 콜라겐까지 더해줄 때야',
+    forties:  '40대는 수분이랑 유분을 같이 채워줘야 촉촉함이 유지돼',
+  },
+  탄력저하형: {
+    teen:     '10대에 탄력 케어라니, 나중에 진짜 감사하게 될 거야',
+    twenties: '20대부터 탄력 관리 시작하면 30대가 완전히 달라져',
+    thirties: '30대는 지금이 탄력 케어 골든타임이야, 지금 시작해',
+    forties:  '40대는 집중 리프팅 케어가 필요한 시점이야',
+  },
+};
+
+export const KEY_INGREDIENTS: Record<ResultTypeKey, Record<AgeGroup, string[]>> = {
+  속건조유목민: {
+    teen:     ['히알루론산', '세라마이드', '알로에베라'],
+    twenties: ['히알루론산', '판테놀', '글리세린'],
+    thirties: ['히알루론산', '펩타이드', '나이아신아마이드'],
+    forties:  ['히알루론산', '콜라겐', '스쿠알란'],
+  },
+  번들폭주형: {
+    teen:     ['살리실산', '티트리', '나이아신아마이드'],
+    twenties: ['BHA', 'AHA', '나이아신아마이드'],
+    thirties: ['나이아신아마이드', '레티놀', 'AHA'],
+    forties:  ['나이아신아마이드', '레티놀', '펩타이드'],
+  },
+  민감폭발형: {
+    teen:     ['센텔라', '판테놀', '알로에베라'],
+    twenties: ['센텔라', '마데카소사이드', '베타글루칸'],
+    thirties: ['센텔라', '펩타이드', '아줄렌'],
+    forties:  ['센텔라', '세라마이드', '스쿠알란'],
+  },
+  장벽붕괴형: {
+    teen:     ['세라마이드', '판테놀', '마데카소사이드'],
+    twenties: ['세라마이드', '콜레스테롤', '베타글루칸'],
+    thirties: ['세라마이드', '펩타이드', '나이아신아마이드'],
+    forties:  ['세라마이드', '레티놀', '스쿠알란'],
+  },
+  수분중독형: {
+    teen:     ['히알루론산', '글리세린', '알란토인'],
+    twenties: ['히알루론산', '판테놀', '폴리글루타민산'],
+    thirties: ['히알루론산', '펩타이드', '마린콜라겐'],
+    forties:  ['히알루론산', '콜라겐', '스쿠알란'],
+  },
+  탄력저하형: {
+    teen:     ['나이아신아마이드', '비타민C', '펩타이드'],
+    twenties: ['레티놀', '비타민C', '펩타이드'],
+    thirties: ['레티놀', '콜라겐', 'EGF'],
+    forties:  ['레티놀', '콜라겐', '엘라스틴'],
+  },
+};
+
 // ── Result mapping ────────────────────────────────────────────
 
-export function getResultType(
-  scores: Record<string, number>,
-): ResultTypeKey {
-  const 속건조 = scores['속건조'] || 0;
-  const 유분 = scores['유분'] || 0;
-  const 민감 = scores['민감'] || 0;
-  const 탄력 = scores['탄력'] || 0;
+export type ScoreKey = '속건조' | '유분' | '민감' | '탄력';
+export const SCORE_KEYS: ScoreKey[] = ['속건조', '유분', '민감', '탄력'];
 
-  // STEP 1: Exception combinations
-  if (속건조 >= 6 && 민감 >= 6) return '장벽붕괴형';
-  if (속건조 >= 9) return '수분중독형';
+export function getResultType(scores: Record<string, number>): ResultTypeKey {
+  const dry = scores['속건조'] || 0;
+  const oily = scores['유분'] || 0;
+  const sensitive = scores['민감'] || 0;
+  const elastic = scores['탄력'] || 0;
 
-  // STEP 2: Highest score wins
-  const max = Math.max(속건조, 유분, 민감, 탄력);
+  // Exception combinations take priority over highest-score
+  if (dry >= 6 && sensitive >= 6) return '장벽붕괴형';
+  if (dry >= 9) return '수분중독형';
 
-  // STEP 3: Tiebreakers
-  if (민감 === max && 민감 > 0) return '민감폭발형';
-  if (유분 === max && 유분 > 0) return '번들폭주형';
-  if (탄력 === max && 탄력 > 0) return '탄력저하형';
-  if (속건조 === max && 속건조 > 0) return '속건조유목민';
-
+  // Highest score wins, with sensitive > oily > elastic > dry tiebreaker
+  const max = Math.max(dry, oily, sensitive, elastic);
+  if (max === 0) return '속건조유목민';
+  if (sensitive === max) return '민감폭발형';
+  if (oily === max) return '번들폭주형';
+  if (elastic === max) return '탄력저하형';
   return '속건조유목민';
 }
 
