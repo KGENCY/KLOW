@@ -1,7 +1,12 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npx --yes tsc --noEmit)"
+      "Bash(npx --yes tsc --noEmit)",
+      "WebFetch(domain:assets2.lottiefiles.com)"
     ]
-  }
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "stitch"
+  ]
 }
