@@ -11,6 +11,9 @@ import {
   type ResultTypeKey,
 } from '../explore-data';
 import type { AgeGroup } from '../../../lib/klowUserState';
+import { useT } from '@/lib/i18n';
+import { useAppStore } from '@/store/useAppStore';
+import { Icon, iconForEmoji, RESULT_TYPE_ICON } from './Icon';
 import SaveSheet from './SaveSheet';
 
 type Props = {
@@ -21,7 +24,8 @@ type Props = {
   showLoginToast: boolean;
   showSaveSheet: boolean;
   showSaveToast: boolean;
-  onAddToCart: () => void;
+  onAddToCart: (productId: string) => void;
+  onBuyNow: (productId: string) => void;
   onSaveClick: () => void;
   onSaveConfirm: () => void;
   onSaveSheetClose: () => void;
@@ -36,18 +40,85 @@ export default function ResultStage({
   showSaveSheet,
   showSaveToast,
   onAddToCart,
+  onBuyNow,
   onSaveClick,
   onSaveConfirm,
   onSaveSheetClose,
   onReset,
 }: Props) {
+  const t = useT();
   const result = RESULT_COPY[resultType];
   const theme = TYPE_THEMES[resultType];
-  const ageLabel = AGE_GROUP_LABEL[ageGroup];
-  const ageHeadline = AGE_COPY[resultType][ageGroup];
+  const ageLabel = t(AGE_GROUP_LABEL[ageGroup]);
+  const ageHeadline = t(AGE_COPY[resultType][ageGroup]);
   const ingredients = KEY_INGREDIENTS[resultType][ageGroup];
 
+  const wishlist = useAppStore((s) => s.wishlist);
+  const toggleWishlist = useAppStore((s) => s.toggleWishlist);
+
   if (!result) return null;
+
+  const HeartButton = ({ productId }: { productId: string }) => {
+    const active = wishlist.includes(productId);
+    return (
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleWishlist(productId);
+        }}
+        aria-label="Wishlist"
+        style={{
+          width: 36,
+          height: 36,
+          flexShrink: 0,
+          borderRadius: 9999,
+          border: `1px solid ${active ? '#7C3AED' : '#EFEAF7'}`,
+          background: active ? '#F3EEFF' : '#FFFFFF',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          transition: 'all 150ms ease',
+        }}
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill={active ? '#7C3AED' : 'none'}
+          stroke={active ? '#7C3AED' : '#8A80A5'}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+      </button>
+    );
+  };
+
+  const BuyButton = ({ productId }: { productId: string }) => (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        onBuyNow(productId);
+      }}
+      style={{
+        flex: 1,
+        height: 36,
+        borderRadius: 9999,
+        background: '#7C3AED',
+        color: 'white',
+        fontSize: 12,
+        fontWeight: 700,
+        border: 'none',
+        cursor: 'pointer',
+        letterSpacing: '-0.01em',
+      }}
+    >
+      {t({ ko: '구매하기', en: 'Buy now' })}
+    </button>
+  );
 
   return (
     <div
@@ -57,6 +128,7 @@ export default function ResultStage({
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
+        background: '#FFFFFF',
       }}
     >
       <div
@@ -64,7 +136,7 @@ export default function ResultStage({
         style={{ flex: 1, overflowY: 'auto', paddingBottom: '160px' }}
       >
         {/* Header */}
-        <div style={{ background: theme.bg, padding: '32px 24px 24px', textAlign: 'center' }}>
+        <div style={{ background: theme.bg, padding: '36px 24px 28px', textAlign: 'center' }}>
           <div
             style={{
               display: 'inline-flex',
@@ -74,7 +146,7 @@ export default function ResultStage({
               border: `1px solid ${theme.border}`,
               borderRadius: 9999,
               padding: '6px 14px',
-              marginBottom: 16,
+              marginBottom: 18,
               opacity: 0,
               animation: 'fadeUp8 400ms ease-out 0.15s forwards',
             }}
@@ -87,25 +159,45 @@ export default function ResultStage({
                 padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 700,
+                letterSpacing: '-0.01em',
               }}
             >
               {ageLabel}
             </span>
-            <span style={{ fontSize: 13, color: theme.accent, fontWeight: 600 }}>
-              {result.name}
+            <span
+              style={{
+                fontSize: 13,
+                color: theme.accent,
+                fontWeight: 700,
+                letterSpacing: '-0.01em',
+              }}
+            >
+              {t(result.name)}
             </span>
           </div>
 
           <div
             style={{
-              fontSize: 64,
-              marginTop: 4,
-              marginBottom: 8,
+              width: 92,
+              height: 92,
+              margin: '4px auto 14px',
+              borderRadius: '50%',
+              background: '#FFFFFF',
+              border: `1px solid ${theme.border}`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 10px 24px rgba(124,58,237,0.10)',
               opacity: 0,
               animation: 'emojiDrop 500ms cubic-bezier(0.34,1.56,0.64,1) forwards',
             }}
           >
-            {result.emoji}
+            <Icon
+              name={RESULT_TYPE_ICON[resultType]}
+              size={48}
+              color={theme.accent}
+              strokeWidth={1.7}
+            />
           </div>
 
           <div
@@ -113,22 +205,23 @@ export default function ResultStage({
               fontSize: 26,
               fontWeight: 800,
               color: '#1A1A1A',
-              letterSpacing: '-0.01em',
+              letterSpacing: '-0.02em',
               opacity: 0,
               animation: 'fadeUp20 500ms ease-out 0.5s forwards',
             }}
           >
-            {result.name}
+            {t(result.name)}
           </div>
 
           <div
             style={{
-              fontSize: 14,
+              fontSize: 13,
               color: theme.accent,
-              fontWeight: 500,
-              marginTop: 6,
+              fontWeight: 600,
+              marginTop: 8,
               opacity: 0,
               animation: 'fadeUp8 400ms ease-out 0.7s forwards',
+              letterSpacing: '-0.01em',
             }}
           >
             {ageHeadline}
@@ -140,26 +233,34 @@ export default function ResultStage({
           style={{
             margin: '20px 16px 0',
             background: 'white',
-            border: '1px solid #EEEEEE',
+            border: '1px solid #F1ECFA',
             borderRadius: 20,
             padding: 22,
             opacity: 0,
             animation: 'fadeUp24 500ms ease-out 0.9s forwards',
           }}
         >
-          <div style={{ fontSize: 16, fontWeight: 700, color: '#1a1a1a', marginBottom: 12 }}>
-            {result.headline}
+          <div
+            style={{
+              fontSize: 16,
+              fontWeight: 800,
+              color: '#1a1a1a',
+              marginBottom: 14,
+              letterSpacing: '-0.015em',
+            }}
+          >
+            {t(result.headline)}
           </div>
-          <div style={{ fontSize: 14, color: '#666666', lineHeight: 1.9 }}>
+          <div style={{ fontSize: 13.5, color: '#5B5566', lineHeight: 1.85 }}>
             {result.copy.map((line, i) => (
               <span key={i}>
-                {line}
+                {t(line)}
                 <br />
               </span>
             ))}
           </div>
 
-          <div style={{ height: 1, background: '#EEEEEE', margin: '16px 0' }} />
+          <div style={{ height: 1, background: '#F1ECFA', margin: '18px 0' }} />
 
           <div
             style={{
@@ -172,15 +273,21 @@ export default function ResultStage({
             <div style={{ width: '100%' }}>
               <div
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
                   fontSize: 11,
                   color: theme.accent,
-                  fontWeight: 700,
+                  fontWeight: 800,
                   textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
+                  letterSpacing: '0.08em',
                   marginBottom: 12,
                 }}
               >
-                ✓ 좋아요
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12.5l5 5L20 7" />
+                </svg>
+                {t({ ko: '좋아요', en: 'Loves' })}
               </div>
               <div>
                 {result.good.map((item, i) => (
@@ -193,14 +300,14 @@ export default function ResultStage({
                       padding: '6px 12px',
                       fontSize: 12,
                       color: theme.accent,
-                      fontWeight: 500,
+                      fontWeight: 600,
                       display: 'inline-block',
                       whiteSpace: 'nowrap',
                       marginRight: 4,
                       marginBottom: 6,
                     }}
                   >
-                    {item}
+                    {t(item)}
                   </span>
                 ))}
               </div>
@@ -208,35 +315,41 @@ export default function ResultStage({
             <div style={{ width: '100%' }}>
               <div
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
                   fontSize: 11,
-                  color: '#999999',
-                  fontWeight: 700,
+                  color: '#9B93AE',
+                  fontWeight: 800,
                   textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
+                  letterSpacing: '0.08em',
                   marginBottom: 12,
                 }}
               >
-                ✗ 피해요
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9B93AE" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+                {t({ ko: '피해요', en: 'Avoid' })}
               </div>
               <div>
                 {result.bad.map((item, i) => (
                   <span
                     key={i}
                     style={{
-                      background: '#f5f5f5',
-                      border: '1px solid #EEEEEE',
+                      background: '#F7F5FB',
+                      border: '1px solid #EFEAF7',
                       borderRadius: 9999,
                       padding: '6px 12px',
                       fontSize: 12,
-                      color: '#999999',
-                      fontWeight: 500,
+                      color: '#8A80A5',
+                      fontWeight: 600,
                       display: 'inline-block',
                       whiteSpace: 'nowrap',
                       marginRight: 4,
                       marginBottom: 6,
                     }}
                   >
-                    {item}
+                    {t(item)}
                   </span>
                 ))}
               </div>
@@ -257,9 +370,17 @@ export default function ResultStage({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <span style={{ fontSize: 16 }}>🔬</span>
-            <span style={{ fontSize: 14, fontWeight: 700, color: theme.accent }}>
-              지금 이 성분 찾아봐
+            <Icon name="spark" size={14} color={theme.accent} strokeWidth={2} />
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 800,
+                color: theme.accent,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+              }}
+            >
+              {t({ ko: '지금 찾아봐야 할 성분', en: 'Look for these ingredients' })}
             </span>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -272,11 +393,12 @@ export default function ResultStage({
                   borderRadius: 9999,
                   padding: '6px 14px',
                   fontSize: 13,
-                  fontWeight: 600,
+                  fontWeight: 700,
                   color: theme.accent,
+                  letterSpacing: '-0.01em',
                 }}
               >
-                {ing}
+                {t(ing)}
               </span>
             ))}
           </div>
@@ -285,19 +407,28 @@ export default function ResultStage({
         {/* Star match */}
         <div
           style={{
-            margin: '16px 16px 0',
+            margin: '20px 16px 0',
             textAlign: 'center',
             opacity: 0,
             animation: 'fadeUp8 400ms ease-out 1.3s forwards',
           }}
         >
-          <div style={{ fontSize: 11, color: '#999999', marginBottom: 12 }}>
-            이런 피부결을 가진 스타
+          <div
+            style={{
+              fontSize: 11,
+              color: '#9B93AE',
+              marginBottom: 12,
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {t({ ko: '이런 피부결을 가진 스타', en: 'Stars with this skin' })}
           </div>
           <div style={{ display: 'inline-flex', gap: 8, justifyContent: 'center' }}>
             {[
-              { label: '남', name: result.star.male },
-              { label: '여', name: result.star.female },
+              { label: { ko: '남', en: 'M' } as const, name: result.star.male },
+              { label: { ko: '여', en: 'F' } as const, name: result.star.female },
             ].map((s, i) => (
               <div
                 key={i}
@@ -319,15 +450,15 @@ export default function ResultStage({
                     borderRadius: '50%',
                     color: 'white',
                     fontSize: 10,
-                    fontWeight: 700,
+                    fontWeight: 800,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  {s.label}
+                  {t(s.label)}
                 </div>
-                <span style={{ fontSize: 14, color: '#1a1a1a', fontWeight: 600 }}>
+                <span style={{ fontSize: 14, color: '#1a1a1a', fontWeight: 700 }}>
                   {s.name}
                 </span>
               </div>
@@ -337,14 +468,33 @@ export default function ResultStage({
 
         {/* Videos */}
         <div
-          style={{ marginTop: 24, opacity: 0, animation: 'fadeUp24 500ms ease-out 1.6s forwards' }}
+          style={{ marginTop: 28, opacity: 0, animation: 'fadeUp24 500ms ease-out 1.6s forwards' }}
         >
           <div style={{ padding: '0 16px', marginBottom: 12 }}>
-            <div style={{ fontSize: 18, fontWeight: 700, color: '#1a1a1a' }}>
-              같은 타입이 실제로 쓰는 루틴
-            </div>
-            <div style={{ fontSize: 12, color: '#999999', marginTop: 2 }}>
-              실제 K-뷰티 인플루언서 영상
+            <span
+              style={{
+                fontSize: 11,
+                color: theme.accent,
+                fontWeight: 800,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+              }}
+            >
+              {t({ ko: '매칭 루틴', en: 'MATCHED ROUTINES' })}
+            </span>
+            <div
+              style={{
+                fontSize: 15,
+                fontWeight: 800,
+                color: '#1a1a1a',
+                marginTop: 2,
+                letterSpacing: '-0.015em',
+              }}
+            >
+              {t({
+                ko: '같은 타입이 실제로 쓰는 루틴',
+                en: 'Routines from the same skin type',
+              })}
             </div>
           </div>
           <div
@@ -358,7 +508,7 @@ export default function ResultStage({
                   width: 200,
                   flexShrink: 0,
                   background: 'white',
-                  border: '1px solid #EEEEEE',
+                  border: '1px solid #F1ECFA',
                   borderRadius: 18,
                   overflow: 'hidden',
                 }}
@@ -366,7 +516,7 @@ export default function ResultStage({
                 <div
                   style={{
                     height: 240,
-                    background: result.videoGradient,
+                    background: theme.softGradient,
                     position: 'relative',
                     display: 'flex',
                     alignItems: 'center',
@@ -377,7 +527,7 @@ export default function ResultStage({
                     style={{
                       width: 44,
                       height: 44,
-                      background: 'rgba(255,255,255,0.9)',
+                      background: 'rgba(255,255,255,0.95)',
                       borderRadius: '50%',
                       display: 'flex',
                       alignItems: 'center',
@@ -391,49 +541,51 @@ export default function ResultStage({
                   <div
                     style={{
                       position: 'absolute',
-                      top: 8,
-                      left: 8,
-                      background: 'rgba(0,0,0,0.6)',
+                      top: 10,
+                      left: 10,
+                      background: 'rgba(26,26,26,0.72)',
                       borderRadius: 9999,
-                      padding: '4px 8px',
+                      padding: '4px 9px',
                       fontSize: 11,
                       color: 'white',
+                      fontWeight: 700,
                     }}
                   >
-                    {video.country}
+                    {t(video.country)}
                   </div>
                   <div
                     style={{
                       position: 'absolute',
-                      bottom: 8,
-                      right: 8,
-                      background: 'rgba(0,0,0,0.6)',
+                      bottom: 10,
+                      right: 10,
+                      background: 'rgba(26,26,26,0.72)',
                       borderRadius: 9999,
-                      padding: '4px 8px',
+                      padding: '4px 9px',
                       fontSize: 11,
                       color: 'white',
+                      fontWeight: 700,
                     }}
                   >
                     {video.duration}
                   </div>
                 </div>
                 <div style={{ padding: 12 }}>
-                  <div style={{ fontSize: 13, color: '#1a1a1a', fontWeight: 600 }}>
+                  <div style={{ fontSize: 13, color: '#1a1a1a', fontWeight: 700 }}>
                     {video.influencer}
                   </div>
                   <div
                     style={{
                       fontSize: 12,
-                      color: '#666666',
+                      color: '#5B5566',
                       marginTop: 4,
-                      lineHeight: 1.4,
+                      lineHeight: 1.45,
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
                       WebkitBoxOrient: 'vertical',
                       overflow: 'hidden',
                     }}
                   >
-                    {video.caption}
+                    {t(video.caption)}
                   </div>
                 </div>
               </div>
@@ -441,192 +593,246 @@ export default function ResultStage({
           </div>
         </div>
 
-        {/* Products */}
+        {/* Products — creator-SHOP style grid */}
         <div
-          style={{ marginTop: 24, opacity: 0, animation: 'fadeUp24 500ms ease-out 1.9s forwards' }}
+          style={{ marginTop: 32, opacity: 0, animation: 'fadeUp24 500ms ease-out 1.9s forwards' }}
         >
-          <div style={{ padding: '0 16px', marginBottom: 12 }}>
-            <div style={{ fontSize: 18, fontWeight: 700, color: '#1a1a1a' }}>
-              {result.name} 추천 제품
-            </div>
-            <div style={{ fontSize: 12, color: theme.accent, marginTop: 2 }}>
-              {ageLabel} 피부에 맞는 성분으로 골랐어요
+          <div style={{ padding: '0 16px', marginBottom: 14 }}>
+            <span
+              style={{
+                fontSize: 11,
+                color: theme.accent,
+                fontWeight: 800,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+              }}
+            >
+              {t({ ko: '추천 제품', en: 'RECOMMENDED · SHOP' })} · {result.products.length}
+            </span>
+            <div
+              style={{
+                fontSize: 15,
+                fontWeight: 800,
+                color: '#1a1a1a',
+                marginTop: 2,
+                letterSpacing: '-0.015em',
+              }}
+            >
+              {t({
+                ko: '내 피부에 맞춘 제품이에요',
+                en: 'Picked for your skin',
+              })}
             </div>
           </div>
-          <div
-            className="no-scrollbar"
-            style={{ display: 'flex', gap: 12, overflowX: 'auto', padding: '0 16px' }}
-          >
-            {result.products.map((prod, i) => (
-              <div
-                key={i}
-                style={{
-                  width: 160,
-                  flexShrink: 0,
-                  background: 'white',
-                  border: '1px solid #EEEEEE',
-                  borderRadius: 18,
-                  overflow: 'hidden',
-                  position: 'relative',
-                }}
-              >
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: '0 16px' }}>
+            {result.products.map((prod) => (
+              <div key={prod.id} style={{ display: 'flex', flexDirection: 'column' }}>
                 <div
                   style={{
-                    height: 160,
-                    background: theme.light,
+                    position: 'relative',
+                    width: '100%',
+                    aspectRatio: '1 / 1',
+                    borderRadius: 18,
+                    overflow: 'hidden',
+                    background: theme.softGradient,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: 56,
-                    position: 'relative',
                   }}
                 >
                   <div
                     style={{
                       position: 'absolute',
-                      top: 8,
-                      left: 8,
+                      top: 10,
+                      left: 10,
                       background: theme.accent,
                       color: 'white',
                       borderRadius: 6,
                       padding: '3px 8px',
                       fontSize: 11,
-                      fontWeight: 700,
+                      fontWeight: 800,
+                      letterSpacing: '-0.01em',
+                      zIndex: 1,
                     }}
                   >
-                    {prod.discount}
+                    −{prod.discount}
                   </div>
-                  {prod.emoji}
+                  <Icon
+                    name={iconForEmoji(prod.emoji)}
+                    size={72}
+                    color={theme.accent}
+                    strokeWidth={1.5}
+                  />
                 </div>
-                <div style={{ padding: 12 }}>
-                  <div
+                <p
+                  style={{
+                    fontSize: 10,
+                    color: '#8A80A5',
+                    fontWeight: 800,
+                    marginTop: 10,
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {prod.brand}
+                </p>
+                <p
+                  style={{
+                    fontSize: 12.5,
+                    color: '#1a1a1a',
+                    fontWeight: 700,
+                    lineHeight: 1.35,
+                    marginTop: 2,
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                    minHeight: 32,
+                  }}
+                >
+                  {t(prod.name)}
+                </p>
+                <div style={{ marginTop: 4, display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                  <span style={{ fontSize: 14, color: '#1a1a1a', fontWeight: 800 }}>
+                    {prod.price}
+                  </span>
+                  <span
                     style={{
-                      fontSize: 10,
-                      color: '#999999',
-                      fontWeight: 500,
-                      marginBottom: 4,
-                      letterSpacing: '0.04em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {prod.brand}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 13,
-                      color: '#1a1a1a',
+                      fontSize: 11,
+                      color: '#B3ABC1',
+                      textDecoration: 'line-through',
                       fontWeight: 600,
-                      lineHeight: 1.3,
-                      marginBottom: 8,
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
                     }}
                   >
-                    {prod.name}
-                  </div>
-                  <div
-                    style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}
-                  >
-                    <span style={{ fontSize: 15, color: '#1a1a1a', fontWeight: 700 }}>
-                      {prod.price}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        color: '#999999',
-                        textDecoration: 'line-through',
-                        marginLeft: 4,
-                      }}
-                    >
-                      {prod.original}
-                    </span>
-                  </div>
-                  <button
-                    onClick={onAddToCart}
-                    style={{
-                      width: '100%',
-                      height: 32,
-                      borderRadius: 9999,
-                      background: theme.accent,
-                      color: 'white',
-                      fontSize: 12,
-                      fontWeight: 700,
-                      border: 'none',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    담기 +
-                  </button>
+                    {prod.original}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+                  <HeartButton productId={prod.id} />
+                  <BuyButton productId={prod.id} />
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Crosssell */}
+        {/* Crosssell — same card style with heart + buy */}
         {crosssellKeys.length > 0 && (
-          <div style={{ marginTop: 24, padding: '0 16px' }}>
+          <div style={{ marginTop: 32, padding: '0 16px' }}>
             {crosssellKeys.map((key) => {
               const cs = CROSSSELL_COPY[key];
               const prods = CROSSSELL_PRODUCTS[key];
               if (!cs) return null;
               return (
-                <div
-                  key={key}
-                  style={{
-                    background: theme.light,
-                    border: `1px solid ${theme.border}`,
-                    borderRadius: 16,
-                    padding: '16px 18px',
-                    marginBottom: 12,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 20 }}>{cs.emoji}</span>
-                    <span style={{ fontSize: 14, color: theme.accent, fontWeight: 600 }}>
-                      {cs.title}
-                    </span>
+                <div key={key} style={{ marginBottom: 20 }}>
+                  <div
+                    style={{
+                      background: theme.light,
+                      border: `1px solid ${theme.border}`,
+                      borderRadius: 16,
+                      padding: '14px 16px',
+                      marginBottom: 12,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 12,
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: 12,
+                        background: '#FFFFFF',
+                        border: `1px solid ${theme.border}`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Icon
+                        name={iconForEmoji(cs.emoji)}
+                        size={22}
+                        color={theme.accent}
+                        strokeWidth={1.8}
+                      />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          fontSize: 13.5,
+                          color: '#1a1a1a',
+                          fontWeight: 800,
+                          letterSpacing: '-0.01em',
+                        }}
+                      >
+                        {t(cs.title)}
+                      </div>
+                      <div style={{ fontSize: 12, color: theme.accent, marginTop: 2, fontWeight: 600 }}>
+                        {t(cs.sub)}
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ fontSize: 12, color: '#666666', marginTop: 4 }}>{cs.sub}</div>
                   {prods && (
-                    <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                      {prods.map((p, i) => (
-                        <div
-                          key={i}
-                          style={{
-                            flex: 1,
-                            background: 'white',
-                            border: `1px solid ${theme.border}`,
-                            borderRadius: 12,
-                            padding: 10,
-                            textAlign: 'center',
-                          }}
-                        >
-                          <div style={{ fontSize: 28, marginBottom: 4 }}>{p.emoji}</div>
-                          <div style={{ fontSize: 10, color: '#999999', marginBottom: 2 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                      {prods.map((p) => (
+                        <div key={p.id} style={{ display: 'flex', flexDirection: 'column' }}>
+                          <div
+                            style={{
+                              position: 'relative',
+                              width: '100%',
+                              aspectRatio: '1 / 1',
+                              borderRadius: 18,
+                              overflow: 'hidden',
+                              background: theme.softGradient,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <Icon
+                              name={iconForEmoji(p.emoji)}
+                              size={64}
+                              color={theme.accent}
+                              strokeWidth={1.5}
+                            />
+                          </div>
+                          <p
+                            style={{
+                              fontSize: 10,
+                              color: '#8A80A5',
+                              fontWeight: 800,
+                              marginTop: 10,
+                              letterSpacing: '0.04em',
+                              textTransform: 'uppercase',
+                            }}
+                          >
                             {p.brand}
-                          </div>
-                          <div
+                          </p>
+                          <p
                             style={{
-                              fontSize: 11,
+                              fontSize: 12.5,
                               color: '#1a1a1a',
-                              fontWeight: 600,
-                              lineHeight: 1.3,
-                            }}
-                          >
-                            {p.name}
-                          </div>
-                          <div
-                            style={{
-                              fontSize: 12,
-                              color: theme.accent,
                               fontWeight: 700,
-                              marginTop: 4,
+                              lineHeight: 1.35,
+                              marginTop: 2,
+                              display: '-webkit-box',
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: 'vertical',
+                              overflow: 'hidden',
+                              minHeight: 32,
                             }}
                           >
-                            {p.price}
+                            {t(p.name)}
+                          </p>
+                          <div style={{ marginTop: 4 }}>
+                            <span style={{ fontSize: 14, color: '#1a1a1a', fontWeight: 800 }}>
+                              {p.price}
+                            </span>
+                          </div>
+                          <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+                            <HeartButton productId={p.id} />
+                            <BuyButton productId={p.id} />
                           </div>
                         </div>
                       ))}
@@ -657,7 +863,10 @@ export default function ResultStage({
               boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
             }}
           >
-            로그인하고 장바구니에 담아보세요
+            {t({
+              ko: '로그인하고 장바구니에 담아보세요',
+              en: 'Sign in to add to your cart',
+            })}
           </div>
         )}
       </div>
@@ -681,7 +890,13 @@ export default function ResultStage({
             boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
           }}
         >
-          ✦ 프로필에 저장됐어요! 맞춤 추천이 더 정확해질 거예요
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Icon name="spark" size={14} color="#FFFFFF" strokeWidth={2.2} />
+            {t({
+              ko: '프로필에 저장됐어요! 맞춤 추천이 더 정확해질 거예요',
+              en: 'Saved to your profile — recommendations just got sharper',
+            })}
+          </span>
         </div>
       )}
 
@@ -719,27 +934,24 @@ export default function ResultStage({
             width: '100%',
             height: '54px',
             borderRadius: '9999px',
-            background: `linear-gradient(135deg, ${theme.accent} 0%, ${theme.accent} 100%)`,
+            background: '#7C3AED',
             color: 'white',
             fontSize: '15px',
-            fontWeight: 700,
+            fontWeight: 800,
+            letterSpacing: '-0.01em',
             border: 'none',
             cursor: 'pointer',
-            boxShadow: '0 -2px 20px rgba(0,0,0,0.12), 0 8px 32px rgba(0,0,0,0.18)',
+            boxShadow: '0 10px 24px rgba(124,58,237,0.28)',
             transform: 'translateY(0px)',
             transition: 'all 200ms ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = `0 12px 28px ${theme.accent}66, 0 4px 12px ${theme.accent}44`;
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0px)';
-            e.currentTarget.style.boxShadow =
-              '0 -2px 20px rgba(0,0,0,0.12), 0 8px 32px rgba(0,0,0,0.18)';
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
           }}
         >
-          ✦ 내 프로필에 저장하기
+          <Icon name="spark" size={16} color="#FFFFFF" strokeWidth={2.2} />
+          {t({ ko: '내 프로필에 저장하기', en: 'Save to my profile' })}
         </button>
 
         <button
@@ -748,13 +960,13 @@ export default function ResultStage({
             background: 'none',
             border: 'none',
             fontSize: '12px',
-            color: '#999999',
+            color: '#9B93AE',
             textDecoration: 'underline',
             cursor: 'pointer',
             padding: '4px 0',
           }}
         >
-          다시 분석하기
+          {t({ ko: '다시 분석하기', en: 'Re-analyze' })}
         </button>
       </div>
     </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   QUESTIONS,
   RESULT_COPY,
@@ -9,6 +10,7 @@ import {
   type ResultTypeKey,
 } from './explore-data';
 import { writeKlowState, useKlowState, type AgeGroup } from '../../lib/klowUserState';
+import { useAppStore } from '@/store/useAppStore';
 import IntroStage from './_components/IntroStage';
 import QuizStage from './_components/QuizStage';
 import AnalyzingStage from './_components/AnalyzingStage';
@@ -20,6 +22,8 @@ const EXPLORE_RESULT_KEY = 'klow-explore-result';
 type PageState = 'intro' | 'quiz' | 'analyzing' | 'result';
 
 export default function DiscoverPage() {
+  const router = useRouter();
+  const addToCart = useAppStore((s) => s.addToCart);
   const [pageState, setPageState] = useState<PageState>('intro');
   const [fading, setFading] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
@@ -140,11 +144,23 @@ export default function DiscoverPage() {
     }
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (productId: string) => {
     if (!klowState.isLoggedIn) {
       setShowLoginToast(true);
       setTimeout(() => setShowLoginToast(false), 2200);
+      return;
     }
+    addToCart([productId]);
+  };
+
+  const handleBuyNow = (productId: string) => {
+    if (!klowState.isLoggedIn) {
+      setShowLoginToast(true);
+      setTimeout(() => setShowLoginToast(false), 2200);
+      return;
+    }
+    addToCart([productId]);
+    router.push('/bag');
   };
 
   const handleSaveClick = () => {
@@ -199,6 +215,7 @@ export default function DiscoverPage() {
             showSaveSheet={showSaveSheet}
             showSaveToast={showSaveToast}
             onAddToCart={handleAddToCart}
+            onBuyNow={handleBuyNow}
             onSaveClick={handleSaveClick}
             onSaveConfirm={handleSaveConfirm}
             onSaveSheetClose={() => setShowSaveSheet(false)}

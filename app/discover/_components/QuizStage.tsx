@@ -1,6 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { QUESTIONS } from '../explore-data';
+import { useT } from '@/lib/i18n';
+import { Icon, iconForEmoji } from './Icon';
 
 const QUIZ_LENGTH = QUESTIONS.length;
 
@@ -25,11 +28,27 @@ export default function QuizStage({
   onNext,
   onSubmit,
 }: Props) {
+  const t = useT();
   const q = QUESTIONS[currentQ];
   const isLast = currentQ === QUIZ_LENGTH - 1;
 
+  // Local "just tapped" state so we can show the selection bounce
+  // for a beat before auto-advancing (Toss-style).
+  const [lockedPick, setLockedPick] = useState<number | null>(null);
+
+  const handlePick = (idx: number) => {
+    if (lockedPick !== null) return;
+    setLockedPick(idx);
+    onSelect(idx);
+    setTimeout(() => {
+      setLockedPick(null);
+      if (isLast) onSubmit();
+      else onNext();
+    }, 220);
+  };
+
   return (
-    <div style={{ paddingBottom: 180 }}>
+    <div style={{ paddingBottom: 120, background: '#FFFFFF', minHeight: '100vh' }}>
       <div
         style={{
           position: 'sticky',
@@ -41,12 +60,13 @@ export default function QuizStage({
           justifyContent: 'space-between',
           padding: '0 20px',
           background: '#FFFFFF',
-          borderBottom: '1px solid #EEEEEE',
+          borderBottom: '1px solid #F1ECFA',
         }}
       >
         <button
           onClick={onBack}
           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
+          aria-label="Back"
         >
           <svg
             width="20"
@@ -65,9 +85,10 @@ export default function QuizStage({
           style={{
             width: 200,
             height: 3,
-            background: '#EEEEEE',
+            background: '#F1ECFA',
             borderRadius: 9999,
             position: 'relative',
+            overflow: 'hidden',
           }}
         >
           <div
@@ -80,57 +101,57 @@ export default function QuizStage({
             }}
           />
         </div>
-        <span style={{ fontSize: 12, color: '#999999', fontWeight: 500 }}>
-          Q{currentQ + 1} / {QUIZ_LENGTH}
+        <span style={{ fontSize: 12, color: '#8A80A5', fontWeight: 600 }}>
+          {currentQ + 1} / {QUIZ_LENGTH}
         </span>
       </div>
 
       <div
         key={`q-${qKey}`}
         style={{
-          padding: '36px 24px 0',
+          padding: '40px 24px 0',
           animation: `${slideDir === 'next' ? 'slideInRight' : 'slideInLeft'} 220ms ease-out`,
         }}
       >
         <div
           style={{
             fontSize: 11,
-            color: '#999999',
-            fontWeight: 600,
-            letterSpacing: '0.08em',
+            color: '#7C3AED',
+            fontWeight: 800,
+            letterSpacing: '0.14em',
             textTransform: 'uppercase',
-            marginBottom: 8,
+            marginBottom: 10,
           }}
         >
-          {q.label}
+          {t(q.label)}
         </div>
         <div
           style={{
-            fontSize: 20,
+            fontSize: 22,
             fontWeight: 800,
             color: '#1A1A1A',
             lineHeight: 1.35,
-            letterSpacing: '-0.01em',
+            letterSpacing: '-0.015em',
             marginBottom: 32,
           }}
         >
-          {q.question}
+          {t(q.question)}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {q.options.map((opt, i) => {
-            const isSel = selected === i;
+            const isSel = selected === i || lockedPick === i;
             return (
               <button
-                key={`${currentQ}-${i}-${isSel}`}
-                onClick={() => onSelect(i)}
+                key={`${currentQ}-${i}`}
+                onClick={() => handlePick(i)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: 16,
-                  padding: '16px 20px',
-                  background: isSel ? '#F3EEFF' : 'white',
-                  border: isSel ? '2px solid #7C3AED' : '1.5px solid #EEEEEE',
+                  padding: '18px 20px',
+                  background: isSel ? '#F3EEFF' : '#FFFFFF',
+                  border: isSel ? '2px solid #7C3AED' : '1.5px solid #EFEAF7',
                   borderRadius: 18,
                   cursor: 'pointer',
                   position: 'relative',
@@ -144,86 +165,37 @@ export default function QuizStage({
                   style={{
                     width: 44,
                     height: 44,
-                    background: isSel ? '#EDE0FF' : '#F8F9FA',
+                    background: isSel ? '#E8DEF8' : '#F7F4FC',
                     borderRadius: 14,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: 24,
                     transition: 'background 150ms',
                     flexShrink: 0,
                   }}
                 >
-                  {opt.emoji}
+                  <Icon
+                    name={iconForEmoji(opt.emoji)}
+                    size={24}
+                    color={isSel ? '#7C3AED' : '#8A80A5'}
+                    strokeWidth={1.9}
+                  />
                 </div>
                 <span
                   style={{
                     fontSize: 15,
                     fontWeight: 500,
                     color: '#1a1a1a',
-                    lineHeight: 1.4,
+                    lineHeight: 1.45,
                     flex: 1,
                   }}
                 >
-                  {opt.text}
+                  {t(opt.text)}
                 </span>
-                {isSel && (
-                  <div
-                    style={{
-                      width: 22,
-                      height: 22,
-                      background: '#7C3AED',
-                      borderRadius: '50%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: 'white',
-                      fontSize: 11,
-                      position: 'absolute',
-                      right: 16,
-                    }}
-                  >
-                    ✓
-                  </div>
-                )}
               </button>
             );
           })}
         </div>
-      </div>
-
-      <div
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          margin: '0 auto',
-          maxWidth: 480,
-          background: '#FFFFFF',
-          padding: '16px 24px 100px',
-          borderTop: '1px solid #EEEEEE',
-          zIndex: 20,
-        }}
-      >
-        <button
-          disabled={selected === null}
-          onClick={isLast ? onSubmit : onNext}
-          style={{
-            width: '100%',
-            height: 54,
-            borderRadius: 9999,
-            background: selected !== null ? '#1a1a1a' : '#EEEEEE',
-            color: selected !== null ? 'white' : '#999999',
-            fontSize: 16,
-            fontWeight: selected !== null ? 700 : 600,
-            border: 'none',
-            cursor: selected !== null ? 'pointer' : 'default',
-            pointerEvents: selected === null ? 'none' : 'auto',
-          }}
-        >
-          {selected === null ? '선택해주세요' : isLast ? '결과 분석하기 →' : '다음 →'}
-        </button>
       </div>
     </div>
   );
