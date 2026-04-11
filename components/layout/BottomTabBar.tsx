@@ -21,7 +21,9 @@ export default function BottomTabBar() {
   const t = useT();
   const cartCount = useAppStore((s) => s.cart.reduce((sum, c) => sum + c.quantity, 0));
 
-  if (!VISIBLE_PATHS.has(pathname)) return null;
+  const isVisible =
+    VISIBLE_PATHS.has(pathname) || pathname.startsWith('/shop/category');
+  if (!isVisible) return null;
 
   return (
     <nav className="fixed bottom-0 inset-x-0 max-w-[480px] mx-auto bg-white border-t border-surface-line z-40">

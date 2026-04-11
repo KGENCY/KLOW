@@ -32,10 +32,10 @@ export default function MatchCard({
   // ── No diagnosis → 진단 유도 (통일된 박스) ──
   if (!skinType) {
     return (
-      <div className="rounded-2xl bg-surface-gray p-5">
+      <div className="rounded-2xl bg-gradient-to-br from-brand-mintSoft via-brand-mintBg to-brand-mintSoft border border-brand-purple/25 p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-[11px] text-text-light font-medium tracking-wide uppercase">
+            <p className="text-[11px] text-brand-purple/75 font-extrabold tracking-[0.14em] uppercase">
               {t({
                 ko: '내 피부 매칭',
                 en: 'Skin Match',
@@ -51,12 +51,15 @@ export default function MatchCard({
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">
-            <span className="text-[22px] font-black text-text-light/30 leading-none">
+            <span className="text-[22px] font-black text-brand-purple/30 leading-none">
               ?/5
             </span>
             <div className="flex gap-1">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="w-2.5 h-2.5 rounded-full bg-black/8" />
+                <div
+                  key={i}
+                  className="w-2.5 h-2.5 rounded-full bg-brand-purple/15"
+                />
               ))}
             </div>
           </div>
@@ -135,19 +138,20 @@ export default function MatchCard({
     });
   }
 
-  const bgColor = isMismatch
-    ? 'bg-brand-coralBg'
-    : isMatch
-      ? 'bg-brand-mintBg'
-      : 'bg-surface-gray';
-  const accentColor = isMismatch ? 'text-brand-coral' : 'text-brand-mint';
+  const bgClass = isMismatch
+    ? 'bg-gradient-to-br from-brand-mintBg via-brand-mintSoft/70 to-brand-mintBg'
+    : 'bg-gradient-to-br from-brand-mintSoft via-brand-mintBg to-brand-mintSoft';
+  const accentColor = isMismatch ? 'text-brand-coral' : 'text-brand-purple';
+  const dotOn = isMismatch ? 'bg-brand-coral' : 'bg-brand-purple';
 
   return (
-    <div className={`rounded-2xl p-5 ${bgColor}`}>
+    <div
+      className={`rounded-2xl p-5 border border-brand-purple/25 ${bgClass}`}
+    >
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div>
-          <p className="text-[11px] text-text-light font-medium tracking-wide uppercase">
+          <p className="text-[11px] text-brand-purple/75 font-extrabold tracking-[0.14em] uppercase">
             {t({
               ko: '내 피부 매칭',
               en: 'Skin Match',
@@ -170,7 +174,7 @@ export default function MatchCard({
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className={`w-2.5 h-2.5 rounded-full ${i < score ? (isMismatch ? 'bg-brand-coral' : 'bg-brand-mint') : 'bg-black/8'}`}
+                className={`w-2.5 h-2.5 rounded-full ${i < score ? dotOn : 'bg-brand-purple/15'}`}
               />
             ))}
           </div>
@@ -184,7 +188,7 @@ export default function MatchCard({
             key={i}
             className="flex items-start gap-2.5 text-[14px] text-text-black"
           >
-            <span className="text-brand-mint mt-0.5 flex-shrink-0 text-[14px] font-bold">✓</span>
+            <span className="text-brand-purple mt-0.5 flex-shrink-0 text-[14px] font-bold">✓</span>
             <span className="font-medium leading-snug">{t(pro)}</span>
           </li>
         ))}

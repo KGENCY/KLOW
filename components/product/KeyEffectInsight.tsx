@@ -122,6 +122,93 @@ function PurposeGlyph({
   }
 }
 
+/** Shared gauge orb used for both primary and supporting effects */
+function EffectOrb({
+  purpose,
+  pct,
+  size,
+  showGlyph = true,
+}: {
+  purpose: string;
+  pct: number;
+  size: number;
+  showGlyph?: boolean;
+}) {
+  const center = size / 2;
+  const R = size * 0.46;
+  const CIRC = 2 * Math.PI * R;
+  const ARC = (pct / 100) * CIRC;
+  const strokeW = size >= 120 ? 4.5 : 3;
+  const trackW = size >= 120 ? 3 : 2;
+  const orbR = size * 0.338;
+  const numSize = size >= 120 ? 28 : Math.round(size * 0.24);
+  const unitSize = size >= 120 ? 13 : Math.round(size * 0.12);
+  const glyphSize = size >= 120 ? 30 : Math.round(size * 0.22);
+
+  return (
+    <div
+      className="relative flex-shrink-0"
+      style={{ width: size, height: size }}
+    >
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="absolute inset-0"
+      >
+        <circle
+          cx={center}
+          cy={center}
+          r={R}
+          stroke="#EFEAF7"
+          strokeWidth={trackW}
+          fill="none"
+        />
+        <motion.circle
+          cx={center}
+          cy={center}
+          r={R}
+          stroke="url(#klow-arc-grad)"
+          strokeWidth={strokeW}
+          strokeLinecap="round"
+          fill="none"
+          strokeDasharray={`${ARC} ${CIRC}`}
+          transform={`rotate(-90 ${center} ${center})`}
+          initial={{ strokeDashoffset: CIRC }}
+          animate={{ strokeDashoffset: 0 }}
+          transition={{ duration: 1.1, ease: 'easeOut' }}
+        />
+        <circle
+          cx={center}
+          cy={center}
+          r={orbR}
+          fill="url(#klow-orb-grad)"
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+        {showGlyph && (
+          <PurposeGlyph
+            purpose={purpose}
+            size={glyphSize}
+            className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)]"
+          />
+        )}
+        <p
+          className={`tracking-tight ${showGlyph ? 'mt-1' : ''}`}
+          style={{ lineHeight: 1 }}
+        >
+          <span className="font-extrabold" style={{ fontSize: numSize }}>
+            {pct}
+          </span>
+          <span className="font-extrabold" style={{ fontSize: unitSize }}>
+            %
+          </span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function KeyEffectInsight({
   purposeBreakdown,
   keyIngredients,
@@ -138,203 +225,126 @@ export default function KeyEffectInsight({
 
   const total = sorted.reduce((s, p) => s + p.count, 0);
   const primary = sorted[0];
-  const secondary = sorted.slice(1, 4);
+  const rest = sorted.slice(1, 5);
   const primaryPct = Math.round((primary.count / total) * 100);
 
   const primaryIngredients = keyIngredients.filter(
     (i) => i.purpose === primary.purpose,
   );
 
-  const R = 68;
-  const CIRC = 2 * Math.PI * R;
-  const ARC = (primaryPct / 100) * CIRC;
-
   return (
-    <div className="space-y-4">
-      {/* ═══ HERO : CORE EFFECT GAUGE ═══ */}
-      <div className="relative rounded-[28px] overflow-hidden border border-brand-purple/15 bg-gradient-to-br from-brand-pink/10 via-white to-brand-purple/10 px-5 py-6">
-        {/* Ambient blobs for depth */}
-        <div className="absolute -top-16 -right-10 w-44 h-44 rounded-full bg-brand-pink/25 blur-3xl" />
-        <div className="absolute -bottom-14 -left-10 w-44 h-44 rounded-full bg-brand-purple/30 blur-3xl" />
+    <div className="rounded-2xl border border-brand-purple/25 bg-gradient-to-br from-brand-mintSoft via-brand-mintBg to-brand-mintSoft p-5">
+      {/* Shared SVG gradient defs — used by every EffectOrb */}
+      <svg width="0" height="0" className="absolute">
+        <defs>
+          <linearGradient
+            id="klow-arc-grad"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+          >
+            <stop offset="0%" stopColor="#C9B8F6" />
+            <stop offset="100%" stopColor="#7C3AED" />
+          </linearGradient>
+          <radialGradient id="klow-orb-grad" cx="32%" cy="28%" r="85%">
+            <stop offset="0%" stopColor="#B9A5ED" />
+            <stop offset="60%" stopColor="#8B6BE0" />
+            <stop offset="100%" stopColor="#6423C9" />
+          </radialGradient>
+        </defs>
+      </svg>
 
-        <div className="relative">
-          <p className="text-[10px] font-extrabold tracking-[0.16em] text-text-gray/80">
-            {t({
-              ko: '이 제품의 핵심 효과',
-              en: 'CORE EFFECT',
-              th: 'ผลลัพธ์หลัก',
-            })}
-          </p>
+      <div>
+        <p className="text-[10px] font-extrabold tracking-[0.16em] text-brand-purple/80">
+          {t({
+            ko: '이 제품의 핵심 효과',
+            en: 'CORE EFFECT',
+            th: 'ผลลัพธ์หลัก',
+          })}
+        </p>
 
-          <div className="mt-4 flex items-center gap-4">
-            {/* Gauge orb */}
-            <div className="relative w-[148px] h-[148px] flex-shrink-0">
-              <svg
-                width="148"
-                height="148"
-                viewBox="0 0 148 148"
-                className="absolute inset-0"
-              >
-                <defs>
-                  <linearGradient
-                    id="klow-arc-grad"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="100%"
-                  >
-                    <stop offset="0%" stopColor="#FBA5D5" />
-                    <stop offset="100%" stopColor="#A78BFA" />
-                  </linearGradient>
-                  <radialGradient id="klow-orb-grad" cx="32%" cy="28%" r="80%">
-                    <stop offset="0%" stopColor="#FFF0F8" />
-                    <stop offset="45%" stopColor="#FBA5D5" />
-                    <stop offset="100%" stopColor="#8B6BE8" />
-                  </radialGradient>
-                </defs>
-                {/* Track */}
-                <circle
-                  cx="74"
-                  cy="74"
-                  r={R}
-                  stroke="#EFEAF7"
-                  strokeWidth="3"
-                  fill="none"
-                />
-                {/* Progress arc */}
-                <motion.circle
-                  cx="74"
-                  cy="74"
-                  r={R}
-                  stroke="url(#klow-arc-grad)"
-                  strokeWidth="4.5"
-                  strokeLinecap="round"
-                  fill="none"
-                  strokeDasharray={`${ARC} ${CIRC}`}
-                  transform="rotate(-90 74 74)"
-                  initial={{ strokeDashoffset: CIRC }}
-                  animate={{ strokeDashoffset: 0 }}
-                  transition={{ duration: 1.1, ease: 'easeOut' }}
-                />
-                {/* Central gradient orb */}
-                <circle cx="74" cy="74" r="50" fill="url(#klow-orb-grad)" />
-                {/* Specular highlight */}
-                <ellipse
-                  cx="62"
-                  cy="58"
-                  rx="18"
-                  ry="10"
-                  fill="white"
-                  fillOpacity="0.28"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-                <PurposeGlyph
-                  purpose={primary.purpose}
-                  size={30}
-                  className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)]"
-                />
-                <p className="mt-1 leading-none tracking-tight">
-                  <span className="text-[28px] font-extrabold">
-                    {primaryPct}
-                  </span>
-                  <span className="text-[13px] font-extrabold">%</span>
-                </p>
-              </div>
-            </div>
-
-            {/* Label column */}
-            <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-extrabold klow-gradient-text tracking-[0.14em]">
-                {primary.purposeEn.toUpperCase()}
-              </p>
-              <h4 className="text-[21px] font-extrabold text-text-black leading-tight tracking-tight mt-0.5">
-                {primary.purpose}
-              </h4>
-              <p className="text-[11.5px] text-text-gray leading-snug mt-2">
-                {t({
-                  ko: `${primaryIngredients.length}개의 핵심 성분이\n이 효과에 집중돼 있어요`,
-                  en: `${primaryIngredients.length} key ingredients\nfocus on this effect`,
-                  th: `ส่วนผสม ${primaryIngredients.length} ตัว\nเน้นผลลัพธ์นี้`,
-                })}
-              </p>
-            </div>
+        {/* ── PRIMARY (big orb) ── */}
+        <div className="mt-4 flex items-center gap-4">
+          <EffectOrb purpose={primary.purpose} pct={primaryPct} size={148} />
+          <div className="flex-1 min-w-0">
+            <p className="text-[10px] font-extrabold text-brand-purple tracking-[0.14em]">
+              {primary.purposeEn.toUpperCase()}
+            </p>
+            <h4 className="text-[21px] font-extrabold text-text-black leading-tight tracking-tight mt-0.5">
+              {primary.purpose}
+            </h4>
+            <p className="text-[11.5px] text-text-gray leading-snug mt-2">
+              {t({
+                ko: `${primaryIngredients.length}개의 핵심 성분이\n이 효과에 집중돼 있어요`,
+                en: `${primaryIngredients.length} key ingredients\nfocus on this effect`,
+                th: `ส่วนผสม ${primaryIngredients.length} ตัว\nเน้นผลลัพธ์นี้`,
+              })}
+            </p>
           </div>
-
-          {/* Contributing ingredient chips */}
-          {primaryIngredients.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-brand-purple/15 flex flex-wrap gap-1.5">
-              {primaryIngredients.map((ing) => (
-                <span
-                  key={ing.nameEn}
-                  className="text-[10.5px] font-bold text-brand-purple bg-white/75 backdrop-blur border border-brand-purple/20 rounded-full px-2.5 py-1"
-                >
-                  {ing.nameEn}
-                </span>
-              ))}
-            </div>
-          )}
         </div>
-      </div>
 
-      {/* ═══ SUPPORTING EFFECTS ═══ */}
-      {secondary.length > 0 && (
-        <div className="pt-1">
-          <p className="text-[10px] font-extrabold tracking-[0.16em] text-text-gray/80 mb-2 px-1">
-            {t({
-              ko: '함께 작용하는 효과',
-              en: 'SUPPORTING EFFECTS',
-              th: 'ผลลัพธ์เสริม',
-            })}
-          </p>
-          <div className="space-y-2">
-            {secondary.map((p, idx) => {
-              const pct = Math.round((p.count / total) * 100);
-              const supportIngs = keyIngredients.filter(
-                (i) => i.purpose === p.purpose,
-              );
-              return (
-                <div
-                  key={p.purpose}
-                  className="flex items-center gap-3 bg-white border border-surface-line/80 rounded-2xl px-3.5 py-3"
-                >
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-pink/15 to-brand-purple/20 flex items-center justify-center text-brand-purple flex-shrink-0">
-                    <PurposeGlyph purpose={p.purpose} size={22} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-[13px] font-extrabold text-text-black">
+        {/* Primary contributing ingredient chips */}
+        {primaryIngredients.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {primaryIngredients.map((ing) => (
+              <span
+                key={ing.nameEn}
+                className="text-[10.5px] font-bold text-brand-purple bg-white/85 backdrop-blur border border-brand-purple/25 rounded-full px-2.5 py-1"
+              >
+                {ing.nameEn}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* ── SUPPORTING EFFECTS — same orb UI, smaller ── */}
+        {rest.length > 0 && (
+          <div className="mt-5 pt-5 border-t border-brand-purple/20">
+            <p className="text-[10px] font-extrabold tracking-[0.16em] text-brand-purple/75 mb-3">
+              {t({
+                ko: '함께 작용하는 효과',
+                en: 'SUPPORTING EFFECTS',
+                th: 'ผลลัพธ์เสริม',
+              })}
+            </p>
+            <div className="space-y-2.5">
+              {rest.map((p) => {
+                const pct = Math.round((p.count / total) * 100);
+                const supportIngs = keyIngredients.filter(
+                  (i) => i.purpose === p.purpose,
+                );
+                return (
+                  <div
+                    key={p.purpose}
+                    className="flex items-center gap-3.5 bg-white/80 backdrop-blur border border-brand-purple/20 rounded-2xl px-3.5 py-3"
+                  >
+                    <EffectOrb
+                      purpose={p.purpose}
+                      pct={pct}
+                      size={68}
+                      showGlyph={false}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] font-extrabold text-brand-purple tracking-[0.12em]">
+                        {p.purposeEn.toUpperCase()}
+                      </p>
+                      <p className="text-[14px] font-extrabold text-text-black leading-tight tracking-tight mt-0.5 truncate">
                         {p.purpose}
                       </p>
-                      <span className="text-[12px] font-extrabold text-brand-purple tabular-nums">
-                        {pct}%
-                      </span>
+                      {supportIngs.length > 0 && (
+                        <p className="text-[10.5px] text-text-gray font-medium mt-1 truncate">
+                          {supportIngs.map((i) => i.nameEn).join(' · ')}
+                        </p>
+                      )}
                     </div>
-                    <div className="mt-1.5 h-[5px] rounded-full bg-surface-gray overflow-hidden">
-                      <motion.div
-                        className="h-full klow-gradient rounded-full"
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${pct}%` }}
-                        viewport={{ once: true }}
-                        transition={{
-                          duration: 0.8,
-                          ease: 'easeOut',
-                          delay: 0.1 + idx * 0.08,
-                        }}
-                      />
-                    </div>
-                    {supportIngs.length > 0 && (
-                      <p className="text-[10px] text-text-light font-medium mt-1.5 truncate">
-                        {supportIngs.map((i) => i.nameEn).join(' · ')}
-                      </p>
-                    )}
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

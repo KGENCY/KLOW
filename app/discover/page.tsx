@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Lottie from 'lottie-react';
 import { Sparkles } from 'lucide-react';
 import { useT } from '@/lib/i18n';
@@ -26,19 +27,6 @@ import { writeKlowState, useKlowState, type AgeGroup } from '../../lib/klowUserS
 
 const QUIZ_LENGTH = QUESTIONS.length;
 const EXPLORE_RESULT_KEY = 'klow-explore-result';
-
-const FLOAT_TAGS: {
-  text: string;
-  pos: React.CSSProperties;
-  appearDelay: number;
-  floatDur: number;
-  floatDelay: number;
-}[] = [
-  { text: '수분 레벨', pos: { left: -90, top: 40 }, appearDelay: 3.2, floatDur: 3, floatDelay: 0 },
-  { text: '피지 분포', pos: { right: -85, top: 60 }, appearDelay: 3.4, floatDur: 3.5, floatDelay: 0.5 },
-  { text: '탄력도', pos: { left: -75, bottom: 60 }, appearDelay: 3.6, floatDur: 4, floatDelay: 1 },
-  { text: '민감도', pos: { right: -80, bottom: 40 }, appearDelay: 3.8, floatDur: 3.8, floatDelay: 1.5 },
-];
 
 /* ═══════════════════════════════════════════════════════════════
    Component
@@ -176,43 +164,26 @@ export default function DiscoverPage() {
         minHeight: '100vh',
       }}
     >
-      {/* Top nav — wordmark + subtle match chip */}
+      {/* Top nav — app logo */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
           padding: '18px 20px 0',
         }}
       >
-        <span
-          style={{
-            fontSize: 12,
-            fontWeight: 800,
-            letterSpacing: '0.22em',
-            color: '#7C3AED',
-          }}
-        >
-          KLOW
-        </span>
-        <div
-          className="flex items-center gap-1.5 rounded-full px-3 py-1.5"
-          style={{ background: '#F3EEFF', border: '1px solid #EDE0FF' }}
-        >
-          <Sparkles size={11} className="text-[#7C3AED]" />
-          <span className="text-[11px] font-bold text-[#7C3AED]">
-            {t({
-              ko: 'AI 스킨 매치',
-              en: 'AI Skin Match',
-              th: 'AI Skin Match',
-            })}
-            {resultType ? ` · ${RESULT_COPY[resultType].name}` : ''}
-          </span>
-        </div>
+        <Image
+          src="/KLOW 텍스트로고.png"
+          alt="KLOW"
+          width={110}
+          height={38}
+          priority
+          className="h-[38px] w-auto object-contain"
+        />
       </div>
 
       {/* Scan animation container */}
-      <div style={{ width: 240, height: 240, position: 'relative', margin: '48px auto 0' }}>
+      <div style={{ width: 300, height: 300, position: 'relative', margin: '40px auto 0' }}>
         {/* Lottie face scan */}
         <Lottie
           animationData={faceScanAnimation}
@@ -225,28 +196,6 @@ export default function DiscoverPage() {
           }}
         />
 
-        {/* Floating tags */}
-        {FLOAT_TAGS.map((tag, i) => (
-          <div
-            key={i}
-            style={{
-              position: 'absolute',
-              ...tag.pos,
-              background: 'white',
-              border: '1px solid #EDE0FF',
-              borderRadius: 9999,
-              padding: '5px 12px',
-              fontSize: 11,
-              color: '#7C3AED',
-              fontWeight: 600,
-              whiteSpace: 'nowrap',
-              opacity: 0,
-              animation: `tagAppear 400ms ease-out ${tag.appearDelay}s both, tagFloat ${tag.floatDur}s ease-in-out ${tag.appearDelay + 0.4 + tag.floatDelay}s infinite`,
-            }}
-          >
-            {tag.text}
-          </div>
-        ))}
       </div>
 
       {/* Text */}
@@ -264,9 +213,9 @@ export default function DiscoverPage() {
           }}
         >
           {t({
-            ko: 'AI 스킨 매치 · K-BEAUTY',
-            en: 'AI SKIN MATCH · K-BEAUTY',
-            th: 'AI SKIN MATCH · K-BEAUTY',
+            ko: 'KLOW SKIN MATCH',
+            en: 'KLOW SKIN MATCH',
+            th: 'KLOW SKIN MATCH',
           })}
         </div>
         <div
@@ -283,32 +232,17 @@ export default function DiscoverPage() {
         >
           {t({
             ko: '내 피부에 딱 맞는',
-            en: 'Find the K-Beauty',
-            th: 'ค้นพบ K-Beauty',
+            en: 'Find the K-Beauty products',
+            th: 'ค้นพบผลิตภัณฑ์ K-Beauty',
           })}
           <br />
           <span className="klow-gradient-text">
             {t({
-              ko: 'K-Beauty를 찾아드릴게요',
+              ko: 'K-Beauty 상품을 찾아드릴게요',
               en: 'made for your skin',
               th: 'ที่ใช่สำหรับผิวคุณ',
             })}
           </span>
-        </div>
-        <div
-          style={{
-            fontSize: 13,
-            color: '#666666',
-            lineHeight: 1.6,
-            opacity: 0,
-            animation: 'fadeUp8 500ms ease-out 4.5s forwards',
-          }}
-        >
-          {t({
-            ko: '7가지 질문 · 1분 · 무료',
-            en: '7 questions · 1 minute · Free',
-            th: '7 คำถาม · 1 นาที · ฟรี',
-          })}
         </div>
       </div>
 
@@ -320,7 +254,7 @@ export default function DiscoverPage() {
             width: '100%',
             height: 56,
             borderRadius: 9999,
-            background: 'linear-gradient(135deg, #FBA5D5 0%, #A78BFA 100%)',
+            background: 'linear-gradient(135deg, #D89AC8 0%, #B49AE6 100%)',
             color: 'white',
             fontSize: 15,
             fontWeight: 800,
@@ -328,7 +262,7 @@ export default function DiscoverPage() {
             border: 'none',
             cursor: 'pointer',
             boxShadow:
-              '0 10px 28px rgba(167,139,250,0.38), 0 4px 12px rgba(251,165,213,0.28)',
+              '0 9px 24px rgba(180,154,230,0.32), 0 3px 10px rgba(216,154,200,0.26)',
             opacity: 0,
             animation: 'fadeUp16 500ms ease-out 4.8s forwards',
             display: 'inline-flex',

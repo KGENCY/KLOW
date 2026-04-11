@@ -12,9 +12,7 @@ import {
   Sparkles,
   ShoppingBag,
 } from 'lucide-react';
-import KeyEffectInsight, {
-  PurposeGlyph,
-} from '@/components/product/KeyEffectInsight';
+import KeyEffectInsight from '@/components/product/KeyEffectInsight';
 import MobileFrame from '@/components/layout/MobileFrame';
 import ProductGallery from '@/components/product/ProductGallery';
 import BenefitTags from '@/components/product/BenefitTags';
@@ -298,62 +296,6 @@ export default function ProductDetail() {
                   purposeBreakdown={product.purposeBreakdown}
                   keyIngredients={product.keyIngredients}
                 />
-              )}
-
-              {/* Individual ingredient detail cards */}
-              {product.keyIngredients && product.keyIngredients.length > 0 && (
-                <div className="pt-1">
-                  <p className="text-[10px] font-extrabold tracking-[0.16em] text-text-gray/80 mb-2 px-1">
-                    {t({
-                      ko: '성분별 상세',
-                      en: 'INGREDIENT DETAILS',
-                      th: 'รายละเอียดส่วนผสม',
-                    })}
-                  </p>
-                  <div className="space-y-2.5">
-                    {product.keyIngredients.slice(0, 4).map((ing, i) => (
-                      <div
-                        key={i}
-                        className="rounded-2xl bg-white border border-surface-line/80 p-4"
-                      >
-                        <div className="flex items-center gap-2.5 mb-2">
-                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-pink/15 to-brand-purple/20 flex items-center justify-center flex-shrink-0 text-brand-purple">
-                            <PurposeGlyph purpose={ing.purpose} size={22} />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-[16px] font-extrabold text-text-black tracking-tight leading-tight">
-                              {ing.nameEn}
-                            </p>
-                            <p className="text-[10px] klow-gradient-text font-extrabold tracking-wider mt-0.5">
-                              {ing.purpose.toUpperCase()}
-                            </p>
-                          </div>
-                        </div>
-
-                        <p className="text-[13px] text-text-gray leading-relaxed">
-                          {t(ing.effect)}
-                        </p>
-
-                        {ing.forSkinTypes.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 mt-3">
-                            {ing.forSkinTypes.map((st) => (
-                              <span
-                                key={st}
-                                className="px-2.5 py-1 rounded-full bg-gradient-to-r from-brand-pink/10 to-brand-purple/15 text-[11px] font-bold text-brand-purple border border-brand-purple/15"
-                              >
-                                {t({
-                                  ko: st,
-                                  en: ({ '건성': 'Dry', '지성': 'Oily', '복합성': 'Combo', '민감성': 'Sensitive', '수부지': 'Dehydrated' } as Record<string, string>)[st] ?? st,
-                                  th: st,
-                                })}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
               )}
 
               {/* 전성분 접이식 */}

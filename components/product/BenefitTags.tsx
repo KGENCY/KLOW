@@ -45,10 +45,10 @@ export default function BenefitTags({ data }: Props) {
             <button
               key={item.purpose}
               onClick={() => setExpanded(isOpen ? null : item.purpose)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${
                 isOpen
-                  ? 'bg-brand-mint text-white'
-                  : 'bg-brand-mintBg text-brand-mint'
+                  ? 'bg-brand-purple text-white border-brand-purple'
+                  : 'bg-brand-mintBg text-brand-purple border-brand-purple/20'
               }`}
             >
               {PURPOSE_ICON[item.purpose] ?? <Sparkles size={13} />}
