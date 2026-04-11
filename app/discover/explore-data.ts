@@ -10,9 +10,12 @@ export interface QuizOption {
 export interface QuizQuestion {
   label: string;
   question: string;
-  type?: 'CROSSSELL_DATA';
+  type?: 'CROSSSELL_DATA' | 'AGE_DATA';
   options: QuizOption[];
 }
+
+export type AgeGroup = 'teen' | 'twenties' | 'thirties' | 'forties';
+export const AGE_GROUP_BY_INDEX: AgeGroup[] = ['teen', 'twenties', 'thirties', 'forties'];
 
 export interface ResultProduct {
   brand: string;
@@ -63,13 +66,24 @@ export type ResultTypeKey =
 
 export const QUESTIONS: QuizQuestion[] = [
   {
-    label: '아침 첫 셀카',
-    question: '아침에 일어나자마자 핸드폰 키고 셀카 찍으면?',
+    label: '기본 정보',
+    question: '몇 살대예요?',
+    type: 'AGE_DATA',
     options: [
-      { emoji: '📸', text: '올리기 창피해, 피부가 너무 푸석해', score: { 속건조: 3 } },
-      { emoji: '💦', text: '이마랑 코가 이미 번들거려', score: { 유분: 3 } },
-      { emoji: '😮', text: '어? 생각보다 괜찮은데', score: {} },
-      { emoji: '🔴', text: '간밤에 뭔가 올라왔어, 또', score: { 민감: 3 } },
+      { emoji: '🌱', text: '10대', score: {} },
+      { emoji: '✨', text: '20대', score: {} },
+      { emoji: '🌿', text: '30대', score: {} },
+      { emoji: '💪', text: '40대 이상', score: {} },
+    ],
+  },
+  {
+    label: '아침 첫 느낌',
+    question: '아침에 눈 떴을 때 피부 첫 느낌은?',
+    options: [
+      { emoji: '😣', text: '뭔가 당기고 불편해, 빨리 뭐라도 발라야 할 것 같아', score: { 속건조: 3 } },
+      { emoji: '😅', text: '얼굴이 이미 번들거리는 느낌', score: { 유분: 3 } },
+      { emoji: '😌', text: '그냥 괜찮은 것 같아', score: {} },
+      { emoji: '😰', text: '뭔가 올라온 것 같아, 손이 먼저 가', score: { 민감: 3 } },
     ],
   },
   {

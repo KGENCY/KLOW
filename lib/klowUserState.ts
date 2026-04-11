@@ -18,12 +18,15 @@ import { useCallback, useEffect, useState } from 'react';
 // (the native `storage` event only fires across tabs).
 // ─────────────────────────────────────────────────────────
 
+export type AgeGroup = 'teen' | 'twenties' | 'thirties' | 'forties';
+
 export interface KlowState {
   quizCompleted: boolean;
   isLoggedIn: boolean;
   skinType: string | null;
   careNeed: string | null;
   country: string | null;
+  ageGroup: AgeGroup | null;
 }
 
 export const KLOW_STATE_KEY = 'klow_user_state';
@@ -36,6 +39,7 @@ export const DEFAULT_KLOW_STATE: KlowState = {
   skinType: null,
   careNeed: null,
   country: null,
+  ageGroup: null,
 };
 
 export function readKlowState(): KlowState {

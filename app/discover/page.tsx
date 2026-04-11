@@ -8,9 +8,11 @@ import {
   RESULT_COPY,
   CROSSSELL_COPY,
   CROSSSELL_PRODUCTS,
+  AGE_GROUP_BY_INDEX,
   getResultType,
 } from './explore-data';
 import type { ResultTypeKey } from './explore-data';
+import { writeKlowState } from '../../lib/klowUserState';
 
 /* ═══════════════════════════════════════════════════════════════
    Layout data
@@ -41,7 +43,7 @@ export default function DiscoverPage() {
   const [pageState, setPageState] = useState<PageState>('intro');
   const [fading, setFading] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
-  const [answers, setAnswers] = useState<(number | null)[]>(Array(7).fill(null));
+  const [answers, setAnswers] = useState<(number | null)[]>(Array(8).fill(null));
   const [resultType, setResultType] = useState<ResultTypeKey | null>(null);
   const [crosssellKeys, setCrosssellKeys] = useState<string[]>([]);
   const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
@@ -109,6 +111,9 @@ export default function DiscoverPage() {
       const opt = q.options[ai];
       if (q.type === 'CROSSSELL_DATA') {
         if (opt.crosssell) cs.push(opt.crosssell);
+      } else if (q.type === 'AGE_DATA') {
+        const age = AGE_GROUP_BY_INDEX[ai];
+        if (age) writeKlowState({ ageGroup: age });
       } else {
         if (opt.score) {
           Object.entries(opt.score).forEach(([k, v]) => {
@@ -126,7 +131,7 @@ export default function DiscoverPage() {
   };
 
   const resetAll = () => {
-    setAnswers(Array(7).fill(null));
+    setAnswers(Array(8).fill(null));
     setCurrentQ(0);
     setResultType(null);
     setCrosssellKeys([]);
@@ -335,7 +340,7 @@ export default function DiscoverPage() {
         <div style={{ width: 200, height: 3, background: '#e8e4de', borderRadius: 9999, position: 'relative' }}>
           <div
             style={{
-              width: `${((currentQ + 1) / 7) * 100}%`,
+              width: `${((currentQ + 1) / 8) * 100}%`,
               height: '100%',
               background: '#3d7a5f',
               borderRadius: 9999,
@@ -344,7 +349,7 @@ export default function DiscoverPage() {
           />
         </div>
         <span style={{ fontSize: 12, color: '#9a9a9a', fontWeight: 500 }}>
-          Q{currentQ + 1} / 7
+          Q{currentQ + 1} / 8
         </span>
       </div>
 
@@ -466,7 +471,7 @@ export default function DiscoverPage() {
       >
         <button
           disabled={selected === null}
-          onClick={currentQ === 6 ? submitQuiz : goNext}
+          onClick={currentQ === 7 ? submitQuiz : goNext}
           style={{
             width: '100%',
             height: 54,
@@ -480,7 +485,7 @@ export default function DiscoverPage() {
             pointerEvents: selected === null ? 'none' : 'auto',
           }}
         >
-          {selected === null ? '선택해주세요' : currentQ === 6 ? '결과 분석하기 →' : '다음 →'}
+          {selected === null ? '선택해주세요' : currentQ === 7 ? '결과 분석하기 →' : '다음 →'}
         </button>
       </div>
     </div>
