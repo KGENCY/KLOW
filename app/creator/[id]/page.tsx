@@ -1,9 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   ChevronLeft,
   Heart,
@@ -14,23 +14,19 @@ import {
   Droplets,
   Instagram,
   ShoppingBag,
-  Sun,
-  Moon,
 } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
-import RoutineStepCard from '@/components/creator/RoutineStepCard';
+import CreatorVideoGrid from '@/components/creator/CreatorVideoGrid';
+import CompactRoutine from '@/components/creator/CompactRoutine';
 import {
   getCreatorById,
   getProductById,
   getVideosByCreator,
   Product,
-  Routine,
 } from '@/data/mock';
 import { getCountryByCode } from '@/data/countries';
 import { useAppStore } from '@/store/useAppStore';
-import { useT, type Translatable, SKIN_TYPE_NAME } from '@/lib/i18n';
-
-type RoutineKind = 'morning' | 'evening';
+import { useT, SKIN_TYPE_NAME } from '@/lib/i18n';
 
 export default function CreatorDetail() {
   const router = useRouter();
@@ -41,40 +37,26 @@ export default function CreatorDetail() {
   const addToCart = useAppStore((s) => s.addToCart);
   const userSkinType = useAppStore((s) => s.skinType);
 
-  const [activeKind, setActiveKind] = useState<RoutineKind>('morning');
-
   const creatorVideos = useMemo(
     () => (creator ? getVideosByCreator(creator.id) : []),
     [creator],
   );
 
-  const morningRoutine = creator?.routines.find(
-    (r) => r.timeOfDay === 'morning',
-  );
-  const eveningRoutine = creator?.routines.find(
-    (r) => r.timeOfDay === 'evening',
-  );
-
-  const activeRoutine: Routine | undefined =
-    activeKind === 'morning' ? morningRoutine : eveningRoutine;
-
-  // 활성 루틴에 없는 다른 판매 제품
-  const otherProducts: Product[] = useMemo(() => {
+  // "이 크리에이터가 파는 제품" = 모든 루틴에 포함된 제품 ∪ 영상에 등장한 제품
+  const sellingProducts: Product[] = useMemo(() => {
     if (!creator) return [];
-    const activeIds = new Set(activeRoutine?.products ?? []);
     const seen = new Set<string>();
     const out: Product[] = [];
-    creator.routines.forEach((r) =>
-      r.products.forEach((pid) => {
-        if (!activeIds.has(pid) && !seen.has(pid)) {
-          seen.add(pid);
-          const p = getProductById(pid);
-          if (p) out.push(p);
-        }
-      }),
-    );
+    const add = (pid: string) => {
+      if (seen.has(pid)) return;
+      seen.add(pid);
+      const p = getProductById(pid);
+      if (p) out.push(p);
+    };
+    creator.routines.forEach((r) => r.products.forEach(add));
+    creatorVideos.forEach((v) => v.productIds.forEach(add));
     return out;
-  }, [creator, activeRoutine]);
+  }, [creator, creatorVideos]);
 
   if (!creator) {
     return (
@@ -94,35 +76,16 @@ export default function CreatorDetail() {
   const isSameSkinType =
     !!userSkinType && userSkinType === creator.skinType;
 
-  const routineProducts: Product[] = (activeRoutine?.products ?? [])
-    .map((id) => getProductById(id))
-    .filter(Boolean) as Product[];
-
-  const handleAddToCart = () => {
-    if (routineProducts.length === 0) return;
-    addToCart(routineProducts.map((p) => p.id), creator.id);
+  const handleAddAllToCart = () => {
+    if (sellingProducts.length === 0) return;
+    addToCart(sellingProducts.map((p) => p.id), creator.id);
   };
 
-  const handleBuyNow = () => {
-    if (routineProducts.length === 0) return;
-    addToCart(routineProducts.map((p) => p.id), creator.id);
+  const handleBuyAllNow = () => {
+    if (sellingProducts.length === 0) return;
+    addToCart(sellingProducts.map((p) => p.id), creator.id);
     router.push('/bag');
   };
-
-  const tabs: { kind: RoutineKind; label: Translatable; icon: typeof Sun; routine?: Routine }[] = [
-    {
-      kind: 'morning',
-      label: { ko: '아침 루틴', en: 'Morning routine', th: 'รูทีนเช้า' },
-      icon: Sun,
-      routine: morningRoutine,
-    },
-    {
-      kind: 'evening',
-      label: { ko: '저녁 루틴', en: 'Evening routine', th: 'รูทีนเย็น' },
-      icon: Moon,
-      routine: eveningRoutine,
-    },
-  ].filter((tab) => !!tab.routine) as any;
 
   return (
     <MobileFrame className="pb-32">
@@ -211,12 +174,12 @@ export default function CreatorDetail() {
               })()}
             </span>
           )}
-          {creator.matchTags.slice(0, 3).map((t) => (
+          {creator.matchTags.slice(0, 3).map((tag) => (
             <span
-              key={t}
+              key={tag}
               className="text-[11px] font-bold text-text-gray bg-surface-gray rounded-full px-2.5 py-1.5"
             >
-              {t}
+              {tag}
             </span>
           ))}
         </div>
@@ -256,11 +219,11 @@ export default function CreatorDetail() {
       </section>
 
       {/* ─────────────────────────────────────────────
-          CREATOR VIDEOS
+          VIDEO GRID — 2×2, 4개 초과 시 가로 페이지네이션
          ───────────────────────────────────────────── */}
       {creatorVideos.length > 0 && (
         <section className="pt-8">
-          <div className="px-5 mb-3">
+          <div className="px-5 mb-4">
             <span className="text-[11px] klow-gradient-text font-extrabold tracking-wider">
               CREATOR REELS · {creatorVideos.length}
             </span>
@@ -272,183 +235,29 @@ export default function CreatorDetail() {
               })}
             </h2>
           </div>
-          <div className="flex gap-2.5 overflow-x-auto px-5 pb-1 no-scrollbar">
-            {creatorVideos.map((v) => (
-              <button
-                key={v.id}
-                onClick={() => router.push(`/videos?v=${v.id}`)}
-                className="relative flex-shrink-0 w-[140px] aspect-[9/14] rounded-2xl overflow-hidden bg-surface-gray"
-              >
-                <Image
-                  src={v.thumbnailUrl}
-                  alt={v.title}
-                  fill
-                  className="object-cover"
-                  sizes="140px"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-11 h-11 rounded-full bg-white/95 flex items-center justify-center shadow-lg">
-                    <Play
-                      size={18}
-                      className="text-text-black ml-0.5"
-                      fill="currentColor"
-                    />
-                  </div>
-                </div>
-                <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-black/55 backdrop-blur text-[9px] font-bold text-white">
-                  {v.durationSec}s
-                </div>
-                <div className="absolute inset-x-0 bottom-0 p-2.5">
-                  <p className="text-[11px] font-bold text-white leading-tight line-clamp-2">
-                    {v.title}
-                  </p>
-                  <p className="text-[9px] text-white/80 mt-0.5">
-                    {t({
-                      ko: `조회 ${(v.views / 1000).toFixed(0)}K`,
-                      en: `${(v.views / 1000).toFixed(0)}K views`,
-                      th: `${(v.views / 1000).toFixed(0)}K วิว`,
-                    })}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
+          <CreatorVideoGrid videos={creatorVideos} creatorId={creator.id} />
         </section>
       )}
 
       {/* ─────────────────────────────────────────────
-          ROUTINE TABS — 가로 두 칸 (아침 / 저녁)
+          SELLING PRODUCTS — 크리에이터가 파는 제품
          ───────────────────────────────────────────── */}
-      <section className="px-5 pt-10">
-        <div className="grid grid-cols-2 gap-2 p-1 bg-surface-gray rounded-2xl">
-          {tabs.map((tab) => {
-            const active = tab.kind === activeKind;
-            const Icon = tab.icon;
-            return (
-              <motion.button
-                key={tab.kind}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setActiveKind(tab.kind)}
-                className={`relative h-12 rounded-xl flex items-center justify-center gap-1.5 transition-colors ${
-                  active
-                    ? 'bg-white shadow-sm text-text-black'
-                    : 'text-text-gray'
-                }`}
-              >
-                <Icon
-                  size={15}
-                  className={
-                    active
-                      ? tab.kind === 'morning'
-                        ? 'text-amber-500'
-                        : 'text-indigo-500'
-                      : 'text-text-gray'
-                  }
-                />
-                <span className="text-[13px] font-extrabold">
-                  {t(tab.label)}
-                </span>
-              </motion.button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ─────────────────────────────────────────────
-          ROUTINE CONTENT
-         ───────────────────────────────────────────── */}
-      <AnimatePresence mode="wait">
-        {activeRoutine && (
-          <motion.section
-            key={activeRoutine.id}
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            transition={{ duration: 0.25 }}
-            className="px-5 pt-6"
-          >
-            <p className="text-[12px] text-text-gray font-semibold">
-              {activeRoutine.subtitle} ·{' '}
-              {t({
-                ko: `${routineProducts.length}단계`,
-                en: `${routineProducts.length} steps`,
-                th: `${routineProducts.length} ขั้นตอน`,
-              })}
-            </p>
-
-            <div className="mt-5 space-y-6">
-              {routineProducts.map((p, i) => (
-                <RoutineStepCard
-                  key={p.id}
-                  product={p}
-                  index={i}
-                  isLast={i === routineProducts.length - 1}
-                />
-              ))}
-            </div>
-
-            {/* Bundle pricing — 가격 강조 */}
-            <div className="mt-8 bg-gradient-to-br from-brand-pink/8 via-white to-brand-purple/8 border border-brand-purple/30 rounded-3xl p-5">
-              <p className="text-[11px] font-extrabold klow-gradient-text tracking-wider">
-                {t({
-                  ko: `ROUTINE BUNDLE · ${routineProducts.length}개 함께`,
-                  en: `ROUTINE BUNDLE · ${routineProducts.length} items together`,
-                  th: `เซ็ตรูทีน · ${routineProducts.length} รายการ`,
-                })}
-              </p>
-
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-[13px] text-text-light line-through font-semibold">
-                  ${activeRoutine.originalTotal.toLocaleString()}
-                </span>
-                <span className="text-[11px] font-extrabold text-brand-coral">
-                  −{activeRoutine.savedPercent}%
-                </span>
-              </div>
-
-              <div className="flex items-baseline gap-1 mt-1">
-                <span className="text-[20px] font-extrabold text-text-black">
-                  $
-                </span>
-                <span className="text-[32px] font-extrabold text-text-black tracking-tight">
-                  {activeRoutine.bundlePrice.toLocaleString()}
-                </span>
-              </div>
-
-              <div className="mt-3 inline-flex items-center gap-1 klow-gradient rounded-full px-2.5 py-1">
-                <span className="text-[11px] font-extrabold text-white">
-                  {t({
-                    ko: `$${activeRoutine.savedAmount.toLocaleString()} 절약`,
-                    en: `Save $${activeRoutine.savedAmount.toLocaleString()}`,
-                    th: `ประหยัด $${activeRoutine.savedAmount.toLocaleString()}`,
-                  })}
-                </span>
-              </div>
-            </div>
-          </motion.section>
-        )}
-      </AnimatePresence>
-
-      {/* ─────────────────────────────────────────────
-          OTHER PRODUCTS
-         ───────────────────────────────────────────── */}
-      {otherProducts.length > 0 && (
+      {sellingProducts.length > 0 && (
         <section className="pt-10">
           <div className="px-5 mb-3">
             <span className="text-[11px] klow-gradient-text font-extrabold tracking-wider">
-              ALSO SELLING
+              SHOP · {sellingProducts.length}
             </span>
             <h2 className="text-[15px] font-extrabold text-text-black mt-0.5">
               {t({
-                ko: `${creator.name}님이 함께 판매하는 제품`,
-                en: `Other products from ${creator.name}`,
-                th: `สินค้าอื่นจาก ${creator.name}`,
+                ko: `${creator.name}님이 파는 제품`,
+                en: `Products from ${creator.name}`,
+                th: `สินค้าจาก ${creator.name}`,
               })}
             </h2>
           </div>
           <div className="grid grid-cols-2 gap-3 px-5">
-            {otherProducts.map((p) => (
+            {sellingProducts.map((p) => (
               <button
                 key={p.id}
                 onClick={() => router.push(`/product/${p.id}`)}
@@ -492,6 +301,11 @@ export default function CreatorDetail() {
       )}
 
       {/* ─────────────────────────────────────────────
+          COMPACT ROUTINE — 하단 작은 세로 리스트
+         ───────────────────────────────────────────── */}
+      <CompactRoutine routines={creator.routines} />
+
+      {/* ─────────────────────────────────────────────
           STICKY BOTTOM — 하트 | 담기 | 바로구매
          ───────────────────────────────────────────── */}
       <motion.div
@@ -509,7 +323,7 @@ export default function CreatorDetail() {
           </button>
           <motion.button
             whileTap={{ scale: 0.96 }}
-            onClick={handleAddToCart}
+            onClick={handleAddAllToCart}
             className="h-12 px-4 rounded-2xl border border-surface-line flex items-center justify-center gap-1.5 flex-shrink-0"
           >
             <ShoppingBag size={16} className="text-text-black" />
@@ -519,7 +333,7 @@ export default function CreatorDetail() {
           </motion.button>
           <motion.button
             whileTap={{ scale: 0.97 }}
-            onClick={handleBuyNow}
+            onClick={handleBuyAllNow}
             className="flex-1 h-12 rounded-2xl bg-[#7C3AED] text-white font-extrabold text-[14px]"
           >
             {t({ ko: '바로구매', en: 'Buy now', th: 'ซื้อเลย' })}

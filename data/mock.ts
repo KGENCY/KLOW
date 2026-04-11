@@ -1134,6 +1134,11 @@ export type Video = {
   productIds: string[];
   themes: VideoTheme[];
   forSkinTypes: string[];
+  // 크리에이터 프로필 그리드 타일에 노출되는 "이 영상의 상황/컨셉" 카피.
+  // 제품 하나의 브랜드 훅이 되는 짧은 문구(예: "오일리한 게 싫은 여드름 지성에게").
+  concept?: {
+    hook: { ko: string; en?: string; th?: string };
+  };
 };
 
 export const videos: Video[] = [
@@ -1152,6 +1157,13 @@ export const videos: Video[] = [
     productIds: ['dol1', 'dol2', 'dol3'],
     themes: ['glow', 'hydration', 'brightening'],
     forSkinTypes: ['수부지', '복합성'],
+    concept: {
+      hook: {
+        ko: '속당김에 지친\n수부지 아침',
+        en: 'Mornings for\ntight-but-oily skin',
+        th: 'เช้าของผิวผสมขาดน้ำ',
+      },
+    },
   },
   {
     id: 'v2',
@@ -1168,6 +1180,13 @@ export const videos: Video[] = [
     productIds: ['p4', 'p5', 'p6'],
     themes: ['hydration', 'glow'],
     forSkinTypes: ['건성', '수부지'],
+    concept: {
+      hook: {
+        ko: '속당김 심한\n극건성 구원',
+        en: 'Rescue for\nparched dry skin',
+        th: 'ช่วยผิวแห้งจัด',
+      },
+    },
   },
   {
     id: 'v3',
@@ -1184,6 +1203,13 @@ export const videos: Video[] = [
     productIds: ['p7', 'p8', 'p9'],
     themes: ['acne'],
     forSkinTypes: ['복합성', '지성'],
+    concept: {
+      hook: {
+        ko: '트러블 도장\n진정 60초',
+        en: 'Calm angry\nbreakouts fast',
+        th: 'ลดสิวใน 60 วิ',
+      },
+    },
   },
   {
     id: 'v4',
@@ -1200,6 +1226,13 @@ export const videos: Video[] = [
     productIds: ['dol2', 'dol3', 'p10'],
     themes: ['glow', 'hydration', 'antiaging'],
     forSkinTypes: ['수부지'],
+    concept: {
+      hook: {
+        ko: '밤새 컨디션\n확 끌어올리는',
+        en: 'Overnight\nskin rescue',
+        th: 'ฟื้นผิวข้ามคืน',
+      },
+    },
   },
   {
     id: 'v5',
@@ -1216,6 +1249,13 @@ export const videos: Video[] = [
     productIds: ['p11', 'p8', 'p9'],
     themes: ['pore', 'acne'],
     forSkinTypes: ['복합성'],
+    concept: {
+      hook: {
+        ko: '주말 각질\n리셋 풀세트',
+        en: 'Weekend\nexfoliation reset',
+        th: 'รีเซ็ตขี้ไคลสุดสัปดาห์',
+      },
+    },
   },
   {
     id: 'v6',
@@ -1232,6 +1272,13 @@ export const videos: Video[] = [
     productIds: ['p10', 'p5'],
     themes: ['hydration', 'glow', 'antiaging'],
     forSkinTypes: ['건성', '수부지'],
+    concept: {
+      hook: {
+        ko: '다음 날 결이\n살아나는 슬리핑',
+        en: 'Wake up with\nlive-looking skin',
+        th: 'ตื่นมาผิวฟื้นตัว',
+      },
+    },
   },
   {
     id: 'v7',
@@ -1248,6 +1295,13 @@ export const videos: Video[] = [
     productIds: ['dol2', 'dol1'],
     themes: ['whitening', 'brightening', 'glow'],
     forSkinTypes: ['수부지', '건성'],
+    concept: {
+      hook: {
+        ko: '톤 확 밝아지는\n미백 첫 주',
+        en: 'Brighter tone in\nthe first week',
+        th: 'ผิวสว่างในสัปดาห์แรก',
+      },
+    },
   },
 ];
 

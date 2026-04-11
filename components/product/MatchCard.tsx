@@ -10,6 +10,14 @@ import type {
   PurposeBreakdown,
 } from '@/data/mock';
 
+const CONCERN_NAME: Record<string, { ko: string; en: string; th: string }> = {
+  hydration: { ko: '수분 케어', en: 'Hydration', th: 'เติมความชุ่มชื้น' },
+  soothing: { ko: '진정 케어', en: 'Soothing', th: 'ปลอบประโลม' },
+  brightening: { ko: '브라이트닝', en: 'Brightening', th: 'ผิวกระจ่างใส' },
+  'anti-aging': { ko: '탄력 케어', en: 'Firming', th: 'ยกกระชับ' },
+  pore: { ko: '모공 케어', en: 'Pore care', th: 'ดูแลรูขุมขน' },
+};
+
 type Props = {
   recommendedFor?: string[];
   skinTypeMatch?: SkinTypeMatchEntry[];
@@ -28,11 +36,13 @@ export default function MatchCard({
   const t = useT();
   const router = useRouter();
   const skinType = useAppStore((s) => s.skinType);
+  const concern = useAppStore((s) => s.concern);
+  const concernLabel = concern && CONCERN_NAME[concern] ? t(CONCERN_NAME[concern]) : null;
 
   // ── No diagnosis → 진단 유도 (통일된 박스) ──
   if (!skinType) {
     return (
-      <div className="rounded-2xl bg-gradient-to-br from-brand-mintSoft via-brand-mintBg to-brand-mintSoft border border-brand-purple/25 p-5">
+      <div className="rounded-2xl bg-gradient-to-br from-[#FBF7FF] via-[#FDFBFF] to-[#FBF7FF] border border-brand-purple/25 p-5">
         <div className="flex items-center justify-between mb-4">
           <div>
             <p className="text-[11px] text-brand-purple/75 font-extrabold tracking-[0.14em] uppercase">
@@ -139,8 +149,8 @@ export default function MatchCard({
   }
 
   const bgClass = isMismatch
-    ? 'bg-gradient-to-br from-brand-mintBg via-brand-mintSoft/70 to-brand-mintBg'
-    : 'bg-gradient-to-br from-brand-mintSoft via-brand-mintBg to-brand-mintSoft';
+    ? 'bg-gradient-to-br from-[#FDFBFF] via-[#FBF7FF]/70 to-[#FDFBFF]'
+    : 'bg-gradient-to-br from-[#FBF7FF] via-[#FDFBFF] to-[#FBF7FF]';
   const accentColor = isMismatch ? 'text-brand-coral' : 'text-brand-purple';
   const dotOn = isMismatch ? 'bg-brand-coral' : 'bg-brand-purple';
 
@@ -165,6 +175,14 @@ export default function MatchCard({
               th: `ผิว${skinName}`,
             })}
           </p>
+          <button
+            type="button"
+            onClick={() => router.push('/test')}
+            className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-brand-purple bg-white/80 border border-brand-purple/25 rounded-full px-2.5 py-0.5"
+          >
+            {concernLabel ?? t({ ko: '케어 선택', en: 'Choose care', th: 'เลือกการดูแล' })}
+            <ChevronRight size={11} />
+          </button>
         </div>
         <div className="flex flex-col items-end gap-1">
           <span className={`text-[22px] font-black ${accentColor} leading-none`}>

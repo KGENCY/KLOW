@@ -233,7 +233,7 @@ export default function KeyEffectInsight({
   );
 
   return (
-    <div className="rounded-2xl border border-brand-purple/25 bg-gradient-to-br from-brand-mintSoft via-brand-mintBg to-brand-mintSoft p-5">
+    <div className="rounded-2xl border border-brand-purple/25 bg-gradient-to-br from-[#FBF7FF] via-[#FDFBFF] to-[#FBF7FF] p-5">
       {/* Shared SVG gradient defs — used by every EffectOrb */}
       <svg width="0" height="0" className="absolute">
         <defs>
@@ -274,13 +274,6 @@ export default function KeyEffectInsight({
             <h4 className="text-[21px] font-extrabold text-text-black leading-tight tracking-tight mt-0.5">
               {primary.purpose}
             </h4>
-            <p className="text-[11.5px] text-text-gray leading-snug mt-2">
-              {t({
-                ko: `${primaryIngredients.length}개의 핵심 성분이\n이 효과에 집중돼 있어요`,
-                en: `${primaryIngredients.length} key ingredients\nfocus on this effect`,
-                th: `ส่วนผสม ${primaryIngredients.length} ตัว\nเน้นผลลัพธ์นี้`,
-              })}
-            </p>
           </div>
         </div>
 
