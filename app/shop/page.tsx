@@ -133,7 +133,7 @@ export default function ShopHome() {
   return (
     <MobileFrame className="pb-24">
       {/* Top bar */}
-      <header className="flex items-center justify-between px-5 pt-5 pb-2">
+      <header className="relative flex items-center justify-center px-5 pt-5 pb-2">
         <Image
           src="/KLOW 텍스트로고.png"
           alt="KLOW"
@@ -142,7 +142,7 @@ export default function ShopHome() {
           priority
           className="h-[38px] w-auto object-contain"
         />
-        <div className="flex items-center gap-2">
+        <div className="absolute right-5 top-1/2 -translate-y-1/2 flex items-center gap-2">
           <button
             aria-label="search"
             className="w-10 h-10 rounded-full bg-surface-gray flex items-center justify-center"

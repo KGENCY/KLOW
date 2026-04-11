@@ -23,7 +23,7 @@ export default function IntroStage({ onStart, onSkip }: Props) {
         minHeight: '100vh',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', padding: '18px 20px 0' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px 20px 0' }}>
         <Image
           src="/KLOW 텍스트로고.png"
           alt="KLOW"

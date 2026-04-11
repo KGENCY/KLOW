@@ -133,6 +133,28 @@ const SKIN: CardOption[] = [
       </>,
     ),
   },
+  {
+    id: '여드름',
+    title: '여드름 피부',
+    titleEn: 'Pimple Acne Skin',
+    titleTh: 'ผิวเป็นสิวง่าย',
+    sub: '자주 뾰루지가 올라와요',
+    subEn: 'Frequent breakouts',
+    subTh: 'มีสิวขึ้นบ่อย',
+    chips: ['#트러블', '#BHA', '#피지'],
+    chipsEn: ['#breakouts', '#bha', '#sebum'],
+    chipsTh: ['#สิว', '#BHA', '#ความมัน'],
+    bg: 'bg-[#FFECEC]',
+    accent: 'text-[#E85B5B]',
+    icon: ICON(
+      <>
+        <circle cx="24" cy="24" r="14" />
+        <circle cx="18" cy="20" r="1.8" />
+        <circle cx="30" cy="22" r="1.8" />
+        <circle cx="22" cy="30" r="1.8" />
+      </>,
+    ),
+  },
 ];
 
 const CONCERN: CardOption[] = [
@@ -869,13 +891,6 @@ function CardView({
               className="object-cover"
             />
           </div>
-          <span className="ml-0.5 text-[9.5px] font-extrabold text-text-black/65 tracking-wide">
-            {t({
-              ko: '추천 대기중',
-              en: 'Picks pending',
-              th: 'รอคำแนะนำ',
-            })}
-          </span>
         </div>
       </div>
 

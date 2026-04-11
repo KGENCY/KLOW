@@ -155,7 +155,7 @@ function HomeFeed() {
   return (
     <main className="fixed inset-x-0 top-0 bottom-[64px] max-w-[480px] mx-auto bg-black overflow-hidden">
       {/* ── Top bar: brand + tabs + skin card ────────────────── */}
-      <header className="absolute top-0 inset-x-0 z-30 pt-3 pb-2 bg-gradient-to-b from-black/70 via-black/30 to-transparent">
+      <header className="absolute top-0 inset-x-0 z-30 pt-16 pb-2 bg-gradient-to-b from-black/70 via-black/30 to-transparent">
         {/* Theme strip — horizontally scrollable keyword pills */}
         <div
           ref={themeStripRef}

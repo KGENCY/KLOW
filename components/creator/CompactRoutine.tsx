@@ -5,17 +5,21 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Sun, Moon } from 'lucide-react';
 import { Routine, getProductById, Product } from '@/data/mock';
+import { useAppStore } from '@/store/useAppStore';
 import { useT } from '@/lib/i18n';
 
 type Kind = 'morning' | 'evening';
 
 export default function CompactRoutine({
   routines,
+  creatorId,
 }: {
   routines: Routine[];
+  creatorId?: string;
 }) {
   const t = useT();
   const router = useRouter();
+  const addToCart = useAppStore((s) => s.addToCart);
 
   const morning = routines.find((r) => r.timeOfDay === 'morning');
   const evening = routines.find((r) => r.timeOfDay === 'evening');
@@ -123,27 +127,39 @@ export default function CompactRoutine({
         ))}
       </ul>
 
-      <div className="mt-4 rounded-2xl bg-gradient-to-br from-brand-pink/8 via-white to-brand-purple/8 border border-brand-purple/30 p-4 flex items-center justify-between">
-        <div>
-          <p className="text-[10px] font-extrabold klow-gradient-text tracking-wider">
-            {t({
-              ko: `${products.length}개 함께`,
-              en: `${products.length} together`,
-              th: `${products.length} รายการ`,
-            })}
-          </p>
-          <div className="flex items-baseline gap-1.5 mt-1">
-            <span className="text-[20px] font-extrabold text-text-black">
-              ${routine.bundlePrice.toLocaleString()}
-            </span>
-            <span className="text-[11px] text-text-light line-through font-semibold">
-              ${routine.originalTotal.toLocaleString()}
-            </span>
+      <div className="mt-4 rounded-2xl bg-gradient-to-br from-brand-pink/8 via-white to-brand-purple/8 border border-brand-purple/30 p-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-extrabold klow-gradient-text tracking-wider">
+              {t({
+                ko: `${products.length}개 함께`,
+                en: `${products.length} together`,
+                th: `${products.length} รายการ`,
+              })}
+            </p>
+            <div className="flex items-baseline gap-1.5 mt-1">
+              <span className="text-[20px] font-extrabold text-text-black">
+                ${routine.bundlePrice.toLocaleString()}
+              </span>
+              <span className="text-[11px] text-text-light line-through font-semibold">
+                ${routine.originalTotal.toLocaleString()}
+              </span>
+            </div>
           </div>
+          <span className="inline-flex items-center klow-gradient rounded-full px-2.5 py-1 text-[10px] font-extrabold text-white">
+            −{routine.savedPercent}%
+          </span>
         </div>
-        <span className="inline-flex items-center klow-gradient rounded-full px-2.5 py-1 text-[10px] font-extrabold text-white">
-          −{routine.savedPercent}%
-        </span>
+        <button
+          onClick={() => {
+            if (products.length === 0) return;
+            addToCart(products.map((p) => p.id), creatorId);
+            router.push('/bag');
+          }}
+          className="mt-3 w-full h-11 rounded-xl bg-[#7C3AED] text-white text-[13px] font-extrabold active:scale-[0.98] transition-transform"
+        >
+          {t({ ko: '바로구매', en: 'Buy now', th: 'ซื้อเลย' })}
+        </button>
       </div>
     </section>
   );

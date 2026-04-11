@@ -22,7 +22,9 @@ export default function BottomTabBar() {
   const cartCount = useAppStore((s) => s.cart.reduce((sum, c) => sum + c.quantity, 0));
 
   const isVisible =
-    VISIBLE_PATHS.has(pathname) || pathname.startsWith('/shop/category');
+    VISIBLE_PATHS.has(pathname) ||
+    pathname.startsWith('/shop/category') ||
+    pathname.startsWith('/creator/');
   if (!isVisible) return null;
 
   return (

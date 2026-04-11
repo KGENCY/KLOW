@@ -3,17 +3,13 @@
 import { useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import {
   ChevronLeft,
-  Heart,
   Share2,
   BadgeCheck,
-  Play,
   Users,
   Droplets,
   Instagram,
-  ShoppingBag,
 } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import CreatorVideoGrid from '@/components/creator/CreatorVideoGrid';
@@ -34,7 +30,6 @@ export default function CreatorDetail() {
   const creator = getCreatorById(params.id);
   const t = useT();
 
-  const addToCart = useAppStore((s) => s.addToCart);
   const userSkinType = useAppStore((s) => s.skinType);
 
   const creatorVideos = useMemo(
@@ -76,19 +71,8 @@ export default function CreatorDetail() {
   const isSameSkinType =
     !!userSkinType && userSkinType === creator.skinType;
 
-  const handleAddAllToCart = () => {
-    if (sellingProducts.length === 0) return;
-    addToCart(sellingProducts.map((p) => p.id), creator.id);
-  };
-
-  const handleBuyAllNow = () => {
-    if (sellingProducts.length === 0) return;
-    addToCart(sellingProducts.map((p) => p.id), creator.id);
-    router.push('/bag');
-  };
-
   return (
-    <MobileFrame className="pb-32">
+    <MobileFrame className="pb-24">
       {/* ─────────────────────────────────────────────
           HERO — 깔끔한 프로필
          ───────────────────────────────────────────── */}
@@ -271,19 +255,6 @@ export default function CreatorDetail() {
                     className="object-cover"
                     sizes="(max-width: 480px) 50vw, 240px"
                   />
-                  {p.videoClipUrl && (
-                    <div className="absolute top-2 left-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/65 backdrop-blur">
-                      <Play size={9} className="text-white" fill="white" />
-                      <span className="text-[9px] font-bold text-white">
-                        {t({ ko: '영상', en: 'Video', th: 'วิดีโอ' })}
-                      </span>
-                    </div>
-                  )}
-                  {p.discount > 0 && (
-                    <div className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-md klow-gradient text-white text-[10px] font-extrabold">
-                      {p.discount}%
-                    </div>
-                  )}
                 </div>
                 <p className="text-[10px] text-text-gray font-bold mt-2">
                   {p.brand}
@@ -291,9 +262,21 @@ export default function CreatorDetail() {
                 <p className="text-[12px] font-semibold text-text-black leading-tight line-clamp-2 mt-0.5">
                   {p.name}
                 </p>
-                <p className="text-[13px] font-extrabold text-text-black mt-1">
-                  ${p.salePrice.toLocaleString()}
-                </p>
+                <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
+                  <span className="text-[13px] font-extrabold text-text-black">
+                    ${p.salePrice.toLocaleString()}
+                  </span>
+                  {p.discount > 0 && (
+                    <>
+                      <span className="text-[11px] text-text-light line-through font-semibold">
+                        ${p.price.toLocaleString()}
+                      </span>
+                      <span className="text-[11px] font-extrabold text-[#7C3AED]">
+                        −{p.discount}%
+                      </span>
+                    </>
+                  )}
+                </div>
               </button>
             ))}
           </div>
@@ -303,43 +286,7 @@ export default function CreatorDetail() {
       {/* ─────────────────────────────────────────────
           COMPACT ROUTINE — 하단 작은 세로 리스트
          ───────────────────────────────────────────── */}
-      <CompactRoutine routines={creator.routines} />
-
-      {/* ─────────────────────────────────────────────
-          STICKY BOTTOM — 하트 | 담기 | 바로구매
-         ───────────────────────────────────────────── */}
-      <motion.div
-        initial={{ y: 80, x: '-50%' }}
-        animate={{ y: 0, x: '-50%' }}
-        transition={{ delay: 0.2, type: 'spring', stiffness: 200, damping: 22 }}
-        className="fixed bottom-0 left-1/2 w-full max-w-[480px] bg-white border-t border-surface-line z-30"
-      >
-        <div className="px-4 py-3 flex items-center gap-2">
-          <button
-            aria-label={t({ ko: '찜', en: 'Save', th: 'บันทึก' })}
-            className="w-12 h-12 rounded-2xl border border-surface-line flex items-center justify-center flex-shrink-0"
-          >
-            <Heart size={20} className="text-text-black" />
-          </button>
-          <motion.button
-            whileTap={{ scale: 0.96 }}
-            onClick={handleAddAllToCart}
-            className="h-12 px-4 rounded-2xl border border-surface-line flex items-center justify-center gap-1.5 flex-shrink-0"
-          >
-            <ShoppingBag size={16} className="text-text-black" />
-            <span className="text-[12px] font-extrabold text-text-black">
-              {t({ ko: '담기', en: 'Add', th: 'เพิ่ม' })}
-            </span>
-          </motion.button>
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={handleBuyAllNow}
-            className="flex-1 h-12 rounded-2xl bg-[#7C3AED] text-white font-extrabold text-[14px]"
-          >
-            {t({ ko: '바로구매', en: 'Buy now', th: 'ซื้อเลย' })}
-          </motion.button>
-        </div>
-      </motion.div>
+      <CompactRoutine routines={creator.routines} creatorId={creator.id} />
     </MobileFrame>
   );
 }

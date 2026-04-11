@@ -132,13 +132,15 @@ function VideoTile({
         </div>
       </button>
 
-      <button
-        onClick={handleBuy}
-        disabled={!primaryProduct}
-        className="w-full h-10 klow-gradient text-white text-[12px] font-extrabold disabled:opacity-50"
-      >
-        {t({ ko: '바로구매', en: 'Buy now', th: 'ซื้อเลย' })}
-      </button>
+      <div className="p-2">
+        <button
+          onClick={handleBuy}
+          disabled={!primaryProduct}
+          className="w-full h-9 rounded-lg bg-[#7C3AED] text-white text-[12px] font-extrabold disabled:opacity-50 active:scale-[0.98] transition-transform"
+        >
+          {t({ ko: '바로구매', en: 'Buy now', th: 'ซื้อเลย' })}
+        </button>
+      </div>
     </div>
   );
 }
