@@ -18,7 +18,8 @@ export default function IntroStage({ onStart, onSkip }: Props) {
     <div
       style={{
         paddingBottom: 100,
-        background: '#FAF8FF',
+        background:
+          'radial-gradient(140% 110% at 50% 0%, #FDF1F7 0%, #F7F2FF 55%, #FFFFFF 100%)',
         minHeight: '100vh',
       }}
     >
