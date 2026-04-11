@@ -125,38 +125,6 @@ export const QUESTIONS: QuizQuestion[] = [
       { emoji: '🌡', text: { ko: '뭔가 올라오거나 붉어지기 시작해', en: 'Something bumps up or gets red' }, score: { 민감: 3 } },
     ],
   },
-  {
-    label: { ko: '두피 상태', en: 'Scalp check' },
-    question: { ko: '요즘 머리 감고 다음날 아침은?', en: 'Morning after you shampoo?' },
-    type: 'CROSSSELL_DATA',
-    options: [
-      { emoji: '🌵', text: { ko: '두피가 건조하고 가려워', en: 'Scalp feels dry and itchy' }, crosssell: 'dry_scalp' },
-      { emoji: '🛢', text: { ko: '기름이 올라와서 또 감아야 할 것 같아', en: 'So oily I need to wash again' }, crosssell: 'oily_scalp' },
-      { emoji: '🌾', text: { ko: '머릿결이 푸석하고 끊어지는 것 같아', en: 'Hair feels dry and breaks' }, crosssell: 'damaged_hair' },
-      { emoji: '👍', text: { ko: '딱히 불편한 거 없어', en: 'Nothing uncomfortable' }, crosssell: null },
-    ],
-  },
-  {
-    label: { ko: '바디 케어', en: 'Body care' },
-    question: { ko: '샤워하고 바디로션 안 바르면?', en: 'If you skip body lotion after a shower?' },
-    type: 'CROSSSELL_DATA',
-    options: [
-      { emoji: '😖', text: { ko: '금방 당기고 가려워서 꼭 발라야 해', en: 'Gets tight and itchy fast — I have to apply it' }, crosssell: 'body_basic' },
-      { emoji: '🙆', text: { ko: '가끔 까먹어도 별로 불편하지 않아', en: 'If I forget sometimes, no big deal' }, crosssell: 'body_basic' },
-      { emoji: '💅', text: { ko: '바디 케어는 꼼꼼하게 챙기는 편이야', en: 'I stay on top of body care' }, crosssell: null },
-    ],
-  },
-  {
-    label: { ko: '피부 스트레스', en: 'Skin stress' },
-    question: { ko: '피부 때문에 가장 스트레스받는 순간은?', en: 'When does your skin stress you out most?' },
-    options: [
-      { emoji: '☀️', text: { ko: '오후 되면 얼굴이 번들거리고 무너질 때', en: 'When my face breaks down and shines by afternoon' }, score: { 유분: 2 } },
-      { emoji: '🎉', text: { ko: '중요한 날 갑자기 트러블 올라올 때', en: 'When a breakout shows up on an important day' }, score: { 민감: 2 } },
-      { emoji: '🪞', text: { ko: '거울 볼 때마다 탄력이 없어 보일 때', en: 'When the mirror shows me no firmness' }, score: { 탄력: 3 } },
-      { emoji: '❄️', text: { ko: '히터 켜면 피부가 바짝 마를 때', en: 'When the heater dries me right out' }, score: { 속건조: 2 } },
-      { emoji: '🤷', text: { ko: '딱히 없는데 그냥 관리하고 싶어', en: 'Nothing specific — I just want to take care of it' }, score: {} },
-    ],
-  },
 ];
 
 // ── Result theme (unified muted purple) ───────────────────────

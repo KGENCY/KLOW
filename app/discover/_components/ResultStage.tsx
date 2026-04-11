@@ -14,7 +14,6 @@ import type { AgeGroup } from '../../../lib/klowUserState';
 import { useT } from '@/lib/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { Icon, iconForEmoji, RESULT_TYPE_ICON } from './Icon';
-import SaveSheet from './SaveSheet';
 
 type Props = {
   resultType: ResultTypeKey;
@@ -22,13 +21,8 @@ type Props = {
   crosssellKeys: string[];
   isLoggedIn: boolean;
   showLoginToast: boolean;
-  showSaveSheet: boolean;
-  showSaveToast: boolean;
   onAddToCart: (productId: string) => void;
   onBuyNow: (productId: string) => void;
-  onSaveClick: () => void;
-  onSaveConfirm: () => void;
-  onSaveSheetClose: () => void;
   onReset: () => void;
 };
 
@@ -37,13 +31,8 @@ export default function ResultStage({
   ageGroup,
   crosssellKeys,
   showLoginToast,
-  showSaveSheet,
-  showSaveToast,
   onAddToCart,
   onBuyNow,
-  onSaveClick,
-  onSaveConfirm,
-  onSaveSheetClose,
   onReset,
 }: Props) {
   const t = useT();
@@ -871,99 +860,35 @@ export default function ResultStage({
         )}
       </div>
 
-      {/* Save success toast */}
-      {showSaveToast && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: 100,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            background: '#1a1a1a',
-            color: 'white',
-            borderRadius: 12,
-            padding: '12px 20px',
-            fontSize: 13,
-            fontWeight: 500,
-            zIndex: 100,
-            maxWidth: 'calc(100% - 32px)',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
-          }}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <Icon name="spark" size={14} color="#FFFFFF" strokeWidth={2.2} />
-            {t({
-              ko: '프로필에 저장됐어요! 맞춤 추천이 더 정확해질 거예요',
-              en: 'Saved to your profile — recommendations just got sharper',
-            })}
-          </span>
-        </div>
-      )}
-
-      {/* Save sheet */}
-      {showSaveSheet && (
-        <SaveSheet
-          theme={theme}
-          onClose={onSaveSheetClose}
-          onConfirm={onSaveConfirm}
-        />
-      )}
-
-      {/* Fixed CTA */}
+      {/* Fixed reset link */}
       <div
         style={{
           position: 'fixed',
-          bottom: '70px',
+          bottom: '76px',
           left: '50%',
           transform: 'translateX(-50%)',
           width: '100%',
           maxWidth: '390px',
-          backgroundColor: 'transparent',
-          border: 'none',
           padding: '0 24px',
           zIndex: 50,
           display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '8px',
+          justifyContent: 'center',
+          pointerEvents: 'none',
         }}
       >
         <button
-          onClick={onSaveClick}
-          style={{
-            width: '100%',
-            height: '54px',
-            borderRadius: '9999px',
-            background: '#7C3AED',
-            color: 'white',
-            fontSize: '15px',
-            fontWeight: 800,
-            letterSpacing: '-0.01em',
-            border: 'none',
-            cursor: 'pointer',
-            boxShadow: '0 10px 24px rgba(124,58,237,0.28)',
-            transform: 'translateY(0px)',
-            transition: 'all 200ms ease',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-          }}
-        >
-          <Icon name="spark" size={16} color="#FFFFFF" strokeWidth={2.2} />
-          {t({ ko: '내 프로필에 저장하기', en: 'Save to my profile' })}
-        </button>
-
-        <button
           onClick={onReset}
           style={{
-            background: 'none',
-            border: 'none',
+            background: 'rgba(255,255,255,0.92)',
+            backdropFilter: 'blur(8px)',
+            border: '1px solid #EFEAF7',
+            borderRadius: 9999,
+            padding: '8px 16px',
             fontSize: '12px',
-            color: '#9B93AE',
-            textDecoration: 'underline',
+            color: '#7C3AED',
+            fontWeight: 700,
             cursor: 'pointer',
-            padding: '4px 0',
+            pointerEvents: 'auto',
           }}
         >
           {t({ ko: '다시 분석하기', en: 'Re-analyze' })}

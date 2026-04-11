@@ -81,38 +81,36 @@ export default function QuizStage({
             <path d="M13 4l-6 6 6 6" />
           </svg>
         </button>
-        <div
-          style={{
-            width: 200,
-            height: 3,
-            background: '#F1ECFA',
-            borderRadius: 9999,
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              width: `${((currentQ + 1) / QUIZ_LENGTH) * 100}%`,
-              height: '100%',
-              background: '#7C3AED',
-              borderRadius: 9999,
-              transition: 'width 400ms ease',
-            }}
-          />
-        </div>
-        <span style={{ fontSize: 12, color: '#8A80A5', fontWeight: 600 }}>
-          {currentQ + 1} / {QUIZ_LENGTH}
-        </span>
+        <div style={{ width: 20 }} />
       </div>
 
       <div
         key={`q-${qKey}`}
         style={{
-          padding: '40px 24px 0',
+          padding: '28px 24px 0',
           animation: `${slideDir === 'next' ? 'slideInRight' : 'slideInLeft'} 220ms ease-out`,
         }}
       >
+        <div
+          style={{
+            display: 'flex',
+            gap: 6,
+            marginBottom: 28,
+          }}
+        >
+          {Array.from({ length: QUIZ_LENGTH }).map((_, i) => (
+            <div
+              key={i}
+              style={{
+                flex: 1,
+                height: 6,
+                borderRadius: 9999,
+                background: i <= currentQ ? '#7C3AED' : '#EFEAF7',
+                transition: 'background 300ms ease',
+              }}
+            />
+          ))}
+        </div>
         <div
           style={{
             fontSize: 11,

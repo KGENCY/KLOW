@@ -36,8 +36,6 @@ export default function DiscoverPage() {
   const [qKey, setQKey] = useState(0);
   const [klowState, updateKlowState] = useKlowState();
   const [showLoginToast, setShowLoginToast] = useState(false);
-  const [showSaveSheet, setShowSaveSheet] = useState(false);
-  const [showSaveToast, setShowSaveToast] = useState(false);
 
   // Clear stale localStorage from removed types
   useEffect(() => {
@@ -50,14 +48,6 @@ export default function DiscoverPage() {
       /* noop */
     }
   }, []);
-
-  // Auto-transition from analyzing → result
-  useEffect(() => {
-    if (pageState === 'analyzing') {
-      const timer = setTimeout(() => fadeToState('result'), 4500);
-      return () => clearTimeout(timer);
-    }
-  }, [pageState]);
 
   const fadeToState = (next: PageState) => {
     setFading(true);
@@ -163,25 +153,9 @@ export default function DiscoverPage() {
     router.push('/bag');
   };
 
-  const handleSaveClick = () => {
-    if (klowState.isLoggedIn) {
-      updateKlowState({ quizCompleted: true, skinType: resultType });
-      setShowSaveToast(true);
-      setTimeout(() => setShowSaveToast(false), 2500);
-    } else {
-      setShowSaveSheet(true);
-    }
-  };
-
-  const handleSaveConfirm = () => {
-    updateKlowState({
-      isLoggedIn: true,
-      quizCompleted: true,
-      skinType: resultType,
-    });
-    setShowSaveSheet(false);
-    setShowSaveToast(true);
-    setTimeout(() => setShowSaveToast(false), 2500);
+  const handleAnalyzingConfirm = () => {
+    updateKlowState({ quizCompleted: true, skinType: resultType });
+    fadeToState('result');
   };
 
   const ageGroup: AgeGroup = klowState.ageGroup ?? 'twenties';
@@ -204,7 +178,7 @@ export default function DiscoverPage() {
             onSubmit={submitQuiz}
           />
         )}
-        {pageState === 'analyzing' && <AnalyzingStage />}
+        {pageState === 'analyzing' && <AnalyzingStage onConfirm={handleAnalyzingConfirm} />}
         {pageState === 'result' && resultType && (
           <ResultStage
             resultType={resultType}
@@ -212,13 +186,8 @@ export default function DiscoverPage() {
             crosssellKeys={crosssellKeys}
             isLoggedIn={klowState.isLoggedIn ?? false}
             showLoginToast={showLoginToast}
-            showSaveSheet={showSaveSheet}
-            showSaveToast={showSaveToast}
             onAddToCart={handleAddToCart}
             onBuyNow={handleBuyNow}
-            onSaveClick={handleSaveClick}
-            onSaveConfirm={handleSaveConfirm}
-            onSaveSheetClose={() => setShowSaveSheet(false)}
             onReset={resetAll}
           />
         )}
