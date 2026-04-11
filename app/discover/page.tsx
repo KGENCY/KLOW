@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Lottie from 'lottie-react';
+import { Sparkles } from 'lucide-react';
+import { useT } from '@/lib/i18n';
 import faceScanAnimation from '../../public/animations/face-scan.json';
 import {
   QUESTIONS,
@@ -22,7 +24,6 @@ import { writeKlowState, useKlowState, type AgeGroup } from '../../lib/klowUserS
    Layout constants
    ═══════════════════════════════════════════════════════════════ */
 
-const PF = "'Playfair Display', serif";
 const QUIZ_LENGTH = QUESTIONS.length;
 const EXPLORE_RESULT_KEY = 'klow-explore-result';
 
@@ -39,21 +40,15 @@ const FLOAT_TAGS: {
   { text: '민감도', pos: { right: -80, bottom: 40 }, appearDelay: 3.8, floatDur: 3.8, floatDelay: 1.5 },
 ];
 
-const CONCIERGE_REQUESTS = [
-  { name: 'Medicube Zero Pore Pad 2.0', brand: 'Medicube', status: 'delivered' },
-  { name: 'Beauty of Joseon Relief Sun', brand: 'Beauty of Joseon', status: 'delivered' },
-  { name: 'Round Lab Dokdo Toner Pad', brand: 'Round Lab', status: 'finding' },
-  { name: 'Anua Heartleaf 77% Toner', brand: 'Anua', status: 'delivered' },
-] as const;
-
 /* ═══════════════════════════════════════════════════════════════
    Component
    ═══════════════════════════════════════════════════════════════ */
 
-type PageState = 'home' | 'intro' | 'quiz' | 'analyzing' | 'result';
+type PageState = 'intro' | 'quiz' | 'analyzing' | 'result';
 
 export default function DiscoverPage() {
-  const [pageState, setPageState] = useState<PageState>('home');
+  const t = useT();
+  const [pageState, setPageState] = useState<PageState>('intro');
   const [fading, setFading] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(() => Array(QUIZ_LENGTH).fill(null));
@@ -65,23 +60,6 @@ export default function DiscoverPage() {
   const [showLoginToast, setShowLoginToast] = useState(false);
   const [showSaveSheet, setShowSaveSheet] = useState(false);
   const [showSaveToast, setShowSaveToast] = useState(false);
-
-  // K-Beauty Concierge
-  const [conciergeOpen, setConciergeOpen] = useState(false);
-  const [conciergeProduct, setConciergeProduct] = useState('');
-  const [conciergeBrand, setConciergeBrand] = useState('');
-  const [conciergeNote, setConciergeNote] = useState('');
-  const [conciergeToast, setConciergeToast] = useState(false);
-
-  const submitConcierge = () => {
-    if (!conciergeProduct.trim()) return;
-    setConciergeOpen(false);
-    setConciergeProduct('');
-    setConciergeBrand('');
-    setConciergeNote('');
-    setConciergeToast(true);
-    setTimeout(() => setConciergeToast(false), 2600);
-  };
 
   // Clear stale localStorage from removed types
   useEffect(() => {
@@ -188,665 +166,48 @@ export default function DiscoverPage() {
   const q = QUESTIONS[currentQ];
   const selected = answers[currentQ];
 
-  /* ═══════════════════════════════════════════════════════════
-     STATE 0: HOME (탐색 tab identity)
-     ═══════════════════════════════════════════════════════════ */
 
-  const renderHome = () => (
-    <div style={{ paddingBottom: 140 }}>
-      {/* Top nav */}
+  const renderIntro = () => (
+    <div
+      style={{
+        paddingBottom: 100,
+        background:
+          'radial-gradient(120% 70% at 50% 0%, #FCE8F3 0%, #F3EEFF 38%, #FFFFFF 78%)',
+        minHeight: '100vh',
+      }}
+    >
+      {/* Top nav — wordmark + subtle match chip */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '16px 20px 4px',
+          padding: '18px 20px 0',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontSize: 22, fontWeight: 700, color: '#1a1a1a', letterSpacing: '-0.01em' }}>
-            탐색
-          </span>
-          <span
-            style={{
-              fontSize: 11,
-              color: '#9a9a9a',
-              fontFamily: PF,
-              fontStyle: 'italic',
-              marginTop: 2,
-              letterSpacing: '0.02em',
-            }}
-          >
-            Discover your Korean glow
-          </span>
-        </div>
-        <div
-          style={{
-            background: '#f0f7f3',
-            border: '1px solid #c8e4d8',
-            borderRadius: 9999,
-            padding: '6px 12px',
-            fontSize: 11,
-            color: '#3d7a5f',
-            fontWeight: 600,
-          }}
-        >
-          {resultType ? `✓ ${RESULT_COPY[resultType].name}` : '✦ NEW HERE'}
-        </div>
-      </div>
-
-      {/* ── HERO BANNER ── */}
-      <div style={{ padding: '20px 20px 0' }}>
-        <button
-          onClick={() => fadeToState('intro')}
-          style={{
-            width: '100%',
-            position: 'relative',
-            borderRadius: 26,
-            border: '1px solid #d7e8de',
-            background:
-              'linear-gradient(135deg, #f4fbf6 0%, #eaf5ee 45%, #f6f1e9 100%)',
-            padding: '26px 22px 24px',
-            textAlign: 'left',
-            cursor: 'pointer',
-            overflow: 'hidden',
-            boxShadow: '0 8px 24px rgba(61,122,95,0.08)',
-            display: 'block',
-          }}
-        >
-          {/* Decorative orbs */}
-          <div
-            style={{
-              position: 'absolute',
-              right: -30,
-              top: -30,
-              width: 140,
-              height: 140,
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(61,122,95,0.18) 0%, rgba(61,122,95,0) 70%)',
-              pointerEvents: 'none',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              right: 20,
-              bottom: -40,
-              width: 110,
-              height: 110,
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(217,180,120,0.22) 0%, rgba(217,180,120,0) 70%)',
-              pointerEvents: 'none',
-            }}
-          />
-
-          {/* Top tag */}
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              background: 'white',
-              border: '1px solid #c8e4d8',
-              borderRadius: 9999,
-              padding: '5px 11px',
-              fontSize: 10,
-              fontWeight: 700,
-              color: '#3d7a5f',
-              letterSpacing: '0.08em',
-              position: 'relative',
-              zIndex: 2,
-            }}
-          >
-            ✦ AI PERSONALIZED · 60s
-          </div>
-
-          {/* Headline */}
-          <div
-            style={{
-              marginTop: 16,
-              fontSize: 26,
-              fontFamily: PF,
-              fontWeight: 700,
-              color: '#1a1a1a',
-              lineHeight: 1.2,
-              position: 'relative',
-              zIndex: 2,
-              letterSpacing: '-0.01em',
-            }}
-          >
-            Find your
-            <br />
-            Korean glow.
-          </div>
-
-          {/* Sub */}
-          <div
-            style={{
-              marginTop: 10,
-              fontSize: 13,
-              color: '#4a5a52',
-              lineHeight: 1.55,
-              position: 'relative',
-              zIndex: 2,
-              maxWidth: 260,
-            }}
-          >
-            맞춤 피부 테스트 · 7 quick questions,
-            <br />a routine made for <em>your</em> skin.
-          </div>
-
-          {/* CTA chip */}
-          <div
-            style={{
-              marginTop: 18,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              background: '#1a1a1a',
-              color: 'white',
-              borderRadius: 9999,
-              padding: '11px 20px',
-              fontSize: 13,
-              fontWeight: 700,
-              position: 'relative',
-              zIndex: 2,
-              boxShadow: '0 6px 18px rgba(26,26,26,0.25)',
-            }}
-          >
-            Start skin test →
-          </div>
-
-          {/* Resume link */}
-          {resultType && (
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                skipToResult();
-              }}
-              style={{
-                marginTop: 14,
-                fontSize: 11,
-                color: '#3d7a5f',
-                textDecoration: 'underline',
-                position: 'relative',
-                zIndex: 2,
-                fontWeight: 600,
-              }}
-            >
-              이미 분석했어요 · See my result
-            </div>
-          )}
-        </button>
-      </div>
-
-      {/* ── Section label ── */}
-      <div
-        style={{
-          marginTop: 36,
-          padding: '0 24px 10px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-        }}
-      >
-        <div style={{ height: 1, flex: 1, background: '#e8e4de' }} />
         <span
           style={{
-            fontSize: 10,
-            fontWeight: 700,
-            letterSpacing: '0.14em',
-            color: '#9a9a9a',
-          }}
-        >
-          K-BEAUTY CONCIERGE
-        </span>
-        <div style={{ height: 1, flex: 1, background: '#e8e4de' }} />
-      </div>
-
-      {/* ── CONCIERGE CARD ── */}
-      <div style={{ padding: '0 20px' }}>
-        <div
-          style={{
-            position: 'relative',
-            borderRadius: 24,
-            background: 'white',
-            border: '1px solid #ede6da',
-            padding: '24px 22px 22px',
-            overflow: 'hidden',
-            boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
-          }}
-        >
-          {/* Warm accent blob */}
-          <div
-            style={{
-              position: 'absolute',
-              left: -40,
-              top: -40,
-              width: 160,
-              height: 160,
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(232,180,120,0.15) 0%, rgba(232,180,120,0) 70%)',
-              pointerEvents: 'none',
-            }}
-          />
-
-          <div
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: '#c08a3e',
-              letterSpacing: '0.1em',
-              position: 'relative',
-            }}
-          >
-            💌 LIKE A BEST FRIEND IN SEOUL
-          </div>
-
-          <div
-            style={{
-              marginTop: 10,
-              fontSize: 22,
-              fontFamily: PF,
-              fontWeight: 700,
-              color: '#1a1a1a',
-              lineHeight: 1.3,
-              position: 'relative',
-              letterSpacing: '-0.01em',
-            }}
-          >
-            Can't find it on
-            <br />
-            Olive Young or Amazon?
-          </div>
-
-          <div
-            style={{
-              marginTop: 12,
-              fontSize: 13,
-              color: '#6b6b6b',
-              lineHeight: 1.7,
-              position: 'relative',
-            }}
-          >
-            그 제품, 우리가 대신 찾아줄게. Tell us the K-beauty item
-            you've been chasing — the kind only your Korean friend
-            would know where to get — and KLOW will hunt it down and
-            ship it to your door.
-          </div>
-
-          {/* Feature chips */}
-          <div
-            style={{
-              marginTop: 16,
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: 6,
-              position: 'relative',
-            }}
-          >
-            {[
-              { ic: '🛍️', t: 'Any brand, any item' },
-              { ic: '📦', t: 'Ships worldwide' },
-              { ic: '💬', t: '24h reply' },
-            ].map((c) => (
-              <span
-                key={c.t}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 5,
-                  background: '#faf6ee',
-                  border: '1px solid #ede6da',
-                  borderRadius: 9999,
-                  padding: '6px 11px',
-                  fontSize: 11,
-                  color: '#6b5a3e',
-                  fontWeight: 600,
-                }}
-              >
-                <span>{c.ic}</span>
-                {c.t}
-              </span>
-            ))}
-          </div>
-
-          {/* CTA */}
-          <button
-            onClick={() => setConciergeOpen(true)}
-            style={{
-              marginTop: 18,
-              width: '100%',
-              height: 50,
-              borderRadius: 9999,
-              background: '#1a1a1a',
-              color: 'white',
-              fontSize: 14,
-              fontWeight: 700,
-              border: 'none',
-              cursor: 'pointer',
-              position: 'relative',
-              boxShadow: '0 6px 16px rgba(26,26,26,0.18)',
-            }}
-          >
-            제품 찾아달라고 하기 · Request a product →
-          </button>
-        </div>
-      </div>
-
-      {/* ── Recent requests (social proof) ── */}
-      <div style={{ marginTop: 28, padding: '0 0 0 20px' }}>
-        <div
-          style={{
-            fontSize: 13,
-            fontWeight: 700,
-            color: '#1a1a1a',
-            marginBottom: 4,
-          }}
-        >
-          최근에 친구들이 찾은 제품
-        </div>
-        <div style={{ fontSize: 11, color: '#9a9a9a', marginBottom: 14 }}>
-          What the KLOW community asked us to find
-        </div>
-
-        <div
-          className="hide-scrollbar"
-          style={{
-            display: 'flex',
-            gap: 10,
-            overflowX: 'auto',
-            paddingRight: 20,
-            paddingBottom: 6,
-          }}
-        >
-          {CONCIERGE_REQUESTS.map((r) => {
-            const isDone = r.status === 'delivered';
-            return (
-              <div
-                key={r.name}
-                style={{
-                  flexShrink: 0,
-                  width: 180,
-                  background: 'white',
-                  border: '1px solid #e8e4de',
-                  borderRadius: 16,
-                  padding: '14px 14px 12px',
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: 10,
-                    color: '#9a9a9a',
-                    fontWeight: 600,
-                    letterSpacing: '0.05em',
-                    textTransform: 'uppercase',
-                    marginBottom: 4,
-                  }}
-                >
-                  {r.brand}
-                </div>
-                <div
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: '#1a1a1a',
-                    lineHeight: 1.35,
-                    minHeight: 36,
-                  }}
-                >
-                  {r.name}
-                </div>
-                <div
-                  style={{
-                    marginTop: 10,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    background: isDone ? '#f0f7f3' : '#fef6ea',
-                    border: `1px solid ${isDone ? '#c8e4d8' : '#f3dfb4'}`,
-                    borderRadius: 9999,
-                    padding: '3px 9px',
-                    fontSize: 10,
-                    color: isDone ? '#3d7a5f' : '#b78128',
-                    fontWeight: 600,
-                  }}
-                >
-                  {isDone ? '✓ Delivered' : '⌛ Finding'}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── CONCIERGE SHEET ── */}
-      {conciergeOpen && (
-        <>
-          <div
-            onClick={() => setConciergeOpen(false)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background: 'rgba(26,26,26,0.45)',
-              zIndex: 80,
-              animation: 'fadeIn 200ms ease',
-            }}
-          />
-          <div
-            style={{
-              position: 'fixed',
-              left: '50%',
-              bottom: 0,
-              transform: 'translateX(-50%)',
-              width: '100%',
-              maxWidth: 480,
-              background: '#f9f9f7',
-              borderRadius: '24px 24px 0 0',
-              padding: '20px 24px 32px',
-              zIndex: 90,
-              animation: 'sheetSlideUp 280ms cubic-bezier(0.22,1,0.36,1)',
-              maxHeight: '88vh',
-              overflowY: 'auto',
-            }}
-          >
-            <div
-              style={{
-                width: 44,
-                height: 4,
-                background: '#e8e4de',
-                borderRadius: 9999,
-                margin: '0 auto 18px',
-              }}
-            />
-            <div
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: '#c08a3e',
-                letterSpacing: '0.1em',
-              }}
-            >
-              💌 K-BEAUTY CONCIERGE
-            </div>
-            <div
-              style={{
-                marginTop: 8,
-                fontSize: 22,
-                fontFamily: PF,
-                fontWeight: 700,
-                color: '#1a1a1a',
-                lineHeight: 1.3,
-              }}
-            >
-              Tell us what you're hunting.
-            </div>
-            <div
-              style={{
-                marginTop: 6,
-                fontSize: 12,
-                color: '#6b6b6b',
-                lineHeight: 1.6,
-              }}
-            >
-              친구한테 부탁하듯 편하게 알려줘. 제품 이름, 링크, 아무거나 OK.
-            </div>
-
-            {/* Fields */}
-            <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#1a1a1a' }}>
-                  제품 이름 또는 링크 <span style={{ color: '#d97706' }}>*</span>
-                </span>
-                <input
-                  value={conciergeProduct}
-                  onChange={(e) => setConciergeProduct(e.target.value)}
-                  placeholder="e.g. Torriden Dive-In Low Molecular Serum"
-                  style={{
-                    height: 48,
-                    borderRadius: 14,
-                    border: '1.5px solid #e8e4de',
-                    background: 'white',
-                    padding: '0 16px',
-                    fontSize: 14,
-                    outline: 'none',
-                    color: '#1a1a1a',
-                  }}
-                />
-              </label>
-
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#1a1a1a' }}>
-                  브랜드 <span style={{ color: '#9a9a9a', fontWeight: 500 }}>(optional)</span>
-                </span>
-                <input
-                  value={conciergeBrand}
-                  onChange={(e) => setConciergeBrand(e.target.value)}
-                  placeholder="e.g. Beauty of Joseon"
-                  style={{
-                    height: 48,
-                    borderRadius: 14,
-                    border: '1.5px solid #e8e4de',
-                    background: 'white',
-                    padding: '0 16px',
-                    fontSize: 14,
-                    outline: 'none',
-                    color: '#1a1a1a',
-                  }}
-                />
-              </label>
-
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#1a1a1a' }}>
-                  Note to your KLOW friend
-                </span>
-                <textarea
-                  value={conciergeNote}
-                  onChange={(e) => setConciergeNote(e.target.value)}
-                  placeholder="Shade, size, how many, or anything we should know ✨"
-                  rows={3}
-                  style={{
-                    borderRadius: 14,
-                    border: '1.5px solid #e8e4de',
-                    background: 'white',
-                    padding: '12px 16px',
-                    fontSize: 14,
-                    outline: 'none',
-                    resize: 'none',
-                    color: '#1a1a1a',
-                    fontFamily: 'inherit',
-                  }}
-                />
-              </label>
-            </div>
-
-            <button
-              disabled={!conciergeProduct.trim()}
-              onClick={submitConcierge}
-              style={{
-                marginTop: 20,
-                width: '100%',
-                height: 54,
-                borderRadius: 9999,
-                background: conciergeProduct.trim() ? '#1a1a1a' : '#e8e4de',
-                color: conciergeProduct.trim() ? 'white' : '#9a9a9a',
-                fontSize: 15,
-                fontWeight: 700,
-                border: 'none',
-                cursor: conciergeProduct.trim() ? 'pointer' : 'default',
-              }}
-            >
-              Send to KLOW →
-            </button>
-            <div
-              style={{
-                marginTop: 10,
-                fontSize: 11,
-                color: '#9a9a9a',
-                textAlign: 'center',
-                lineHeight: 1.6,
-              }}
-            >
-              We reply within 24h · no pressure, no fees to ask
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* ── Concierge toast ── */}
-      {conciergeToast && (
-        <div
-          style={{
-            position: 'fixed',
-            left: '50%',
-            bottom: 110,
-            transform: 'translateX(-50%)',
-            background: '#1a1a1a',
-            color: 'white',
-            padding: '14px 22px',
-            borderRadius: 9999,
-            fontSize: 13,
-            fontWeight: 600,
-            zIndex: 100,
-            boxShadow: '0 10px 30px rgba(0,0,0,0.25)',
-            animation: 'fadeUp16 260ms ease-out',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          ✓ Got it! We'll DM you within 24h 💌
-        </div>
-      )}
-    </div>
-  );
-
-  /* ═══════════════════════════════════════════════════════════
-     STATE 1: INTRO
-     ═══════════════════════════════════════════════════════════ */
-
-  const renderIntro = () => (
-    <div style={{ paddingBottom: 100 }}>
-      {/* Top nav */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px 0' }}>
-        <button
-          onClick={() => fadeToState('home')}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center' }}
-          aria-label="back"
-        >
-          <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="#1a1a1a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M13 4l-6 6 6 6" />
-          </svg>
-        </button>
-        <div
-          style={{
-            background: '#f0f7f3',
-            border: '1px solid #c8e4d8',
-            borderRadius: 9999,
-            padding: '6px 12px',
             fontSize: 12,
-            color: '#3d7a5f',
+            fontWeight: 800,
+            letterSpacing: '0.22em',
+            color: '#7C3AED',
           }}
         >
-          SKIN TEST{resultType ? ` · ${RESULT_COPY[resultType].name}` : ''}
+          KLOW
+        </span>
+        <div
+          className="flex items-center gap-1.5 rounded-full px-3 py-1.5"
+          style={{ background: '#F3EEFF', border: '1px solid #EDE0FF' }}
+        >
+          <Sparkles size={11} className="text-[#7C3AED]" />
+          <span className="text-[11px] font-bold text-[#7C3AED]">
+            {t({
+              ko: 'AI 스킨 매치',
+              en: 'AI Skin Match',
+              th: 'AI Skin Match',
+            })}
+            {resultType ? ` · ${RESULT_COPY[resultType].name}` : ''}
+          </span>
         </div>
       </div>
 
@@ -860,7 +221,7 @@ export default function DiscoverPage() {
           style={{
             width: '100%',
             height: '100%',
-            filter: 'hue-rotate(140deg) saturate(0.8)',
+            filter: 'hue-rotate(220deg) saturate(0.85)',
           }}
         />
 
@@ -872,11 +233,11 @@ export default function DiscoverPage() {
               position: 'absolute',
               ...tag.pos,
               background: 'white',
-              border: '1px solid #c8e4d8',
+              border: '1px solid #EDE0FF',
               borderRadius: 9999,
               padding: '5px 12px',
               fontSize: 11,
-              color: '#3d7a5f',
+              color: '#7C3AED',
               fontWeight: 600,
               whiteSpace: 'nowrap',
               opacity: 0,
@@ -893,43 +254,61 @@ export default function DiscoverPage() {
         <div
           style={{
             fontSize: 11,
-            color: '#3d7a5f',
-            fontWeight: 600,
-            letterSpacing: '0.1em',
+            color: '#7C3AED',
+            fontWeight: 800,
+            letterSpacing: '0.16em',
             textTransform: 'uppercase',
-            marginBottom: 8,
+            marginBottom: 10,
             opacity: 0,
             animation: 'fadeUp8 500ms ease-out 4s forwards',
           }}
         >
-          AI 피부 분석
+          {t({
+            ko: 'AI 스킨 매치 · K-BEAUTY',
+            en: 'AI SKIN MATCH · K-BEAUTY',
+            th: 'AI SKIN MATCH · K-BEAUTY',
+          })}
         </div>
         <div
           style={{
-            fontSize: 26,
-            fontFamily: PF,
-            fontWeight: 700,
-            color: '#1a1a1a',
-            lineHeight: 1.35,
-            marginBottom: 8,
+            fontSize: 23,
+            fontWeight: 800,
+            color: '#1A1A1A',
+            lineHeight: 1.3,
+            marginBottom: 10,
+            letterSpacing: '-0.015em',
             opacity: 0,
             animation: 'fadeUp16 600ms ease-out 4.2s forwards',
           }}
         >
-          지금 내 피부 상태,
+          {t({
+            ko: '내 피부에 딱 맞는',
+            en: 'Find the K-Beauty',
+            th: 'ค้นพบ K-Beauty',
+          })}
           <br />
-          정확하게 알고 싶지 않아?
+          <span className="klow-gradient-text">
+            {t({
+              ko: 'K-Beauty를 찾아드릴게요',
+              en: 'made for your skin',
+              th: 'ที่ใช่สำหรับผิวคุณ',
+            })}
+          </span>
         </div>
         <div
           style={{
             fontSize: 13,
-            color: '#6b6b6b',
+            color: '#666666',
             lineHeight: 1.6,
             opacity: 0,
             animation: 'fadeUp8 500ms ease-out 4.5s forwards',
           }}
         >
-          7가지 상황으로 딱 짚어드릴게요
+          {t({
+            ko: '7가지 질문 · 1분 · 무료',
+            en: '7 questions · 1 minute · Free',
+            th: '7 คำถาม · 1 นาที · ฟรี',
+          })}
         </div>
       </div>
 
@@ -941,24 +320,36 @@ export default function DiscoverPage() {
             width: '100%',
             height: 56,
             borderRadius: 9999,
-            background: '#1a1a1a',
+            background: 'linear-gradient(135deg, #FBA5D5 0%, #A78BFA 100%)',
             color: 'white',
-            fontSize: 16,
-            fontWeight: 700,
+            fontSize: 15,
+            fontWeight: 800,
+            letterSpacing: '-0.01em',
             border: 'none',
             cursor: 'pointer',
+            boxShadow:
+              '0 10px 28px rgba(167,139,250,0.38), 0 4px 12px rgba(251,165,213,0.28)',
             opacity: 0,
-            animation: 'fadeUp16 500ms ease-out 4.8s forwards, ctaPulse 2.2s ease-out 6s infinite',
+            animation: 'fadeUp16 500ms ease-out 4.8s forwards',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
           }}
         >
-          내 피부 알아보기 →
+          <Sparkles size={16} strokeWidth={2.6} />
+          {t({
+            ko: '내 피부 알아보기',
+            en: 'Discover my skin',
+            th: 'วิเคราะห์ผิวของฉัน',
+          })}
         </button>
       </div>
 
       {/* Skip link */}
       <div
         style={{
-          marginTop: 64,
+          marginTop: 48,
           textAlign: 'center',
           opacity: 0,
           animation: 'fadeIn 400ms ease-out 5.2s forwards',
@@ -968,14 +359,18 @@ export default function DiscoverPage() {
           onClick={skipToResult}
           style={{
             fontSize: 12,
-            color: '#9a9a9a',
+            color: '#999999',
             textDecoration: 'underline',
             background: 'none',
             border: 'none',
             cursor: 'pointer',
           }}
         >
-          이미 분석했어요
+          {t({
+            ko: '이미 분석했어요',
+            en: 'Already done',
+            th: 'วิเคราะห์แล้ว',
+          })}
         </button>
       </div>
     </div>
@@ -998,8 +393,8 @@ export default function DiscoverPage() {
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '0 20px',
-          background: '#f9f9f7',
-          borderBottom: '1px solid #e8e4de',
+          background: '#FFFFFF',
+          borderBottom: '1px solid #EEEEEE',
         }}
       >
         <button
@@ -1010,18 +405,18 @@ export default function DiscoverPage() {
             <path d="M13 4l-6 6 6 6" />
           </svg>
         </button>
-        <div style={{ width: 200, height: 3, background: '#e8e4de', borderRadius: 9999, position: 'relative' }}>
+        <div style={{ width: 200, height: 3, background: '#EEEEEE', borderRadius: 9999, position: 'relative' }}>
           <div
             style={{
               width: `${((currentQ + 1) / QUIZ_LENGTH) * 100}%`,
               height: '100%',
-              background: '#3d7a5f',
+              background: '#7C3AED',
               borderRadius: 9999,
               transition: 'width 400ms ease',
             }}
           />
         </div>
-        <span style={{ fontSize: 12, color: '#9a9a9a', fontWeight: 500 }}>
+        <span style={{ fontSize: 12, color: '#999999', fontWeight: 500 }}>
           Q{currentQ + 1} / {QUIZ_LENGTH}
         </span>
       </div>
@@ -1037,7 +432,7 @@ export default function DiscoverPage() {
         <div
           style={{
             fontSize: 11,
-            color: '#9a9a9a',
+            color: '#999999',
             fontWeight: 600,
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
@@ -1048,11 +443,11 @@ export default function DiscoverPage() {
         </div>
         <div
           style={{
-            fontSize: 22,
-            fontFamily: PF,
-            fontWeight: 700,
-            color: '#1a1a1a',
+            fontSize: 20,
+            fontWeight: 800,
+            color: '#1A1A1A',
             lineHeight: 1.35,
+            letterSpacing: '-0.01em',
             marginBottom: 32,
           }}
         >
@@ -1072,8 +467,8 @@ export default function DiscoverPage() {
                   alignItems: 'center',
                   gap: 16,
                   padding: '16px 20px',
-                  background: isSel ? '#f0f7f3' : 'white',
-                  border: isSel ? '2px solid #3d7a5f' : '1.5px solid #e8e4de',
+                  background: isSel ? '#F3EEFF' : 'white',
+                  border: isSel ? '2px solid #7C3AED' : '1.5px solid #EEEEEE',
                   borderRadius: 18,
                   cursor: 'pointer',
                   position: 'relative',
@@ -1087,7 +482,7 @@ export default function DiscoverPage() {
                   style={{
                     width: 44,
                     height: 44,
-                    background: isSel ? '#e8f4ee' : '#f9f9f7',
+                    background: isSel ? '#EDE0FF' : '#F8F9FA',
                     borderRadius: 14,
                     display: 'flex',
                     alignItems: 'center',
@@ -1107,7 +502,7 @@ export default function DiscoverPage() {
                     style={{
                       width: 22,
                       height: 22,
-                      background: '#3d7a5f',
+                      background: '#7C3AED',
                       borderRadius: '50%',
                       display: 'flex',
                       alignItems: 'center',
@@ -1136,9 +531,9 @@ export default function DiscoverPage() {
           right: 0,
           margin: '0 auto',
           maxWidth: 480,
-          background: '#f9f9f7',
+          background: '#FFFFFF',
           padding: '16px 24px 100px',
-          borderTop: '1px solid #e8e4de',
+          borderTop: '1px solid #EEEEEE',
           zIndex: 20,
         }}
       >
@@ -1149,8 +544,8 @@ export default function DiscoverPage() {
             width: '100%',
             height: 54,
             borderRadius: 9999,
-            background: selected !== null ? '#1a1a1a' : '#e8e4de',
-            color: selected !== null ? 'white' : '#9a9a9a',
+            background: selected !== null ? '#1a1a1a' : '#EEEEEE',
+            color: selected !== null ? 'white' : '#999999',
             fontSize: 16,
             fontWeight: selected !== null ? 700 : 600,
             border: 'none',
@@ -1192,7 +587,7 @@ export default function DiscoverPage() {
           style={{
             width: '100%',
             height: '100%',
-            filter: 'hue-rotate(140deg) saturate(0.8)',
+            filter: 'hue-rotate(220deg) saturate(0.85)',
           }}
         />
       </div>
@@ -1207,7 +602,7 @@ export default function DiscoverPage() {
               width: '100%',
               textAlign: 'center',
               fontSize: 16,
-              color: '#3d7a5f',
+              color: '#7C3AED',
               fontWeight: 600,
               opacity: 0,
               animation: `analyzeText 4.5s ease infinite ${i * 1.5}s`,
@@ -1308,10 +703,10 @@ export default function DiscoverPage() {
           {/* Type name large */}
           <div
             style={{
-              fontSize: 32,
-              fontFamily: PF,
-              fontWeight: 700,
-              color: '#1a1a1a',
+              fontSize: 26,
+              fontWeight: 800,
+              color: '#1A1A1A',
+              letterSpacing: '-0.01em',
               opacity: 0,
               animation: 'fadeUp20 500ms ease-out 0.5s forwards',
             }}
@@ -1339,7 +734,7 @@ export default function DiscoverPage() {
           style={{
             margin: '20px 16px 0',
             background: 'white',
-            border: '1px solid #e8e4de',
+            border: '1px solid #EEEEEE',
             borderRadius: 20,
             padding: 22,
             opacity: 0,
@@ -1349,7 +744,7 @@ export default function DiscoverPage() {
           <div style={{ fontSize: 16, fontWeight: 700, color: '#1a1a1a', marginBottom: 12 }}>
             {result.headline}
           </div>
-          <div style={{ fontSize: 14, color: '#6b6b6b', lineHeight: 1.9 }}>
+          <div style={{ fontSize: 14, color: '#666666', lineHeight: 1.9 }}>
             {result.copy.map((line, i) => (
               <span key={i}>
                 {line}
@@ -1358,7 +753,7 @@ export default function DiscoverPage() {
             ))}
           </div>
 
-          <div style={{ height: 1, background: '#e8e4de', margin: '16px 0' }} />
+          <div style={{ height: 1, background: '#EEEEEE', margin: '16px 0' }} />
 
           {/* Good / Bad columns */}
           <div
@@ -1409,7 +804,7 @@ export default function DiscoverPage() {
               <div
                 style={{
                   fontSize: 11,
-                  color: '#9a9a9a',
+                  color: '#999999',
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
@@ -1424,11 +819,11 @@ export default function DiscoverPage() {
                     key={i}
                     style={{
                       background: '#f5f5f5',
-                      border: '1px solid #e8e4de',
+                      border: '1px solid #EEEEEE',
                       borderRadius: 9999,
                       padding: '6px 12px',
                       fontSize: 12,
-                      color: '#9a9a9a',
+                      color: '#999999',
                       fontWeight: 500,
                       display: 'inline-block',
                       whiteSpace: 'nowrap',
@@ -1491,7 +886,7 @@ export default function DiscoverPage() {
             animation: 'fadeUp8 400ms ease-out 1.3s forwards',
           }}
         >
-          <div style={{ fontSize: 11, color: '#9a9a9a', marginBottom: 12 }}>이런 피부결을 가진 스타</div>
+          <div style={{ fontSize: 11, color: '#999999', marginBottom: 12 }}>이런 피부결을 가진 스타</div>
           <div style={{ display: 'inline-flex', gap: 8, justifyContent: 'center' }}>
             {[
               { label: '남', name: result.star.male },
@@ -1535,7 +930,7 @@ export default function DiscoverPage() {
         <div style={{ marginTop: 24, opacity: 0, animation: 'fadeUp24 500ms ease-out 1.6s forwards' }}>
           <div style={{ padding: '0 16px', marginBottom: 12 }}>
             <div style={{ fontSize: 18, fontWeight: 700, color: '#1a1a1a' }}>같은 타입이 실제로 쓰는 루틴</div>
-            <div style={{ fontSize: 12, color: '#9a9a9a', marginTop: 2 }}>실제 K-뷰티 인플루언서 영상</div>
+            <div style={{ fontSize: 12, color: '#999999', marginTop: 2 }}>실제 K-뷰티 인플루언서 영상</div>
           </div>
           <div className="no-scrollbar" style={{ display: 'flex', gap: 12, overflowX: 'auto', padding: '0 16px' }}>
             {result.videos.map((video, i) => (
@@ -1545,7 +940,7 @@ export default function DiscoverPage() {
                   width: 200,
                   flexShrink: 0,
                   background: 'white',
-                  border: '1px solid #e8e4de',
+                  border: '1px solid #EEEEEE',
                   borderRadius: 18,
                   overflow: 'hidden',
                 }}
@@ -1609,7 +1004,7 @@ export default function DiscoverPage() {
                   <div
                     style={{
                       fontSize: 12,
-                      color: '#6b6b6b',
+                      color: '#666666',
                       marginTop: 4,
                       lineHeight: 1.4,
                       display: '-webkit-box',
@@ -1642,7 +1037,7 @@ export default function DiscoverPage() {
                   width: 160,
                   flexShrink: 0,
                   background: 'white',
-                  border: '1px solid #e8e4de',
+                  border: '1px solid #EEEEEE',
                   borderRadius: 18,
                   overflow: 'hidden',
                   position: 'relative',
@@ -1680,7 +1075,7 @@ export default function DiscoverPage() {
                   <div
                     style={{
                       fontSize: 10,
-                      color: '#9a9a9a',
+                      color: '#999999',
                       fontWeight: 500,
                       marginBottom: 4,
                       letterSpacing: '0.04em',
@@ -1709,7 +1104,7 @@ export default function DiscoverPage() {
                     <span
                       style={{
                         fontSize: 11,
-                        color: '#9a9a9a',
+                        color: '#999999',
                         textDecoration: 'line-through',
                         marginLeft: 4,
                       }}
@@ -1761,7 +1156,7 @@ export default function DiscoverPage() {
                     <span style={{ fontSize: 20 }}>{cs.emoji}</span>
                     <span style={{ fontSize: 14, color: theme.accent, fontWeight: 600 }}>{cs.title}</span>
                   </div>
-                  <div style={{ fontSize: 12, color: '#6b6b6b', marginTop: 4 }}>{cs.sub}</div>
+                  <div style={{ fontSize: 12, color: '#666666', marginTop: 4 }}>{cs.sub}</div>
                   {prods && (
                     <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                       {prods.map((p, i) => (
@@ -1777,7 +1172,7 @@ export default function DiscoverPage() {
                           }}
                         >
                           <div style={{ fontSize: 28, marginBottom: 4 }}>{p.emoji}</div>
-                          <div style={{ fontSize: 10, color: '#9a9a9a', marginBottom: 2 }}>{p.brand}</div>
+                          <div style={{ fontSize: 10, color: '#999999', marginBottom: 2 }}>{p.brand}</div>
                           <div style={{ fontSize: 11, color: '#1a1a1a', fontWeight: 600, lineHeight: 1.3 }}>{p.name}</div>
                           <div style={{ fontSize: 12, color: theme.accent, fontWeight: 700, marginTop: 4 }}>{p.price}</div>
                         </div>
@@ -1879,7 +1274,7 @@ export default function DiscoverPage() {
                 }}
                 aria-label="닫기"
               >
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#9a9a9a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#999999" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 5l10 10M15 5l-10 10" />
                 </svg>
               </button>
@@ -1893,10 +1288,10 @@ export default function DiscoverPage() {
               <div
                 style={{
                   textAlign: 'center',
-                  fontSize: 20,
-                  fontFamily: PF,
-                  fontWeight: 700,
-                  color: '#1a1a1a',
+                  fontSize: 18,
+                  fontWeight: 800,
+                  color: '#1A1A1A',
+                  letterSpacing: '-0.01em',
                   marginBottom: 8,
                 }}
               >
@@ -1943,7 +1338,7 @@ export default function DiscoverPage() {
               </div>
 
               {/* Divider */}
-              <div style={{ height: 1, background: '#e8e4de', margin: '20px 0' }} />
+              <div style={{ height: 1, background: '#EEEEEE', margin: '20px 0' }} />
 
               {/* Buttons */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -1991,7 +1386,7 @@ export default function DiscoverPage() {
                     color: '#1a1a1a',
                     fontSize: 15,
                     fontWeight: 500,
-                    border: '1.5px solid #e8e4de',
+                    border: '1.5px solid #EEEEEE',
                     cursor: 'pointer',
                   }}
                 >
@@ -2066,7 +1461,7 @@ export default function DiscoverPage() {
               background: 'none',
               border: 'none',
               fontSize: '12px',
-              color: '#9a9a9a',
+              color: '#999999',
               textDecoration: 'underline',
               cursor: 'pointer',
               padding: '4px 0',
@@ -2084,9 +1479,8 @@ export default function DiscoverPage() {
      ═══════════════════════════════════════════════════════════ */
 
   return (
-    <main className="max-w-[480px] mx-auto min-h-screen relative shadow-[0_0_40px_rgba(0,0,0,0.04)] overflow-x-hidden" style={{ background: '#f9f9f7', fontFamily: "'Inter', 'Pretendard Variable', Pretendard, sans-serif" }}>
+    <main className="max-w-[480px] mx-auto min-h-screen relative bg-white shadow-[0_0_40px_rgba(0,0,0,0.04)] overflow-x-hidden font-sans">
       <div style={{ opacity: fading ? 0 : 1, transition: 'opacity 300ms ease' }}>
-        {pageState === 'home' && renderHome()}
         {pageState === 'intro' && renderIntro()}
         {pageState === 'quiz' && renderQuiz()}
         {pageState === 'analyzing' && renderAnalyzing()}

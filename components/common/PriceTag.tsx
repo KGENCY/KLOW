@@ -82,7 +82,7 @@ export default function PriceTag({
         <span
           className={`inline-block ${s.tag} font-bold rounded-full mt-1 ${
             label === 'KLOW DEAL'
-              ? 'bg-brand-mintBg text-brand-mintInk'
+              ? 'klow-gradient text-white'
               : label === 'CREATOR PICK'
                 ? 'bg-brand-coralBg text-brand-coralInk'
                 : label === 'BEST PRICE'

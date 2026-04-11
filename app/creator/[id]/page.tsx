@@ -143,15 +143,19 @@ export default function CreatorDetail() {
 
       <section className="px-5 pt-4">
         <div className="flex items-start gap-4">
-          <div className="relative w-[88px] h-[88px] rounded-full overflow-hidden flex-shrink-0 ring-4 ring-brand-mintBg">
-            <Image
-              src={creator.profileImage}
-              alt={creator.name}
-              fill
-              className="object-cover"
-              sizes="88px"
-              priority
-            />
+          <div className="relative w-[92px] h-[92px] rounded-full flex-shrink-0 klow-gradient p-[3px]">
+            <div className="relative w-full h-full rounded-full overflow-hidden bg-white p-[2px]">
+              <div className="relative w-full h-full rounded-full overflow-hidden">
+                <Image
+                  src={creator.profileImage}
+                  alt={creator.name}
+                  fill
+                  className="object-cover"
+                  sizes="88px"
+                  priority
+                />
+              </div>
+            </div>
           </div>
 
           <div className="flex-1 min-w-0 pt-1">
@@ -160,7 +164,7 @@ export default function CreatorDetail() {
                 {creator.name}
               </h1>
               {creator.isReal && (
-                <BadgeCheck size={18} className="text-brand-mint" />
+                <BadgeCheck size={18} className="text-brand-purple" />
               )}
             </div>
             <p className="text-[12px] text-text-gray font-semibold mt-0.5">
@@ -180,7 +184,7 @@ export default function CreatorDetail() {
                 <Users size={11} />
                 {creator.followers}
               </span>
-              <span className="inline-flex items-center gap-1 bg-brand-mintBg rounded-full px-2.5 py-1 text-[11px] font-bold text-brand-mint">
+              <span className="inline-flex items-center gap-1 bg-gradient-to-r from-brand-pink/15 to-brand-purple/15 rounded-full px-2.5 py-1 text-[11px] font-bold text-brand-purple">
                 <Droplets size={11} />
                 {SKIN_TYPE_NAME[creator.skinType]
                   ? t(SKIN_TYPE_NAME[creator.skinType])
@@ -257,7 +261,7 @@ export default function CreatorDetail() {
       {creatorVideos.length > 0 && (
         <section className="pt-8">
           <div className="px-5 mb-3">
-            <span className="text-[11px] text-brand-mint font-extrabold tracking-wider">
+            <span className="text-[11px] klow-gradient-text font-extrabold tracking-wider">
               CREATOR REELS · {creatorVideos.length}
             </span>
             <h2 className="text-[15px] font-extrabold text-text-black mt-0.5">
@@ -385,8 +389,8 @@ export default function CreatorDetail() {
             </div>
 
             {/* Bundle pricing — 가격 강조 */}
-            <div className="mt-8 bg-white border border-brand-mint/40 rounded-3xl p-5">
-              <p className="text-[11px] font-extrabold text-brand-mint tracking-wider">
+            <div className="mt-8 bg-gradient-to-br from-brand-pink/8 via-white to-brand-purple/8 border border-brand-purple/30 rounded-3xl p-5">
+              <p className="text-[11px] font-extrabold klow-gradient-text tracking-wider">
                 {t({
                   ko: `ROUTINE BUNDLE · ${routineProducts.length}개 함께`,
                   en: `ROUTINE BUNDLE · ${routineProducts.length} items together`,
@@ -412,8 +416,8 @@ export default function CreatorDetail() {
                 </span>
               </div>
 
-              <div className="mt-3 inline-flex items-center gap-1 bg-brand-mintBg rounded-full px-2.5 py-1">
-                <span className="text-[11px] font-extrabold text-brand-mint">
+              <div className="mt-3 inline-flex items-center gap-1 klow-gradient rounded-full px-2.5 py-1">
+                <span className="text-[11px] font-extrabold text-white">
                   {t({
                     ko: `$${activeRoutine.savedAmount.toLocaleString()} 절약`,
                     en: `Save $${activeRoutine.savedAmount.toLocaleString()}`,
@@ -432,7 +436,7 @@ export default function CreatorDetail() {
       {otherProducts.length > 0 && (
         <section className="pt-10">
           <div className="px-5 mb-3">
-            <span className="text-[11px] text-brand-mint font-extrabold tracking-wider">
+            <span className="text-[11px] klow-gradient-text font-extrabold tracking-wider">
               ALSO SELLING
             </span>
             <h2 className="text-[15px] font-extrabold text-text-black mt-0.5">
@@ -467,7 +471,7 @@ export default function CreatorDetail() {
                     </div>
                   )}
                   {p.discount > 0 && (
-                    <div className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-md bg-brand-mint text-white text-[10px] font-extrabold">
+                    <div className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-md klow-gradient text-white text-[10px] font-extrabold">
                       {p.discount}%
                     </div>
                   )}

@@ -11,12 +11,10 @@ import {
   Play,
   Sparkles,
   ShoppingBag,
-  Droplets,
-  ShieldCheck,
-  Leaf,
-  Wind,
-  Zap,
 } from 'lucide-react';
+import KeyEffectInsight, {
+  PurposeGlyph,
+} from '@/components/product/KeyEffectInsight';
 import MobileFrame from '@/components/layout/MobileFrame';
 import ProductGallery from '@/components/product/ProductGallery';
 import BenefitTags from '@/components/product/BenefitTags';
@@ -139,7 +137,7 @@ export default function ProductDetail() {
 
         {celebsUsing > 0 && (
           <div className="absolute bottom-5 left-5 z-10 bg-text-black/85 backdrop-blur text-white rounded-full pl-2 pr-3 py-1.5 flex items-center gap-1.5 shadow-lg">
-            <Sparkles size={11} className="text-brand-mint" />
+            <Sparkles size={11} className="text-brand-pink" />
             <span className="text-[11px] font-extrabold">
               {t({
                 ko: `${celebsUsing}명의 K뷰티 크리에이터가 사용 중`,
@@ -283,7 +281,7 @@ export default function ProductDetail() {
               {tab === key && (
                 <motion.div
                   layoutId="pdp-tab"
-                  className="absolute bottom-0 inset-x-0 h-[2px] bg-brand-mint rounded-full"
+                  className="absolute bottom-0 inset-x-0 h-[2px] klow-gradient rounded-full"
                 />
               )}
             </button>
@@ -293,49 +291,68 @@ export default function ProductDetail() {
         <div className="px-5 pt-5 pb-4">
           {/* ── 주요 성분 탭 ── */}
           {tab === 'ingredients' && (
-            <div className="space-y-3">
+            <div className="space-y-5">
+              {/* Core effect visualization */}
+              {product.purposeBreakdown && product.keyIngredients && (
+                <KeyEffectInsight
+                  purposeBreakdown={product.purposeBreakdown}
+                  keyIngredients={product.keyIngredients}
+                />
+              )}
+
+              {/* Individual ingredient detail cards */}
               {product.keyIngredients && product.keyIngredients.length > 0 && (
-                <div className="space-y-3">
-                  {product.keyIngredients.slice(0, 4).map((ing, i) => (
-                    <div
-                      key={i}
-                      className="rounded-2xl bg-surface-base border border-surface-line/60 p-4"
-                    >
-                      <div className="flex items-center gap-2.5 mb-2">
-                        <div className="w-9 h-9 rounded-xl bg-brand-mint/10 flex items-center justify-center flex-shrink-0">
-                          {ing.purpose === '피부 보습' ? <Droplets size={18} className="text-brand-mint" strokeWidth={2} /> :
-                           ing.purpose === '피부 보호' ? <ShieldCheck size={18} className="text-brand-mint" strokeWidth={2} /> :
-                           ing.purpose === '수렴 진정' ? <Leaf size={18} className="text-brand-mint" strokeWidth={2} /> :
-                           ing.purpose === '각질 제거' ? <Wind size={18} className="text-brand-mint" strokeWidth={2} /> :
-                           <Zap size={18} className="text-brand-mint" strokeWidth={2} />}
+                <div className="pt-1">
+                  <p className="text-[10px] font-extrabold tracking-[0.16em] text-text-gray/80 mb-2 px-1">
+                    {t({
+                      ko: '성분별 상세',
+                      en: 'INGREDIENT DETAILS',
+                      th: 'รายละเอียดส่วนผสม',
+                    })}
+                  </p>
+                  <div className="space-y-2.5">
+                    {product.keyIngredients.slice(0, 4).map((ing, i) => (
+                      <div
+                        key={i}
+                        className="rounded-2xl bg-white border border-surface-line/80 p-4"
+                      >
+                        <div className="flex items-center gap-2.5 mb-2">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-pink/15 to-brand-purple/20 flex items-center justify-center flex-shrink-0 text-brand-purple">
+                            <PurposeGlyph purpose={ing.purpose} size={22} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[16px] font-extrabold text-text-black tracking-tight leading-tight">
+                              {ing.nameEn}
+                            </p>
+                            <p className="text-[10px] klow-gradient-text font-extrabold tracking-wider mt-0.5">
+                              {ing.purpose.toUpperCase()}
+                            </p>
+                          </div>
                         </div>
-                        <p className="text-[17px] font-extrabold text-text-black tracking-tight">
-                          {ing.nameEn}
+
+                        <p className="text-[13px] text-text-gray leading-relaxed">
+                          {t(ing.effect)}
                         </p>
+
+                        {ing.forSkinTypes.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mt-3">
+                            {ing.forSkinTypes.map((st) => (
+                              <span
+                                key={st}
+                                className="px-2.5 py-1 rounded-full bg-gradient-to-r from-brand-pink/10 to-brand-purple/15 text-[11px] font-bold text-brand-purple border border-brand-purple/15"
+                              >
+                                {t({
+                                  ko: st,
+                                  en: ({ '건성': 'Dry', '지성': 'Oily', '복합성': 'Combo', '민감성': 'Sensitive', '수부지': 'Dehydrated' } as Record<string, string>)[st] ?? st,
+                                  th: st,
+                                })}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-
-                      <p className="text-[14px] text-text-gray leading-relaxed">
-                        {t(ing.effect)}
-                      </p>
-
-                      {ing.forSkinTypes.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mt-3">
-                          {ing.forSkinTypes.map((st) => (
-                            <span
-                              key={st}
-                              className="px-2.5 py-1 rounded-full bg-brand-mint/8 text-[12px] font-semibold text-brand-mint border border-brand-mint/15"
-                            >
-                              {t({
-                                ko: st,
-                                en: ({ '건성': 'Dry', '지성': 'Oily', '복합성': 'Combo', '민감성': 'Sensitive', '수부지': 'Dehydrated' } as Record<string, string>)[st] ?? st,
-                                th: st,
-                              })}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )}
 
@@ -389,8 +406,8 @@ export default function ProductDetail() {
 
               {/* 추가 팁 */}
               {product.step && (
-                <div className="rounded-2xl bg-brand-mint/5 border border-brand-mint/15 px-4 py-3.5 mt-2">
-                  <p className="text-[12px] font-semibold text-brand-mint mb-1">
+                <div className="rounded-2xl bg-gradient-to-br from-brand-pink/10 to-brand-purple/10 border border-brand-purple/20 px-4 py-3.5 mt-2">
+                  <p className="text-[12px] font-extrabold klow-gradient-text mb-1">
                     {t({ ko: '💡 KLOW Tip', en: '💡 KLOW Tip', th: '💡 KLOW Tip' })}
                   </p>
                   <p className="text-[12px] text-text-gray leading-relaxed">

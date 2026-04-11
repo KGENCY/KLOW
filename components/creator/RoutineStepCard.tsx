@@ -41,8 +41,8 @@ export default function RoutineStepCard({
       <div className="flex gap-4">
         {/* Step number */}
         <div className="flex-shrink-0 w-16 flex flex-col items-center">
-          <div className="w-16 h-16 rounded-full flex items-center justify-center bg-brand-mintBg">
-            <span className="text-[20px] font-extrabold text-brand-mint">
+          <div className="w-16 h-16 rounded-full flex items-center justify-center klow-gradient shadow-[0_6px_18px_-8px_rgba(167,139,250,0.55)]">
+            <span className="text-[20px] font-extrabold text-white">
               0{product.step}
             </span>
           </div>
@@ -55,7 +55,7 @@ export default function RoutineStepCard({
               STEP {product.step} · {product.category}
             </span>
             {product.isHero && (
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold bg-gradient-to-r from-brand-mint to-emerald-400 text-white px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold klow-gradient text-white px-2 py-0.5 rounded-full">
                 <Sparkles size={10} /> HERO
               </span>
             )}

@@ -2,7 +2,7 @@
 
 import MobileFrame from '@/components/layout/MobileFrame';
 import SkinCard from '@/components/common/SkinCard';
-import PromoBanner from '@/components/shop/PromoBanner';
+import ConciergeBanner from '@/components/shop/ConciergeBanner';
 import MySkinPicks from '@/components/shop/MySkinPicks';
 import ShopCategorySheet from '@/components/shop/ShopCategorySheet';
 import Image from 'next/image';
@@ -156,9 +156,9 @@ export default function ShopHome() {
         </div>
       </header>
 
-      {/* Hero — 닥터오아시스랩 광고 배너 */}
+      {/* Hero — KLOW 컨시어지 배너 */}
       <section className="px-5 pt-3">
-        <PromoBanner />
+        <ConciergeBanner />
 
         {/* Category grid */}
         <div className="mt-6">
