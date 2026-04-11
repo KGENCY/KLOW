@@ -76,7 +76,7 @@ export default function ConciergeBanner() {
               <br />
               {t({
                 ko: '어떤 K-뷰티든 집 앞까지 보내줄게',
-                en: 'Get any K-Beauty products to your home',
+                en: 'Request any K-Beauty products to KLOW',
                 th: 'เราส่ง K-beauty ทุกแบรนด์ถึงบ้านคุณ',
               })}
             </h2>
