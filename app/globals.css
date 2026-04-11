@@ -20,6 +20,8 @@ html, body {
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* iOS safe area helper */
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
@@ -90,6 +92,10 @@ html, body {
 @keyframes slideUp {
   from { transform: translateY(80px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
+}
+@keyframes sheetSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 @keyframes slideInRight {
   from { opacity: 0; transform: translateX(28px); }

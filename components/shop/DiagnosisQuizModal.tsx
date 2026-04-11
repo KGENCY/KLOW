@@ -864,7 +864,6 @@ function ResultContent({ typeKey }: { typeKey: TypeKey }) {
       {/* ── Section 1: Type reveal ───────────────────────── */}
       <div className="flex flex-col items-center text-center">
         <span className="text-[48px] leading-none">{profile.emoji}</span>
-        <p className="text-[13px] text-[#9a9a9a] mt-2">뭔가 맞는 것 같기도,,</p>
         <h2
           className="text-[28px] font-bold text-[#1a1a1a] mt-1 leading-tight"
           style={{
