@@ -47,12 +47,13 @@ export default function AnalyzingStage({ onConfirm }: Props) {
         flexDirection: 'column',
         alignItems: 'center',
         minHeight: '100vh',
-        paddingTop: 60,
         paddingBottom: 90,
         background: '#FAF8FF',
       }}
     >
-      <div style={{ width: 180, height: 180, position: 'relative' }}>
+      <div style={{ height: 56 }} />
+
+      <div style={{ width: 300, height: 300, position: 'relative', margin: '40px auto 0' }}>
         <Lottie
           animationData={faceScanAnimation}
           loop
@@ -61,7 +62,7 @@ export default function AnalyzingStage({ onConfirm }: Props) {
         />
       </div>
 
-      <div style={{ position: 'relative', marginTop: 40, height: 28, width: 300 }}>
+      <div style={{ position: 'relative', marginTop: 32, height: 28, width: 300 }}>
         {!done &&
           MESSAGES.map((msg, i) => (
             <div
