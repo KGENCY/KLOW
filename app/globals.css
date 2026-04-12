@@ -137,3 +137,7 @@ html, body {
   60% { opacity: 1; filter: blur(0); }
   100% { opacity: 1; transform: scale(1); filter: blur(0); }
 }
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
