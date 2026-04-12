@@ -1,12 +1,11 @@
 'use client';
 
 import MobileFrame from '@/components/layout/MobileFrame';
-import SkinCard from '@/components/common/SkinCard';
 import ConciergeBanner from '@/components/shop/ConciergeBanner';
 import MySkinPicks from '@/components/shop/MySkinPicks';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Search, ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import { creators, products, brands } from '@/data/mock';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
@@ -142,15 +141,6 @@ export default function ShopHome() {
           priority
           className="h-[38px] w-auto object-contain"
         />
-        <div className="absolute right-5 top-1/2 -translate-y-1/2 flex items-center gap-2">
-          <button
-            aria-label="search"
-            className="w-10 h-10 rounded-full bg-surface-gray flex items-center justify-center"
-          >
-            <Search size={18} className="text-text-black" />
-          </button>
-          <SkinCard variant="light" />
-        </div>
       </header>
 
       {/* Hero — KLOW 컨시어지 배너 */}
