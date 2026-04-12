@@ -908,6 +908,34 @@ export const creators: Creator[] = [
 export const getProductById = (id: string): Product | undefined =>
   products.find((p) => p.id === id);
 
+/** 같은 피부타입 추천 or 같은 카테고리 제품 중 다른 것 최대 limit개 */
+export const getRelatedProducts = (
+  productId: string,
+  limit = 4,
+): Product[] => {
+  const base = getProductById(productId);
+  if (!base) return [];
+  const skinTypes = base.recommendedFor ?? [];
+  const scored = products
+    .filter((p) => p.id !== productId)
+    .map((p) => {
+      let score = 0;
+      // 같은 피부타입 추천이면 +2
+      if (p.recommendedFor) {
+        score += p.recommendedFor.filter((s) => skinTypes.includes(s)).length * 2;
+      }
+      // 같은 고민이면 +1
+      if (p.concerns && base.concerns) {
+        score += p.concerns.filter((c) => base.concerns!.includes(c)).length;
+      }
+      // 다른 카테고리면 +1 (세트 느낌)
+      if (p.categoryKey && p.categoryKey !== base.categoryKey) score += 1;
+      return { product: p, score };
+    })
+    .sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map((s) => s.product);
+};
+
 export const getCreatorById = (id: string): Creator | undefined =>
   creators.find((c) => c.id === id);
 

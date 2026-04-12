@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ChevronLeft, Heart, Share2, Star, Play, Sparkles } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import ProductGallery from '@/components/product/ProductGallery';
@@ -18,6 +18,7 @@ import {
   getVideosByProduct,
   getCelebsCountByProduct,
 } from '@/data/mock';
+import CartAddedModal from '@/components/common/CartAddedModal';
 import { useAppStore } from '@/store/useAppStore';
 import { useT, type Translatable } from '@/lib/i18n';
 import IngredientsTab from './_components/IngredientsTab';
@@ -46,7 +47,7 @@ export default function ProductDetail() {
   const [tab, setTab] = useState<Tab>('ingredients');
   const [skinFilter, setSkinFilter] = useState('전체');
   const [clipOpen, setClipOpen] = useState(false);
-  const [toast, setToast] = useState(false);
+  const [cartModal, setCartModal] = useState(false);
 
   const reviews = useMemo(
     () => (product ? getReviewsByProduct(product.id) : []),
@@ -79,8 +80,7 @@ export default function ProductDetail() {
 
   const handleAdd = () => {
     addToCart([product.id]);
-    setToast(true);
-    setTimeout(() => setToast(false), 1800);
+    setCartModal(true);
   };
 
   const handleBuyNow = () => {
@@ -289,28 +289,15 @@ export default function ProductDetail() {
       </section>
 
       <ProductActionBar
-        isWished={isWished}
-        onToggleWish={() => toggleWishlist(product.id)}
         onAdd={handleAdd}
         onBuyNow={handleBuyNow}
       />
 
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 bg-text-black text-white px-5 py-3 rounded-full text-[13px] font-bold shadow-lg"
-          >
-            {t({
-              ko: '장바구니에 담겼어요 ✓',
-              en: 'Added to cart ✓',
-              th: 'เพิ่มในตะกร้าแล้ว ✓',
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <CartAddedModal
+        product={product}
+        open={cartModal}
+        onClose={() => setCartModal(false)}
+      />
 
       <VideoClipModal
         open={clipOpen}

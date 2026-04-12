@@ -22,7 +22,7 @@ type Props = {
 
 export default function AnalyzingStage({ onConfirm }: Props) {
   const t = useT();
-  const [agreed, setAgreed] = useState(false);
+  const [agreed, setAgreed] = useState(true);
   const [msgIndex, setMsgIndex] = useState(0);
   const [done, setDone] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
