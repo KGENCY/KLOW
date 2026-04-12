@@ -1,15 +1,14 @@
 'use client';
 
+import { RESULT_THEME, type ResultTypeKey } from '../explore-data';
 import {
   RESULT_COPY,
   CROSSSELL_COPY,
   CROSSSELL_PRODUCTS,
-  TYPE_THEMES,
   AGE_GROUP_LABEL,
   AGE_COPY,
   KEY_INGREDIENTS,
-  type ResultTypeKey,
-} from '../explore-data';
+} from '../explore-results';
 import type { AgeGroup } from '../../../lib/klowUserState';
 import { useT } from '@/lib/i18n';
 import { useAppStore } from '@/store/useAppStore';
@@ -37,7 +36,7 @@ export default function ResultStage({
 }: Props) {
   const t = useT();
   const result = RESULT_COPY[resultType];
-  const theme = TYPE_THEMES[resultType];
+  const theme = RESULT_THEME;
   const ageLabel = t(AGE_GROUP_LABEL[ageGroup]);
   const ageHeadline = t(AGE_COPY[resultType][ageGroup]);
   const ingredients = KEY_INGREDIENTS[resultType][ageGroup];

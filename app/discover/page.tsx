@@ -4,11 +4,11 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   QUESTIONS,
-  RESULT_COPY,
   AGE_GROUP_BY_INDEX,
   getResultType,
   type ResultTypeKey,
 } from './explore-data';
+import { RESULT_COPY } from './explore-results';
 import { writeKlowState, useKlowState, type AgeGroup } from '../../lib/klowUserState';
 import { useAppStore } from '@/store/useAppStore';
 import IntroStage from './_components/IntroStage';
@@ -33,7 +33,6 @@ export default function DiscoverPage() {
   const [resultType, setResultType] = useState<ResultTypeKey | null>(null);
   const [crosssellKeys, setCrosssellKeys] = useState<string[]>([]);
   const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
-  const [qKey, setQKey] = useState(0);
   const [klowState, updateKlowState] = useKlowState();
   const [showLoginToast, setShowLoginToast] = useState(false);
 
@@ -67,7 +66,6 @@ export default function DiscoverPage() {
 
   const goNext = () => {
     setSlideDir('next');
-    setQKey((k) => k + 1);
     setCurrentQ((q) => q + 1);
   };
 
@@ -76,7 +74,6 @@ export default function DiscoverPage() {
       fadeToState('intro');
     } else {
       setSlideDir('prev');
-      setQKey((k) => k + 1);
       setCurrentQ((q) => q - 1);
     }
   };
@@ -118,7 +115,6 @@ export default function DiscoverPage() {
     setResultType(null);
     setCrosssellKeys([]);
     setSlideDir('next');
-    setQKey(0);
     fadeToState('intro');
   };
 
@@ -171,7 +167,7 @@ export default function DiscoverPage() {
             currentQ={currentQ}
             selected={answers[currentQ]}
             slideDir={slideDir}
-            qKey={qKey}
+            qKey={currentQ}
             onSelect={selectAnswer}
             onBack={goBack}
             onNext={goNext}
