@@ -64,12 +64,12 @@ export interface CrosssellCopyItem {
 }
 
 export type ResultTypeKey =
-  | '속건조유목민'
-  | '번들폭주형'
-  | '민감폭발형'
-  | '장벽붕괴형'
-  | '수분중독형'
-  | '탄력저하형';
+  | '사막의공주'
+  | '글로우천사'
+  | '유리꽃장미'
+  | '새벽이슬천사'
+  | '오아시스공주'
+  | '달빛요정';
 
 // ── Questions ─────────────────────────────────────────────────
 
@@ -155,13 +155,13 @@ export function getResultType(scores: Record<string, number>): ResultTypeKey {
   const sensitive = scores['민감'] || 0;
   const elastic = scores['탄력'] || 0;
 
-  if (dry >= 6 && sensitive >= 6) return '장벽붕괴형';
-  if (dry >= 9) return '수분중독형';
+  if (dry >= 6 && sensitive >= 6) return '새벽이슬천사';
+  if (dry >= 9) return '오아시스공주';
 
   const max = Math.max(dry, oily, sensitive, elastic);
-  if (max === 0) return '속건조유목민';
-  if (sensitive === max) return '민감폭발형';
-  if (oily === max) return '번들폭주형';
-  if (elastic === max) return '탄력저하형';
-  return '속건조유목민';
+  if (max === 0) return '사막의공주';
+  if (sensitive === max) return '유리꽃장미';
+  if (oily === max) return '글로우천사';
+  if (elastic === max) return '달빛요정';
+  return '사막의공주';
 }

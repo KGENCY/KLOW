@@ -462,12 +462,12 @@ export function iconForEmoji(emoji: string): IconName {
 
 // Result-type hero icons
 export const RESULT_TYPE_ICON: Record<ResultTypeKey, IconName> = {
-  속건조유목민: 'drop',
-  번들폭주형: 'shine',
-  민감폭발형: 'leaf',
-  장벽붕괴형: 'shield',
-  수분중독형: 'wave',
-  탄력저하형: 'flex',
+  사막의공주: 'drop',
+  글로우천사: 'shine',
+  유리꽃장미: 'leaf',
+  새벽이슬천사: 'shield',
+  오아시스공주: 'wave',
+  달빛요정: 'flex',
 };
 
 // Country code → short text badge (replaces flag emoji)

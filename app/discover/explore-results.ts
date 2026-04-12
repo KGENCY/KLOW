@@ -24,37 +24,37 @@ export const AGE_GROUP_LABEL: Record<AgeGroup, Translatable> = {
 // ── Age-specific advice per result type ─────────────────────
 
 export const AGE_COPY: Record<ResultTypeKey, Record<AgeGroup, Translatable>> = {
-  속건조유목민: {
+  사막의공주: {
     teen: { ko: '10대 피부는 수분 공급만 잘 해줘도 확 달라져', en: 'In your teens, consistent hydration alone changes everything' },
     twenties: { ko: '20대 속건조는 지금 잡아야 나이 들어서 편해', en: 'Fixing inner dryness in your 20s pays off forever' },
     thirties: { ko: '30대부터는 수분이랑 영양을 같이 챙겨야 해', en: 'From your 30s, pair hydration with nourishment' },
     forties: { ko: '40대 이상은 수분 잠금이 핵심이야, 오일까지 함께', en: 'In your 40s+, locking moisture in — with oil — is key' },
   },
-  번들폭주형: {
+  글로우천사: {
     teen: { ko: '10대 지성은 과도한 세안이 오히려 피지를 늘려', en: 'Teen oily skin: over-washing makes it worse' },
     twenties: { ko: '20대 번들거림은 수분 부족이 원인인 경우가 많아', en: '20s shine is often a sign of dehydration' },
     thirties: { ko: '30대는 피지 잡으면서 노화도 같이 신경 써야 해', en: 'In your 30s, control oil while easing into anti-aging' },
     forties: { ko: '40대는 피지보다 모공 케어에 더 집중해야 할 때야', en: 'In your 40s, pore care matters more than sebum control' },
   },
-  민감폭발형: {
+  유리꽃장미: {
     teen: { ko: '10대 민감성은 최대한 단순하게, 자극 없이가 답이야', en: 'Teen sensitive skin needs the simplest, gentlest routine' },
     twenties: { ko: '20대 민감성은 장벽 강화가 근본적인 해결책이야', en: '20s sensitivity: strengthening the barrier is the real fix' },
     thirties: { ko: '30대는 진정하면서 초기 노화도 같이 잡아야 해', en: 'In your 30s, soothe while catching early aging signs' },
     forties: { ko: '40대는 얇아진 피부 장벽부터 다시 채워야 해', en: 'In your 40s, rebuild the thinning barrier first' },
   },
-  장벽붕괴형: {
+  새벽이슬천사: {
     teen: { ko: '10대 장벽 붕괴는 잘못된 세안 습관이 원인일 수 있어', en: 'Teen barrier damage often traces back to wrong cleansing habits' },
     twenties: { ko: '20대는 지금 장벽 회복에만 집중하면 금방 나아져', en: 'In your 20s, focus only on barrier repair — it bounces back fast' },
     thirties: { ko: '30대 장벽 붕괴는 회복하면서 영양도 같이 줘야 해', en: 'In your 30s, repair the barrier and nourish at once' },
     forties: { ko: '40대는 장벽 회복과 탄력 케어를 동시에 해야 해', en: 'In your 40s, repair and firming have to happen together' },
   },
-  수분중독형: {
+  오아시스공주: {
     teen: { ko: '10대는 수분 레이어링 습관만 잡아도 피부가 달라져', en: 'Just learning to layer hydration changes teen skin fast' },
     twenties: { ko: '20대 수분 중독형은 수분 잠금 마지막 단계가 핵심이야', en: 'A proper lock-in step is the secret for 20s moisture junkies' },
     thirties: { ko: '30대는 수분 잠금에 콜라겐까지 더해줄 때야', en: 'In your 30s, add collagen on top of the moisture lock' },
     forties: { ko: '40대는 수분이랑 유분을 같이 채워줘야 촉촉함이 유지돼', en: 'In your 40s, moisture and oils together keep dewiness lasting' },
   },
-  탄력저하형: {
+  달빛요정: {
     teen: { ko: '10대에 탄력 케어라니, 나중에 진짜 감사하게 될 거야', en: 'Firming care as a teen — your future self will thank you' },
     twenties: { ko: '20대부터 탄력 관리 시작하면 30대가 완전히 달라져', en: 'Starting in your 20s completely changes your 30s' },
     thirties: { ko: '30대는 지금이 탄력 케어 골든타임이야, 지금 시작해', en: "Your 30s are firming's golden hour — start now" },
@@ -65,37 +65,37 @@ export const AGE_COPY: Record<ResultTypeKey, Record<AgeGroup, Translatable>> = {
 // ── Key ingredients per result type × age group ─────────────
 
 export const KEY_INGREDIENTS: Record<ResultTypeKey, Record<AgeGroup, Translatable[]>> = {
-  속건조유목민: {
+  사막의공주: {
     teen: [{ ko: '히알루론산', en: 'Hyaluronic Acid' }, { ko: '세라마이드', en: 'Ceramide' }, { ko: '알로에베라', en: 'Aloe Vera' }],
     twenties: [{ ko: '히알루론산', en: 'Hyaluronic Acid' }, { ko: '판테놀', en: 'Panthenol' }, { ko: '글리세린', en: 'Glycerin' }],
     thirties: [{ ko: '히알루론산', en: 'Hyaluronic Acid' }, { ko: '펩타이드', en: 'Peptide' }, { ko: '나이아신아마이드', en: 'Niacinamide' }],
     forties: [{ ko: '히알루론산', en: 'Hyaluronic Acid' }, { ko: '콜라겐', en: 'Collagen' }, { ko: '스쿠알란', en: 'Squalane' }],
   },
-  번들폭주형: {
+  글로우천사: {
     teen: [{ ko: '살리실산', en: 'Salicylic Acid' }, { ko: '티트리', en: 'Tea Tree' }, { ko: '나이아신아마이드', en: 'Niacinamide' }],
     twenties: [{ ko: 'BHA', en: 'BHA' }, { ko: 'AHA', en: 'AHA' }, { ko: '나이아신아마이드', en: 'Niacinamide' }],
     thirties: [{ ko: '나이아신아마이드', en: 'Niacinamide' }, { ko: '레티놀', en: 'Retinol' }, { ko: 'AHA', en: 'AHA' }],
     forties: [{ ko: '나이아신아마이드', en: 'Niacinamide' }, { ko: '레티놀', en: 'Retinol' }, { ko: '펩타이드', en: 'Peptide' }],
   },
-  민감폭발형: {
+  유리꽃장미: {
     teen: [{ ko: '센텔라', en: 'Centella' }, { ko: '판테놀', en: 'Panthenol' }, { ko: '알로에베라', en: 'Aloe Vera' }],
     twenties: [{ ko: '센텔라', en: 'Centella' }, { ko: '마데카소사이드', en: 'Madecassoside' }, { ko: '베타글루칸', en: 'Beta-glucan' }],
     thirties: [{ ko: '센텔라', en: 'Centella' }, { ko: '펩타이드', en: 'Peptide' }, { ko: '아줄렌', en: 'Azulene' }],
     forties: [{ ko: '센텔라', en: 'Centella' }, { ko: '세라마이드', en: 'Ceramide' }, { ko: '스쿠알란', en: 'Squalane' }],
   },
-  장벽붕괴형: {
+  새벽이슬천사: {
     teen: [{ ko: '세라마이드', en: 'Ceramide' }, { ko: '판테놀', en: 'Panthenol' }, { ko: '마데카소사이드', en: 'Madecassoside' }],
     twenties: [{ ko: '세라마이드', en: 'Ceramide' }, { ko: '콜레스테롤', en: 'Cholesterol' }, { ko: '베타글루칸', en: 'Beta-glucan' }],
     thirties: [{ ko: '세라마이드', en: 'Ceramide' }, { ko: '펩타이드', en: 'Peptide' }, { ko: '나이아신아마이드', en: 'Niacinamide' }],
     forties: [{ ko: '세라마이드', en: 'Ceramide' }, { ko: '레티놀', en: 'Retinol' }, { ko: '스쿠알란', en: 'Squalane' }],
   },
-  수분중독형: {
+  오아시스공주: {
     teen: [{ ko: '히알루론산', en: 'Hyaluronic Acid' }, { ko: '글리세린', en: 'Glycerin' }, { ko: '알란토인', en: 'Allantoin' }],
     twenties: [{ ko: '히알루론산', en: 'Hyaluronic Acid' }, { ko: '판테놀', en: 'Panthenol' }, { ko: '폴리글루타민산', en: 'Polyglutamic Acid' }],
     thirties: [{ ko: '히알루론산', en: 'Hyaluronic Acid' }, { ko: '펩타이드', en: 'Peptide' }, { ko: '마린콜라겐', en: 'Marine Collagen' }],
     forties: [{ ko: '히알루론산', en: 'Hyaluronic Acid' }, { ko: '콜라겐', en: 'Collagen' }, { ko: '스쿠알란', en: 'Squalane' }],
   },
-  탄력저하형: {
+  달빛요정: {
     teen: [{ ko: '나이아신아마이드', en: 'Niacinamide' }, { ko: '비타민C', en: 'Vitamin C' }, { ko: '펩타이드', en: 'Peptide' }],
     twenties: [{ ko: '레티놀', en: 'Retinol' }, { ko: '비타민C', en: 'Vitamin C' }, { ko: '펩타이드', en: 'Peptide' }],
     thirties: [{ ko: '레티놀', en: 'Retinol' }, { ko: '콜라겐', en: 'Collagen' }, { ko: 'EGF', en: 'EGF' }],
@@ -111,9 +111,9 @@ const VN: Translatable = { ko: '베트남', en: 'Vietnam' };
 const JP: Translatable = { ko: '일본', en: 'Japan' };
 
 export const RESULT_COPY: Record<ResultTypeKey, ResultCopy> = {
-  속건조유목민: {
+  사막의공주: {
     emoji: '💧',
-    name: { ko: '속건조 유목민', en: 'Inner-Dry Nomad' },
+    name: { ko: '사막의 공주', en: 'Desert Princess' },
     headline: { ko: '당신 피부, 지금 목말라요', en: 'Your skin is thirsty right now' },
     copy: [
       { ko: '피부가 보내는 SOS 신호', en: "It's your skin sending an SOS" },
@@ -144,9 +144,9 @@ export const RESULT_COPY: Record<ResultTypeKey, ResultCopy> = {
     ],
   },
 
-  번들폭주형: {
+  글로우천사: {
     emoji: '✨',
-    name: { ko: '번들 폭주형', en: 'Shine Overload' },
+    name: { ko: '글로우 천사', en: 'Glow Angel' },
     headline: { ko: '낮 12시만 되면 얼굴이 반들반들하죠?', en: 'By noon your face is shining, right?' },
     copy: [
       { ko: '아침에 세수하고 나왔는데 점심엔 이미 기름밭', en: 'Washed up in the morning, slicked by lunch' },
@@ -177,9 +177,9 @@ export const RESULT_COPY: Record<ResultTypeKey, ResultCopy> = {
     ],
   },
 
-  민감폭발형: {
+  유리꽃장미: {
     emoji: '🌿',
-    name: { ko: '민감 폭발형', en: 'Sensitive Flare' },
+    name: { ko: '유리꽃 장미', en: 'Glass Rose' },
     headline: { ko: '피부가 마음에 안 들면 바로 티 내죠?', en: 'Your skin tells on you the moment it is unhappy' },
     copy: [
       { ko: '새 제품 쓸 때마다 긴장되고', en: 'Every new product makes you nervous' },
@@ -210,9 +210,9 @@ export const RESULT_COPY: Record<ResultTypeKey, ResultCopy> = {
     ],
   },
 
-  장벽붕괴형: {
+  새벽이슬천사: {
     emoji: '🛡',
-    name: { ko: '장벽 붕괴형', en: 'Broken Barrier' },
+    name: { ko: '새벽이슬 천사', en: 'Dewdrop Angel' },
     headline: { ko: '피부 장벽이 SOS를 보내고 있어요', en: 'Your skin barrier is calling for help' },
     copy: [
       { ko: '당기는데 트러블도 나고', en: 'Tight, yet breaking out' },
@@ -243,9 +243,9 @@ export const RESULT_COPY: Record<ResultTypeKey, ResultCopy> = {
     ],
   },
 
-  수분중독형: {
+  오아시스공주: {
     emoji: '💦',
-    name: { ko: '수분 중독형', en: 'Moisture Junkie' },
+    name: { ko: '오아시스 공주', en: 'Oasis Princess' },
     headline: { ko: '촉촉함 없이는 못 사는 타입이죠?', en: 'You literally cannot live without dewy skin' },
     copy: [
       { ko: '수분이 없으면 하루가 시작이 안 돼', en: "The day doesn't start without hydration" },
@@ -276,9 +276,9 @@ export const RESULT_COPY: Record<ResultTypeKey, ResultCopy> = {
     ],
   },
 
-  탄력저하형: {
+  달빛요정: {
     emoji: '💪',
-    name: { ko: '탄력 저하형', en: 'Fading Firmness' },
+    name: { ko: '달빛 요정', en: 'Moonlight Fairy' },
     headline: { ko: '예전이랑 뭔가 다른 것 같은 느낌, 알죠?', en: 'Something feels different lately, right?' },
     copy: [
       { ko: '분명 예전엔 이런 라인 아니었는데', en: 'This jawline used to be different' },

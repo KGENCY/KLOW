@@ -13,13 +13,14 @@ import { writeKlowState, useKlowState, type AgeGroup } from '../../lib/klowUserS
 import { useAppStore } from '@/store/useAppStore';
 import IntroStage from './_components/IntroStage';
 import QuizStage from './_components/QuizStage';
+import FreeTextStage from './_components/FreeTextStage';
 import AnalyzingStage from './_components/AnalyzingStage';
 import ResultStage from './_components/ResultStage';
 
 const QUIZ_LENGTH = QUESTIONS.length;
 const EXPLORE_RESULT_KEY = 'klow-explore-result';
 
-type PageState = 'intro' | 'quiz' | 'analyzing' | 'result';
+type PageState = 'intro' | 'quiz' | 'freetext' | 'analyzing' | 'result';
 
 export default function DiscoverPage() {
   const router = useRouter();
@@ -32,6 +33,7 @@ export default function DiscoverPage() {
   );
   const [resultType, setResultType] = useState<ResultTypeKey | null>(null);
   const [crosssellKeys, setCrosssellKeys] = useState<string[]>([]);
+  const [freeText, setFreeText] = useState('');
   const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
   const [klowState, updateKlowState] = useKlowState();
   const [showLoginToast, setShowLoginToast] = useState(false);
@@ -106,7 +108,22 @@ export default function DiscoverPage() {
     } catch {
       /* noop */
     }
+    fadeToState('freetext');
+  };
+
+  const handleFreeTextSubmit = (text: string) => {
+    setFreeText(text);
     fadeToState('analyzing');
+  };
+
+  const handleFreeTextSkip = () => {
+    fadeToState('analyzing');
+  };
+
+  const handleFreeTextBack = () => {
+    setSlideDir('prev');
+    setCurrentQ(QUIZ_LENGTH - 1);
+    fadeToState('quiz');
   };
 
   const resetAll = () => {
@@ -114,6 +131,7 @@ export default function DiscoverPage() {
     setCurrentQ(0);
     setResultType(null);
     setCrosssellKeys([]);
+    setFreeText('');
     setSlideDir('next');
     fadeToState('intro');
   };
@@ -172,6 +190,13 @@ export default function DiscoverPage() {
             onBack={goBack}
             onNext={goNext}
             onSubmit={submitQuiz}
+          />
+        )}
+        {pageState === 'freetext' && (
+          <FreeTextStage
+            onSubmit={handleFreeTextSubmit}
+            onSkip={handleFreeTextSkip}
+            onBack={handleFreeTextBack}
           />
         )}
         {pageState === 'analyzing' && <AnalyzingStage onConfirm={handleAnalyzingConfirm} />}
