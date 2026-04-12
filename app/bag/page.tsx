@@ -10,7 +10,6 @@ import {
   Minus,
   Plus,
   X,
-  Flame,
   Gift,
 } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
@@ -158,22 +157,6 @@ export default function BagPage() {
             </div>
           ) : (
             <>
-              {/* Social proof */}
-              <div className="mx-5 mt-3 bg-brand-mintBg rounded-2xl px-4 py-3 flex items-center gap-2">
-                <Flame size={16} className="text-brand-coral" />
-                <p className="text-[12px] text-text-black font-semibold">
-                  {(() => {
-                    const n = cartItems
-                      .reduce((s, i) => s + (i.product?.viewersNow ?? 0), 0)
-                      .toLocaleString();
-                    return t({
-                      ko: `지금 ${n}명이 이 상품들을 보고 있어요`,
-                      en: `${n} people are viewing these right now`,
-                      th: `ขณะนี้มี ${n} คนกำลังดูสินค้าเหล่านี้`,
-                    });
-                  })()}
-                </p>
-              </div>
 
               {/* Bundle hint */}
               {allDrOasis && (

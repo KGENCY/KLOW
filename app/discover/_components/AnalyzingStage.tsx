@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Lottie from 'lottie-react';
 import { useT, type Translatable } from '@/lib/i18n';
 import faceScanAnimation from '../../../public/animations/face-scan.json';
@@ -11,13 +11,34 @@ const MESSAGES: Translatable[] = [
   { ko: '거의 다 왔어요', en: 'Almost there' },
 ];
 
+const DONE_MESSAGE: Translatable = {
+  ko: '분석이 완료되었어요!',
+  en: 'Analysis complete!',
+};
+
 type Props = {
   onConfirm: () => void;
 };
 
 export default function AnalyzingStage({ onConfirm }: Props) {
   const t = useT();
-  const [agreed, setAgreed] = useState(true);
+  const [agreed, setAgreed] = useState(false);
+  const [msgIndex, setMsgIndex] = useState(0);
+  const [done, setDone] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  useEffect(() => {
+    // 0s → msg0, 1.5s → msg1, 3s → msg2, 4.5s → done message, 5s → show confirm
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    MESSAGES.forEach((_, i) => {
+      if (i > 0) {
+        timers.push(setTimeout(() => setMsgIndex(i), i * 1500));
+      }
+    });
+    timers.push(setTimeout(() => setDone(true), 4500));
+    timers.push(setTimeout(() => setShowConfirm(true), 5000));
+    return () => timers.forEach(clearTimeout);
+  }, []);
 
   return (
     <div
@@ -41,9 +62,27 @@ export default function AnalyzingStage({ onConfirm }: Props) {
       </div>
 
       <div style={{ position: 'relative', marginTop: 40, height: 28, width: 300 }}>
-        {MESSAGES.map((msg, i) => (
+        {!done &&
+          MESSAGES.map((msg, i) => (
+            <div
+              key={i}
+              style={{
+                position: 'absolute',
+                width: '100%',
+                textAlign: 'center',
+                fontSize: 16,
+                color: '#7C3AED',
+                fontWeight: 700,
+                letterSpacing: '-0.01em',
+                opacity: msgIndex === i ? 1 : 0,
+                transition: 'opacity 400ms ease',
+              }}
+            >
+              {t(msg)}
+            </div>
+          ))}
+        {done && (
           <div
-            key={i}
             style={{
               position: 'absolute',
               width: '100%',
@@ -52,13 +91,12 @@ export default function AnalyzingStage({ onConfirm }: Props) {
               color: '#7C3AED',
               fontWeight: 700,
               letterSpacing: '-0.01em',
-              opacity: 0,
-              animation: `analyzeText 4.5s ease infinite ${i * 1.5}s`,
+              animation: 'fadeIn 500ms ease forwards',
             }}
           >
-            {t(msg)}
+            {t(DONE_MESSAGE)}
           </div>
-        ))}
+        )}
       </div>
 
       <div style={{ flex: 1 }} />
@@ -72,6 +110,10 @@ export default function AnalyzingStage({ onConfirm }: Props) {
           flexDirection: 'column',
           alignItems: 'stretch',
           gap: 14,
+          opacity: showConfirm ? 1 : 0,
+          transform: showConfirm ? 'translateY(0)' : 'translateY(16px)',
+          transition: 'opacity 600ms ease, transform 600ms ease',
+          pointerEvents: showConfirm ? 'auto' : 'none',
         }}
       >
         <label
