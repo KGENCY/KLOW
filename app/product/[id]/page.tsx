@@ -6,7 +6,6 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, Heart, Share2, Star, Play, Sparkles } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import ProductGallery from '@/components/product/ProductGallery';
-import BenefitTags from '@/components/product/BenefitTags';
 import MatchCard from '@/components/product/MatchCard';
 import VideoClipModal from '@/components/product/VideoClipModal';
 import VideoCarouselCard from '@/components/video/VideoCarouselCard';
@@ -220,29 +219,12 @@ export default function ProductDetail() {
           }
         />
         <span className="text-[12px] text-[#9CA3AF] ml-0.5">/ {product.volume}</span>
-        <p className="text-[11px] text-text-light mt-1">
-          {t({
-            ko: '시그니처 키트 포함',
-            en: 'Signature kit included',
-            th: 'รวมเซ็ตซิกเนเจอร์',
-          })}
-        </p>
       </section>
 
-      {/* Benefit Tags */}
-      {product.purposeBreakdown && (
-        <section className="px-5 mt-5">
-          <BenefitTags data={product.purposeBreakdown} />
-        </section>
-      )}
-
       {/* Match Card */}
-      <section className="px-5 mt-4">
+      <section className="px-5 mt-5">
         <MatchCard
           recommendedFor={product.recommendedFor}
-          skinTypeMatch={product.skinTypeMatch}
-          keyIngredients={product.keyIngredients}
-          purposeBreakdown={product.purposeBreakdown}
           rating={product.rating}
         />
       </section>

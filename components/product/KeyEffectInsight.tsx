@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { useT } from '@/lib/i18n';
 import type { KeyIngredient, PurposeBreakdown } from '@/data/mock';
 
@@ -122,92 +121,63 @@ function PurposeGlyph({
   }
 }
 
-/** Shared gauge orb used for both primary and supporting effects */
-function EffectOrb({
-  purpose,
-  pct,
-  size,
-  showGlyph = true,
-}: {
-  purpose: string;
-  pct: number;
-  size: number;
-  showGlyph?: boolean;
-}) {
-  const center = size / 2;
-  const R = size * 0.46;
-  const CIRC = 2 * Math.PI * R;
-  const ARC = (pct / 100) * CIRC;
-  const strokeW = size >= 120 ? 4.5 : 3;
-  const trackW = size >= 120 ? 3 : 2;
-  const orbR = size * 0.338;
-  const numSize = size >= 120 ? 28 : Math.round(size * 0.24);
-  const unitSize = size >= 120 ? 13 : Math.round(size * 0.12);
-  const glyphSize = size >= 120 ? 30 : Math.round(size * 0.22);
-
+/** Minimal orb — icon only, no percentage */
+function EffectOrb({ purpose, size }: { purpose: string; size: number }) {
+  const glyphSize = Math.round(size * 0.46);
   return (
     <div
-      className="relative flex-shrink-0"
-      style={{ width: size, height: size }}
+      className="relative flex-shrink-0 rounded-full flex items-center justify-center text-white shadow-[0_8px_20px_-8px_rgba(124,58,237,0.55)]"
+      style={{
+        width: size,
+        height: size,
+        background:
+          'radial-gradient(circle at 32% 28%, #B9A5ED 0%, #8B6BE0 58%, #6423C9 100%)',
+      }}
     >
-      <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="absolute inset-0"
-      >
-        <circle
-          cx={center}
-          cy={center}
-          r={R}
-          stroke="#EFEAF7"
-          strokeWidth={trackW}
-          fill="none"
-        />
-        <motion.circle
-          cx={center}
-          cy={center}
-          r={R}
-          stroke="url(#klow-arc-grad)"
-          strokeWidth={strokeW}
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray={`${ARC} ${CIRC}`}
-          transform={`rotate(-90 ${center} ${center})`}
-          initial={{ strokeDashoffset: CIRC }}
-          animate={{ strokeDashoffset: 0 }}
-          transition={{ duration: 1.1, ease: 'easeOut' }}
-        />
-        <circle
-          cx={center}
-          cy={center}
-          r={orbR}
-          fill="url(#klow-orb-grad)"
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-        {showGlyph && (
-          <PurposeGlyph
-            purpose={purpose}
-            size={glyphSize}
-            className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)]"
-          />
-        )}
-        <p
-          className={`tracking-tight ${showGlyph ? 'mt-1' : ''}`}
-          style={{ lineHeight: 1 }}
-        >
-          <span className="font-extrabold" style={{ fontSize: numSize }}>
-            {pct}
-          </span>
-          <span className="font-extrabold" style={{ fontSize: unitSize }}>
-            %
-          </span>
-        </p>
-      </div>
+      <PurposeGlyph
+        purpose={purpose}
+        size={glyphSize}
+        className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
+      />
     </div>
   );
 }
+
+const PURPOSE_BLURB: Record<
+  string,
+  { ko: string; en: string; th: string }
+> = {
+  '피부 보습': {
+    ko: '수분을 채우고 가둬 촉촉함을 오래 유지해요',
+    en: 'Pulls in moisture and locks it in for lasting softness',
+    th: 'เติมและกักเก็บความชุ่มชื้นให้ผิวนุ่มยาวนาน',
+  },
+  '피부 보호': {
+    ko: '외부 자극으로부터 피부 장벽을 지켜줘요',
+    en: 'Shields the skin barrier from external stressors',
+    th: 'ปกป้องเกราะผิวจากสิ่งกระตุ้นภายนอก',
+  },
+  '수렴 진정': {
+    ko: '붉어지고 예민해진 피부를 차분하게 가라앉혀요',
+    en: 'Calms redness and soothes irritated skin',
+    th: 'ลดรอยแดงและปลอบประโลมผิวที่ระคายเคือง',
+  },
+  '각질 제거': {
+    ko: '묵은 각질을 부드럽게 정돈해 결을 매끄럽게 해요',
+    en: 'Gently sweeps away dead cells for smoother texture',
+    th: 'ขจัดเซลล์ผิวเก่าอย่างอ่อนโยนเพื่อผิวเรียบเนียน',
+  },
+  '수분 증발 차단': {
+    ko: '수분이 날아가지 않게 매끈한 보호막을 만들어요',
+    en: 'Forms a seal that keeps moisture from escaping',
+    th: 'สร้างเกราะกันการสูญเสียความชุ่มชื้น',
+  },
+  '탄력 개선': {
+    ko: '피부를 단단하고 탄력 있게 가꿔줘요',
+    en: 'Helps firm and bounce up tired skin',
+    th: 'ช่วยให้ผิวกระชับและยืดหยุ่น',
+  },
+};
 
 export default function KeyEffectInsight({
   purposeBreakdown,
@@ -223,120 +193,43 @@ export default function KeyEffectInsight({
 
   if (sorted.length === 0) return null;
 
-  const total = sorted.reduce((s, p) => s + p.count, 0);
-  const primary = sorted[0];
-  const rest = sorted.slice(1, 5);
-  const primaryPct = Math.round((primary.count / total) * 100);
-
-  const primaryIngredients = keyIngredients.filter(
-    (i) => i.purpose === primary.purpose,
-  );
+  const top = sorted.slice(0, 3);
 
   return (
-    <div className="rounded-2xl border border-brand-purple/25 bg-gradient-to-br from-[#FBF7FF] via-[#FDFBFF] to-[#FBF7FF] p-5">
-      {/* Shared SVG gradient defs — used by every EffectOrb */}
-      <svg width="0" height="0" className="absolute">
-        <defs>
-          <linearGradient
-            id="klow-arc-grad"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="100%"
-          >
-            <stop offset="0%" stopColor="#C9B8F6" />
-            <stop offset="100%" stopColor="#7C3AED" />
-          </linearGradient>
-          <radialGradient id="klow-orb-grad" cx="32%" cy="28%" r="85%">
-            <stop offset="0%" stopColor="#B9A5ED" />
-            <stop offset="60%" stopColor="#8B6BE0" />
-            <stop offset="100%" stopColor="#6423C9" />
-          </radialGradient>
-        </defs>
-      </svg>
+    <div className="rounded-2xl border border-black/[0.08] bg-white px-5 pt-5 pb-2">
+      <p className="text-[10px] font-semibold tracking-[0.22em] text-text-gray uppercase">
+        Core Effect
+      </p>
 
-      <div>
-        <p className="text-[10px] font-extrabold tracking-[0.16em] text-brand-purple/80">
-          {t({
-            ko: '이 제품의 핵심 효과',
-            en: 'CORE EFFECT',
-            th: 'ผลลัพธ์หลัก',
-          })}
-        </p>
-
-        {/* ── PRIMARY (big orb) ── */}
-        <div className="mt-4 flex items-center gap-4">
-          <EffectOrb purpose={primary.purpose} pct={primaryPct} size={148} />
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-extrabold text-brand-purple tracking-[0.14em]">
-              {primary.purposeEn.toUpperCase()}
-            </p>
-            <h4 className="text-[21px] font-extrabold text-text-black leading-tight tracking-tight mt-0.5">
-              {primary.purpose}
-            </h4>
-          </div>
-        </div>
-
-        {/* Primary contributing ingredient chips */}
-        {primaryIngredients.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {primaryIngredients.map((ing) => (
-              <span
-                key={ing.nameEn}
-                className="text-[10.5px] font-bold text-brand-purple bg-white/85 backdrop-blur border border-brand-purple/25 rounded-full px-2.5 py-1"
-              >
-                {ing.nameEn}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* ── SUPPORTING EFFECTS — same orb UI, smaller ── */}
-        {rest.length > 0 && (
-          <div className="mt-5 pt-5 border-t border-brand-purple/20">
-            <p className="text-[10px] font-extrabold tracking-[0.16em] text-brand-purple/75 mb-3">
-              {t({
-                ko: '함께 작용하는 효과',
-                en: 'SUPPORTING EFFECTS',
-                th: 'ผลลัพธ์เสริม',
-              })}
-            </p>
-            <div className="space-y-2.5">
-              {rest.map((p) => {
-                const pct = Math.round((p.count / total) * 100);
-                const supportIngs = keyIngredients.filter(
-                  (i) => i.purpose === p.purpose,
-                );
-                return (
-                  <div
-                    key={p.purpose}
-                    className="flex items-center gap-3.5 bg-white/80 backdrop-blur border border-brand-purple/20 rounded-2xl px-3.5 py-3"
-                  >
-                    <EffectOrb
-                      purpose={p.purpose}
-                      pct={pct}
-                      size={68}
-                      showGlyph={false}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[10px] font-extrabold text-brand-purple tracking-[0.12em]">
-                        {p.purposeEn.toUpperCase()}
-                      </p>
-                      <p className="text-[14px] font-extrabold text-text-black leading-tight tracking-tight mt-0.5 truncate">
-                        {p.purpose}
-                      </p>
-                      {supportIngs.length > 0 && (
-                        <p className="text-[10.5px] text-text-gray font-medium mt-1 truncate">
-                          {supportIngs.map((i) => i.nameEn).join(' · ')}
-                        </p>
-                      )}
-                    </div>
+      <div className="mt-3 divide-y divide-black/[0.06]">
+        {top.map((p) => {
+          const ings = keyIngredients.filter((i) => i.purpose === p.purpose);
+          const blurb = PURPOSE_BLURB[p.purpose];
+          return (
+            <div key={p.purpose} className="flex items-start gap-3.5 py-3.5">
+              <EffectOrb purpose={p.purpose} size={56} />
+              <div className="flex-1 min-w-0 pt-1">
+                {blurb && (
+                  <p className="text-[14px] font-semibold text-text-black leading-snug tracking-tight">
+                    {t(blurb)}
+                  </p>
+                )}
+                {ings.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {ings.map((ing) => (
+                      <span
+                        key={ing.nameEn}
+                        className="text-[10px] font-semibold text-text-gray bg-black/[0.03] rounded-full px-2 py-0.5"
+                      >
+                        {ing.nameEn}
+                      </span>
+                    ))}
                   </div>
-                );
-              })}
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })}
       </div>
     </div>
   );
