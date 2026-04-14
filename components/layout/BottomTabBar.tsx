@@ -24,7 +24,8 @@ export default function BottomTabBar() {
   const isVisible =
     VISIBLE_PATHS.has(pathname) ||
     pathname.startsWith('/shop/category') ||
-    pathname.startsWith('/creator/');
+    pathname.startsWith('/creator/') ||
+    pathname.startsWith('/discover/');
   if (!isVisible) return null;
 
   return (

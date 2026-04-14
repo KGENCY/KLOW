@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import ConciergeBanner from '@/components/shop/ConciergeBanner';
 import MySkinPicks from '@/components/shop/MySkinPicks';
+import SearchLauncherSheet from '@/components/shop/SearchLauncherSheet';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight, Search } from 'lucide-react';
 import { creators, products, brands } from '@/data/mock';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
@@ -124,6 +126,7 @@ export default function ShopHome() {
   const t = useT();
   const skinType = useAppStore((s) => s.skinType);
   const concern = useAppStore((s) => s.concern);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const skinTypeT = skinType ? SKIN_TYPE_NAME[skinType] : undefined;
   const skinTypeLabel = skinTypeT ? t(skinTypeT) : '';
@@ -382,6 +385,49 @@ export default function ShopHome() {
         </div>
       </section>
 
+      {/* Floating search button — opens launcher sheet */}
+      <button
+        type="button"
+        onClick={() => setSearchOpen(true)}
+        aria-label={t({
+          ko: '검색 열기',
+          en: 'Open search',
+          th: 'เปิดค้นหา',
+        })}
+        className="fixed bottom-28 z-30"
+        style={{
+          right: 'max(1.75rem, calc(50% - 240px + 1.75rem))',
+        }}
+      >
+        <motion.span
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.4, type: 'spring', stiffness: 260, damping: 20 }}
+          whileTap={{ scale: 0.92 }}
+          className="relative inline-flex w-[68px] h-[68px] rounded-full items-center justify-center text-white"
+          style={{
+            background:
+              'linear-gradient(135deg, #A78BFA 0%, #7C3AED 55%, #5B21B6 100%)',
+            boxShadow:
+              '0 18px 36px -10px rgba(124,58,237,0.55), 0 6px 14px -6px rgba(91,33,182,0.45)',
+          }}
+        >
+          {/* Soft halo */}
+          <span
+            className="absolute inset-0 rounded-full"
+            style={{ boxShadow: '0 0 0 8px rgba(167,139,250,0.18)' }}
+          />
+          {/* Pulsing ring */}
+          <motion.span
+            className="absolute inset-0 rounded-full border-2 border-white/45"
+            animate={{ scale: [1, 1.22, 1], opacity: [0.6, 0, 0.6] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <Search size={28} strokeWidth={2.6} />
+        </motion.span>
+      </button>
+
+      <SearchLauncherSheet open={searchOpen} onClose={() => setSearchOpen(false)} />
     </MobileFrame>
   );
 }
