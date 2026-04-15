@@ -198,7 +198,7 @@ export default function KeyEffectInsight({
   return (
     <div className="rounded-2xl border border-black/[0.08] bg-white px-5 pt-5 pb-2">
       <p className="text-[10px] font-semibold tracking-[0.22em] text-text-gray uppercase">
-        Core Effect
+        Ingredients
       </p>
 
       <div className="mt-3 divide-y divide-black/[0.06]">

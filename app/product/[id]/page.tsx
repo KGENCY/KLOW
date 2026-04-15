@@ -20,17 +20,16 @@ import {
 import CartAddedModal from '@/components/common/CartAddedModal';
 import { useAppStore } from '@/store/useAppStore';
 import { useT, type Translatable } from '@/lib/i18n';
+import EmpathyTab from './_components/EmpathyTab';
 import IngredientsTab from './_components/IngredientsTab';
-import HowToTab from './_components/HowToTab';
-import ReviewsTab from './_components/ReviewsTab';
+import ReviewsSection from './_components/ReviewsSection';
 import ProductActionBar from './_components/ProductActionBar';
 
-const TAB_KEYS = ['ingredients', 'howto', 'reviews'] as const;
+const TAB_KEYS = ['empathy', 'ingredients'] as const;
 type Tab = (typeof TAB_KEYS)[number];
 const TAB_LABELS: Record<Tab, Translatable> = {
-  ingredients: { ko: '주요 성분', en: 'Key Ingredients', th: 'ส่วนผสมหลัก' },
-  howto: { ko: '사용법', en: 'How to use', th: 'วิธีใช้' },
-  reviews: { ko: '리뷰', en: 'Reviews', th: 'รีวิว' },
+  empathy: { ko: '이런 사람들!', en: 'Is this you?', th: 'ใช่คุณไหม?' },
+  ingredients: { ko: 'Key 성분', en: 'Key ingredients', th: 'ส่วนผสมหลัก' },
 };
 
 export default function ProductDetail() {
@@ -43,7 +42,7 @@ export default function ProductDetail() {
   const toggleWishlist = useAppStore((s) => s.toggleWishlist);
   const addToCart = useAppStore((s) => s.addToCart);
 
-  const [tab, setTab] = useState<Tab>('ingredients');
+  const [tab, setTab] = useState<Tab>('empathy');
   const [skinFilter, setSkinFilter] = useState('전체');
   const [clipOpen, setClipOpen] = useState(false);
   const [cartModal, setCartModal] = useState(false);
@@ -241,11 +240,6 @@ export default function ProductDetail() {
               }`}
             >
               {t(TAB_LABELS[key])}
-              {key === 'reviews' && (
-                <span className="ml-1 text-[11px] text-text-light font-normal">
-                  {product.reviewCount.toLocaleString()}
-                </span>
-              )}
               {tab === key && (
                 <motion.div
                   layoutId="pdp-tab"
@@ -257,18 +251,17 @@ export default function ProductDetail() {
         </div>
 
         <div className="px-5 pt-5 pb-4">
+          {tab === 'empathy' && <EmpathyTab product={product} />}
           {tab === 'ingredients' && <IngredientsTab product={product} />}
-          {tab === 'howto' && <HowToTab product={product} />}
-          {tab === 'reviews' && (
-            <ReviewsTab
-              product={product}
-              reviews={reviews}
-              skinFilter={skinFilter}
-              onSkinFilterChange={setSkinFilter}
-            />
-          )}
         </div>
       </section>
+
+      <ReviewsSection
+        product={product}
+        reviews={reviews}
+        skinFilter={skinFilter}
+        onSkinFilterChange={setSkinFilter}
+      />
 
       <ProductActionBar
         onAdd={handleAdd}

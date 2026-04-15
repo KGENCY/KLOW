@@ -13,7 +13,7 @@ type Props = {
   onSkinFilterChange: (value: string) => void;
 };
 
-export default function ReviewsTab({
+export default function ReviewsSection({
   product,
   reviews,
   skinFilter,
@@ -27,8 +27,11 @@ export default function ReviewsTab({
       : reviews.filter((r) => r.userSkinType === skinFilter);
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-3">
+    <section className="px-5 mt-10">
+      <div className="flex items-end justify-between mb-3">
+        <h2 className="text-[15px] font-bold text-text-black">
+          {t({ ko: '리뷰', en: 'Reviews', th: 'รีวิว' })}
+        </h2>
         <div className="flex items-center gap-1.5">
           <Star size={13} className="fill-brand-mint text-brand-mint" />
           <span className="text-[14px] font-semibold text-text-black">
@@ -65,6 +68,6 @@ export default function ReviewsTab({
           })}
         </button>
       )}
-    </div>
+    </section>
   );
 }
