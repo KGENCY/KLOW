@@ -1,18 +1,31 @@
 'use client';
 
+import Link from 'next/link';
+import { useState } from 'react';
 import { RESULT_THEME, type ResultTypeKey } from '../explore-data';
-import {
-  RESULT_COPY,
-  CROSSSELL_COPY,
-  CROSSSELL_PRODUCTS,
-  AGE_GROUP_LABEL,
-  AGE_COPY,
-  KEY_INGREDIENTS,
-} from '../explore-results';
+import { RESULT_COPY } from '../explore-results';
 import type { AgeGroup } from '../../../lib/klowUserState';
 import { useT } from '@/lib/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { Icon, iconForEmoji, RESULT_TYPE_ICON } from './Icon';
+import { Icon, RESULT_TYPE_ICON } from './Icon';
+import { getProductById, products as allProducts } from '@/data/mock';
+import { PRODUCT_RECOMMENDATIONS } from '@/data/productRecommendations';
+
+type CatFilter = 'all' | 'serum' | 'sunscreen' | 'cream';
+
+const CAT_FILTERS: { key: CatFilter; label: { ko: string; en: string } }[] = [
+  { key: 'serum', label: { ko: '세럼', en: 'Serum' } },
+  { key: 'sunscreen', label: { ko: '선크림', en: 'Sunscreen' } },
+  { key: 'cream', label: { ko: '크림', en: 'Cream' } },
+];
+
+// Map category filter keys to mock data categoryKey values
+const CAT_KEY_MAP: Record<CatFilter, string[]> = {
+  all: [],
+  serum: ['serum', '니들 세럼', '진정 세럼'],
+  sunscreen: ['suncream'],
+  cream: ['cream', '진정 크림', '수분 크림', '시카 크림'],
+};
 
 type Props = {
   resultType: ResultTypeKey;
@@ -27,24 +40,36 @@ type Props = {
 
 export default function ResultStage({
   resultType,
-  ageGroup,
-  crosssellKeys,
   showLoginToast,
-  onAddToCart,
   onBuyNow,
   onReset,
 }: Props) {
   const t = useT();
   const result = RESULT_COPY[resultType];
   const theme = RESULT_THEME;
-  const ageLabel = t(AGE_GROUP_LABEL[ageGroup]);
-  const ageHeadline = t(AGE_COPY[resultType][ageGroup]);
-  const ingredients = KEY_INGREDIENTS[resultType][ageGroup];
+  const recommendations = PRODUCT_RECOMMENDATIONS[resultType];
+  const [catFilter, setCatFilter] = useState<CatFilter>('serum');
 
   const wishlist = useAppStore((s) => s.wishlist);
   const toggleWishlist = useAppStore((s) => s.toggleWishlist);
 
   if (!result) return null;
+
+  // Build ranked additional products based on category filter
+  const recProductIds = new Set(recommendations.map((r) => r.productId));
+  const filteredExtra = allProducts
+    .filter((p) => {
+      if (recProductIds.has(p.id)) return false;
+      if (!p.categoryKey) return false;
+      const cats = CAT_KEY_MAP[catFilter];
+      // Match by categoryKey or category string
+      return cats.some(
+        (c) =>
+          p.categoryKey === c ||
+          p.category.toLowerCase().includes(c.toLowerCase())
+      );
+    })
+    .slice(0, 4);
 
   const HeartButton = ({ productId }: { productId: string }) => {
     const active = wishlist.includes(productId);
@@ -56,8 +81,8 @@ export default function ResultStage({
         }}
         aria-label="Wishlist"
         style={{
-          width: 36,
-          height: 36,
+          width: 40,
+          height: 40,
           flexShrink: 0,
           borderRadius: 9999,
           border: `1px solid ${active ? '#7C3AED' : '#EFEAF7'}`,
@@ -70,8 +95,8 @@ export default function ResultStage({
         }}
       >
         <svg
-          width="15"
-          height="15"
+          width="16"
+          height="16"
           viewBox="0 0 24 24"
           fill={active ? '#7C3AED' : 'none'}
           stroke={active ? '#7C3AED' : '#8A80A5'}
@@ -93,11 +118,11 @@ export default function ResultStage({
       }}
       style={{
         flex: 1,
-        height: 36,
+        height: 40,
         borderRadius: 9999,
         background: '#7C3AED',
         color: 'white',
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: 700,
         border: 'none',
         cursor: 'pointer',
@@ -124,51 +149,12 @@ export default function ResultStage({
         style={{ flex: 1, overflowY: 'auto', paddingBottom: '160px' }}
       >
         {/* Header */}
-        <div style={{ background: theme.bg, padding: '36px 24px 28px', textAlign: 'center' }}>
+        <div style={{ background: theme.bg, padding: '32px 24px 24px', textAlign: 'center' }}>
           <div
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              background: 'white',
-              border: `1px solid ${theme.border}`,
-              borderRadius: 9999,
-              padding: '6px 14px',
-              marginBottom: 18,
-              opacity: 0,
-              animation: 'fadeUp8 400ms ease-out 0.15s forwards',
-            }}
-          >
-            <span
-              style={{
-                background: theme.accent,
-                color: 'white',
-                borderRadius: 9999,
-                padding: '2px 8px',
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: '-0.01em',
-              }}
-            >
-              {ageLabel}
-            </span>
-            <span
-              style={{
-                fontSize: 13,
-                color: theme.accent,
-                fontWeight: 700,
-                letterSpacing: '-0.01em',
-              }}
-            >
-              {t(result.name)}
-            </span>
-          </div>
-
-          <div
-            style={{
-              width: 92,
-              height: 92,
-              margin: '4px auto 14px',
+              width: 72,
+              height: 72,
+              margin: '0 auto 14px',
               borderRadius: '50%',
               background: '#FFFFFF',
               border: `1px solid ${theme.border}`,
@@ -182,7 +168,7 @@ export default function ResultStage({
           >
             <Icon
               name={RESULT_TYPE_ICON[resultType]}
-              size={48}
+              size={38}
               color={theme.accent}
               strokeWidth={1.7}
             />
@@ -190,12 +176,12 @@ export default function ResultStage({
 
           <div
             style={{
-              fontSize: 26,
+              fontSize: 22,
               fontWeight: 800,
               color: '#1A1A1A',
               letterSpacing: '-0.02em',
               opacity: 0,
-              animation: 'fadeUp20 500ms ease-out 0.5s forwards',
+              animation: 'fadeUp20 500ms ease-out 0.3s forwards',
             }}
           >
             {t(result.name)}
@@ -206,629 +192,290 @@ export default function ResultStage({
               fontSize: 13,
               color: theme.accent,
               fontWeight: 600,
-              marginTop: 8,
+              marginTop: 6,
               opacity: 0,
-              animation: 'fadeUp8 400ms ease-out 0.7s forwards',
+              animation: 'fadeUp8 400ms ease-out 0.5s forwards',
               letterSpacing: '-0.01em',
             }}
           >
-            {ageHeadline}
+            {t(result.headline)}
           </div>
         </div>
 
-        {/* Personality card */}
-        <div
-          style={{
-            margin: '20px 16px 0',
-            background: 'white',
-            border: '1px solid #F1ECFA',
-            borderRadius: 20,
-            padding: 22,
-            opacity: 0,
-            animation: 'fadeUp24 500ms ease-out 0.9s forwards',
-          }}
-        >
+        {/* Category keyword pills */}
+        <div style={{ padding: '16px 16px 4px', display: 'flex', gap: 8 }}>
+          {CAT_FILTERS.map((cf) => (
+            <button
+              key={cf.key}
+              onClick={() => setCatFilter(cf.key)}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 9999,
+                fontSize: 13,
+                fontWeight: 700,
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'all 150ms ease',
+                ...(catFilter === cf.key
+                  ? { background: '#7C3AED', color: '#FFFFFF' }
+                  : { background: '#F3EEFF', color: '#7C3AED', border: '1px solid #E8DEF8' }),
+              }}
+            >
+              {t(cf.label)}
+            </button>
+          ))}
+        </div>
+
+        {/* Section title */}
+        <div style={{ padding: '16px 16px 8px' }}>
+          <span
+            style={{
+              fontSize: 11,
+              color: theme.accent,
+              fontWeight: 800,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {t({ ko: '맞춤 추천', en: 'PERSONALIZED PICKS' })}
+          </span>
           <div
             style={{
               fontSize: 16,
               fontWeight: 800,
               color: '#1a1a1a',
-              marginBottom: 14,
+              marginTop: 4,
               letterSpacing: '-0.015em',
             }}
           >
-            {t(result.headline)}
-          </div>
-          <div style={{ fontSize: 13.5, color: '#5B5566', lineHeight: 1.85 }}>
-            {result.copy.map((line, i) => (
-              <span key={i}>
-                {t(line)}
-                <br />
-              </span>
-            ))}
-          </div>
-
-          <div style={{ height: 1, background: '#F1ECFA', margin: '18px 0' }} />
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 16,
-              alignItems: 'start',
-            }}
-          >
-            <div style={{ width: '100%' }}>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  fontSize: 11,
-                  color: theme.accent,
-                  fontWeight: 800,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  marginBottom: 12,
-                }}
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={theme.accent} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12.5l5 5L20 7" />
-                </svg>
-                {t({ ko: '좋아요', en: 'Loves' })}
-              </div>
-              <div>
-                {result.good.map((item, i) => (
-                  <span
-                    key={i}
-                    style={{
-                      background: theme.light,
-                      border: `1px solid ${theme.border}`,
-                      borderRadius: 9999,
-                      padding: '6px 12px',
-                      fontSize: 12,
-                      color: theme.accent,
-                      fontWeight: 600,
-                      display: 'inline-block',
-                      whiteSpace: 'nowrap',
-                      marginRight: 4,
-                      marginBottom: 6,
-                    }}
-                  >
-                    {t(item)}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div style={{ width: '100%' }}>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  fontSize: 11,
-                  color: '#9B93AE',
-                  fontWeight: 800,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.08em',
-                  marginBottom: 12,
-                }}
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9B93AE" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-                {t({ ko: '피해요', en: 'Avoid' })}
-              </div>
-              <div>
-                {result.bad.map((item, i) => (
-                  <span
-                    key={i}
-                    style={{
-                      background: '#F7F5FB',
-                      border: '1px solid #EFEAF7',
-                      borderRadius: 9999,
-                      padding: '6px 12px',
-                      fontSize: 12,
-                      color: '#8A80A5',
-                      fontWeight: 600,
-                      display: 'inline-block',
-                      whiteSpace: 'nowrap',
-                      marginRight: 4,
-                      marginBottom: 6,
-                    }}
-                  >
-                    {t(item)}
-                  </span>
-                ))}
-              </div>
-            </div>
+            {t({
+              ko: '이 제품이면 달라질 수 있어요',
+              en: 'These products can make a difference',
+            })}
           </div>
         </div>
 
-        {/* Key ingredients */}
-        <div
-          style={{
-            margin: '12px 16px 0',
-            background: theme.light,
-            border: `1px solid ${theme.border}`,
-            borderRadius: 16,
-            padding: 18,
-            opacity: 0,
-            animation: 'fadeUp24 500ms ease-out 1.1s forwards',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-            <Icon name="spark" size={14} color={theme.accent} strokeWidth={2} />
-            <span
-              style={{
-                fontSize: 12,
-                fontWeight: 800,
-                color: theme.accent,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-              }}
-            >
-              {t({ ko: '지금 찾아봐야 할 성분', en: 'Look for these ingredients' })}
-            </span>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {ingredients.map((ing, i) => (
-              <span
-                key={i}
-                style={{
-                  background: 'white',
-                  border: `1.5px solid ${theme.border}`,
-                  borderRadius: 9999,
-                  padding: '6px 14px',
-                  fontSize: 13,
-                  fontWeight: 700,
-                  color: theme.accent,
-                  letterSpacing: '-0.01em',
-                }}
-              >
-                {t(ing)}
-              </span>
-            ))}
-          </div>
-        </div>
+        {/* Product recommendation cards — 설명.png style */}
+        <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {recommendations.map((rec, idx) => {
+            const product = getProductById(rec.productId);
+            if (!product) return null;
+            const delay = 0.7 + idx * 0.2;
 
-        {/* Star match */}
-        <div
-          style={{
-            margin: '20px 16px 0',
-            textAlign: 'center',
-            opacity: 0,
-            animation: 'fadeUp8 400ms ease-out 1.3s forwards',
-          }}
-        >
-          <div
-            style={{
-              fontSize: 11,
-              color: '#9B93AE',
-              marginBottom: 12,
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-            }}
-          >
-            {t({ ko: '이런 피부결을 가진 스타', en: 'Stars with this skin' })}
-          </div>
-          <div style={{ display: 'inline-flex', gap: 8, justifyContent: 'center' }}>
-            {[
-              { label: { ko: '남', en: 'M' } as const, name: result.star.male },
-              { label: { ko: '여', en: 'F' } as const, name: result.star.female },
-            ].map((s, i) => (
+            return (
               <div
-                key={i}
+                key={rec.productId}
                 style={{
-                  background: 'white',
-                  border: `1px solid ${theme.border}`,
-                  borderRadius: 9999,
-                  padding: '10px 18px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                <div
-                  style={{
-                    width: 20,
-                    height: 20,
-                    background: theme.accent,
-                    borderRadius: '50%',
-                    color: 'white',
-                    fontSize: 10,
-                    fontWeight: 800,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {t(s.label)}
-                </div>
-                <span style={{ fontSize: 14, color: '#1a1a1a', fontWeight: 700 }}>
-                  {s.name}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Videos */}
-        <div
-          style={{ marginTop: 28, opacity: 0, animation: 'fadeUp24 500ms ease-out 1.6s forwards' }}
-        >
-          <div style={{ padding: '0 16px', marginBottom: 12 }}>
-            <span
-              style={{
-                fontSize: 11,
-                color: theme.accent,
-                fontWeight: 800,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-              }}
-            >
-              {t({ ko: '매칭 루틴', en: 'MATCHED ROUTINES' })}
-            </span>
-            <div
-              style={{
-                fontSize: 15,
-                fontWeight: 800,
-                color: '#1a1a1a',
-                marginTop: 2,
-                letterSpacing: '-0.015em',
-              }}
-            >
-              {t({
-                ko: '같은 타입이 실제로 쓰는 루틴',
-                en: 'Routines from the same skin type',
-              })}
-            </div>
-          </div>
-          <div
-            className="no-scrollbar"
-            style={{ display: 'flex', gap: 12, overflowX: 'auto', padding: '0 16px' }}
-          >
-            {result.videos.map((video, i) => (
-              <div
-                key={i}
-                style={{
-                  width: 200,
-                  flexShrink: 0,
                   background: 'white',
                   border: '1px solid #F1ECFA',
-                  borderRadius: 18,
+                  borderRadius: 20,
                   overflow: 'hidden',
+                  opacity: 0,
+                  animation: `fadeUp24 500ms ease-out ${delay}s forwards`,
                 }}
               >
-                <div
-                  style={{
-                    height: 240,
-                    background: theme.softGradient,
-                    position: 'relative',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                {/* Product info row — clickable to product detail */}
+                <Link
+                  href={`/product/${rec.productId}`}
+                  style={{ display: 'flex', gap: 14, padding: '18px 18px 0', textDecoration: 'none', color: 'inherit' }}
                 >
-                  <div
-                    style={{
-                      width: 44,
-                      height: 44,
-                      background: 'rgba(255,255,255,0.95)',
-                      borderRadius: '50%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <svg width="18" height="18" viewBox="0 0 18 18" fill="#1a1a1a">
-                      <path d="M5 2.5l10 6.5-10 6.5z" />
-                    </svg>
-                  </div>
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 10,
-                      left: 10,
-                      background: 'rgba(26,26,26,0.72)',
-                      borderRadius: 9999,
-                      padding: '4px 9px',
-                      fontSize: 11,
-                      color: 'white',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {t(video.country)}
-                  </div>
-                  <div
-                    style={{
-                      position: 'absolute',
-                      bottom: 10,
-                      right: 10,
-                      background: 'rgba(26,26,26,0.72)',
-                      borderRadius: 9999,
-                      padding: '4px 9px',
-                      fontSize: 11,
-                      color: 'white',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {video.duration}
-                  </div>
-                </div>
-                <div style={{ padding: 12 }}>
-                  <div style={{ fontSize: 13, color: '#1a1a1a', fontWeight: 700 }}>
-                    {video.influencer}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 12,
-                      color: '#5B5566',
-                      marginTop: 4,
-                      lineHeight: 1.45,
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {t(video.caption)}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Products — creator-SHOP style grid */}
-        <div
-          style={{ marginTop: 32, opacity: 0, animation: 'fadeUp24 500ms ease-out 1.9s forwards' }}
-        >
-          <div style={{ padding: '0 16px', marginBottom: 14 }}>
-            <span
-              style={{
-                fontSize: 11,
-                color: theme.accent,
-                fontWeight: 800,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-              }}
-            >
-              {t({ ko: '추천 제품', en: 'RECOMMENDED · SHOP' })} · {result.products.length}
-            </span>
-            <div
-              style={{
-                fontSize: 15,
-                fontWeight: 800,
-                color: '#1a1a1a',
-                marginTop: 2,
-                letterSpacing: '-0.015em',
-              }}
-            >
-              {t({
-                ko: '내 피부에 맞춘 제품이에요',
-                en: 'Picked for your skin',
-              })}
-            </div>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: '0 16px' }}>
-            {result.products.map((prod) => (
-              <div key={prod.id} style={{ display: 'flex', flexDirection: 'column' }}>
-                <div
-                  style={{
-                    position: 'relative',
-                    width: '100%',
-                    aspectRatio: '1 / 1',
-                    borderRadius: 18,
-                    overflow: 'hidden',
-                    background: theme.softGradient,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 10,
-                      left: 10,
-                      background: theme.accent,
-                      color: 'white',
-                      borderRadius: 6,
-                      padding: '3px 8px',
-                      fontSize: 11,
-                      fontWeight: 800,
-                      letterSpacing: '-0.01em',
-                      zIndex: 1,
-                    }}
-                  >
-                    −{prod.discount}
-                  </div>
-                  <Icon
-                    name={iconForEmoji(prod.emoji)}
-                    size={72}
-                    color={theme.accent}
-                    strokeWidth={1.5}
-                  />
-                </div>
-                <p
-                  style={{
-                    fontSize: 10,
-                    color: '#8A80A5',
-                    fontWeight: 800,
-                    marginTop: 10,
-                    letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {prod.brand}
-                </p>
-                <p
-                  style={{
-                    fontSize: 12.5,
-                    color: '#1a1a1a',
-                    fontWeight: 700,
-                    lineHeight: 1.35,
-                    marginTop: 2,
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                    minHeight: 32,
-                  }}
-                >
-                  {t(prod.name)}
-                </p>
-                <div style={{ marginTop: 4, display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                  <span style={{ fontSize: 14, color: '#1a1a1a', fontWeight: 800 }}>
-                    {prod.price}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 11,
-                      color: '#B3ABC1',
-                      textDecoration: 'line-through',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {prod.original}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-                  <HeartButton productId={prod.id} />
-                  <BuyButton productId={prod.id} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Crosssell — same card style with heart + buy */}
-        {crosssellKeys.length > 0 && (
-          <div style={{ marginTop: 32, padding: '0 16px' }}>
-            {crosssellKeys.map((key) => {
-              const cs = CROSSSELL_COPY[key];
-              const prods = CROSSSELL_PRODUCTS[key];
-              if (!cs) return null;
-              return (
-                <div key={key} style={{ marginBottom: 20 }}>
-                  <div
-                    style={{
-                      background: theme.light,
-                      border: `1px solid ${theme.border}`,
-                      borderRadius: 16,
-                      padding: '14px 16px',
-                      marginBottom: 12,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 12,
-                    }}
-                  >
+                  {/* Rank badge + image */}
+                  <div style={{ position: 'relative', flexShrink: 0 }}>
                     <div
                       style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 12,
-                        background: '#FFFFFF',
-                        border: `1px solid ${theme.border}`,
+                        position: 'absolute',
+                        top: -4,
+                        left: -4,
+                        width: 24,
+                        height: 24,
+                        borderRadius: '50%',
+                        background: idx === 0 ? '#7C3AED' : idx === 1 ? '#9061F9' : '#B3ABC1',
+                        color: 'white',
+                        fontSize: 12,
+                        fontWeight: 800,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        flexShrink: 0,
+                        zIndex: 2,
+                        boxShadow: '0 2px 6px rgba(124,58,237,0.25)',
                       }}
                     >
-                      <Icon
-                        name={iconForEmoji(cs.emoji)}
-                        size={22}
-                        color={theme.accent}
-                        strokeWidth={1.8}
+                      {rec.rank}
+                    </div>
+                    <div
+                      style={{
+                        width: 80,
+                        height: 80,
+                        borderRadius: 16,
+                        background: '#F8F6FB',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                     </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
-                        style={{
-                          fontSize: 13.5,
-                          color: '#1a1a1a',
-                          fontWeight: 800,
-                          letterSpacing: '-0.01em',
-                        }}
-                      >
-                        {t(cs.title)}
-                      </div>
-                      <div style={{ fontSize: 12, color: theme.accent, marginTop: 2, fontWeight: 600 }}>
-                        {t(cs.sub)}
-                      </div>
+                  </div>
+
+                  {/* Brand + Name + Price */}
+                  <div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}>
+                    <div style={{ fontSize: 10, color: '#8A80A5', fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                      {product.brand}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 14,
+                        color: '#1a1a1a',
+                        fontWeight: 700,
+                        lineHeight: 1.35,
+                        marginTop: 3,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {product.name}
+                    </div>
+                    <div style={{ marginTop: 6, display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                      <span style={{ fontSize: 15, color: '#1a1a1a', fontWeight: 800 }}>
+                        ${product.salePrice}
+                      </span>
+                      {product.discount > 0 && (
+                        <>
+                          <span style={{ fontSize: 11, color: '#B3ABC1', textDecoration: 'line-through', fontWeight: 600 }}>
+                            ${product.price}
+                          </span>
+                          <span style={{ fontSize: 11, color: theme.accent, fontWeight: 800 }}>
+                            -{product.discount}%
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
-                  {prods && (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                      {prods.map((p) => (
-                        <div key={p.id} style={{ display: 'flex', flexDirection: 'column' }}>
-                          <div
-                            style={{
-                              position: 'relative',
-                              width: '100%',
-                              aspectRatio: '1 / 1',
-                              borderRadius: 18,
-                              overflow: 'hidden',
-                              background: theme.softGradient,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                          >
-                            <Icon
-                              name={iconForEmoji(p.emoji)}
-                              size={64}
-                              color={theme.accent}
-                              strokeWidth={1.5}
-                            />
-                          </div>
-                          <p
-                            style={{
-                              fontSize: 10,
-                              color: '#8A80A5',
-                              fontWeight: 800,
-                              marginTop: 10,
-                              letterSpacing: '0.04em',
-                              textTransform: 'uppercase',
-                            }}
-                          >
-                            {p.brand}
-                          </p>
-                          <p
-                            style={{
-                              fontSize: 12.5,
-                              color: '#1a1a1a',
-                              fontWeight: 700,
-                              lineHeight: 1.35,
-                              marginTop: 2,
-                              display: '-webkit-box',
-                              WebkitLineClamp: 2,
-                              WebkitBoxOrient: 'vertical',
-                              overflow: 'hidden',
-                              minHeight: 32,
-                            }}
-                          >
-                            {t(p.name)}
-                          </p>
-                          <div style={{ marginTop: 4 }}>
-                            <span style={{ fontSize: 14, color: '#1a1a1a', fontWeight: 800 }}>
-                              {p.price}
-                            </span>
-                          </div>
-                          <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-                            <HeartButton productId={p.id} />
-                            <BuyButton productId={p.id} />
-                          </div>
-                        </div>
+
+                  {/* Arrow indicator */}
+                  <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ccc" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </div>
+                </Link>
+
+                {/* 설명.png style description card */}
+                <div
+                  style={{
+                    margin: '14px 18px 0',
+                    padding: '14px 16px',
+                    background: '#FAFAFA',
+                    borderRadius: 12,
+                    borderLeft: '3px solid #7C3AED',
+                    border: '1px solid rgba(0,0,0,0.04)',
+                    borderLeftWidth: 3,
+                    borderLeftColor: '#7C3AED',
+                  }}
+                >
+                  {/* forWhom — purple quoted text */}
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#7C3AED', lineHeight: 1.5 }}>
+                    &ldquo;{t(rec.reason.painPoint)}&rdquo;
+                  </div>
+
+                  {/* solution — gray text */}
+                  <div style={{ fontSize: 12, color: '#6b6b6b', lineHeight: 1.55, marginTop: 6 }}>
+                    {t(rec.reason.solution)}
+                  </div>
+
+                  {/* ingredient tags */}
+                  {product.keyIngredients && product.keyIngredients.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+                      {product.keyIngredients.slice(0, 3).map((ing) => (
+                        <span
+                          key={ing.nameEn}
+                          style={{
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            color: '#1a1a1a',
+                            background: '#FFFFFF',
+                            border: '1px solid rgba(0,0,0,0.08)',
+                            borderRadius: 9999,
+                            padding: '3px 10px',
+                          }}
+                        >
+                          {ing.nameEn}
+                        </span>
                       ))}
                     </div>
                   )}
                 </div>
-              );
-            })}
+
+                {/* Action buttons */}
+                <div style={{ display: 'flex', gap: 8, padding: '14px 18px 18px' }}>
+                  <HeartButton productId={rec.productId} />
+                  <BuyButton productId={rec.productId} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Additional ranked products by category */}
+        {filteredExtra.length > 0 && (
+          <div style={{ padding: '28px 16px 0' }}>
+            <div style={{ fontSize: 11, color: '#9a9a9a', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 12 }}>
+              {t({ ko: '이런 제품도 잘 맞아요', en: 'Also a great match' })}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {filteredExtra.map((p, i) => (
+                <Link
+                  key={p.id}
+                  href={`/product/${p.id}`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '10px 12px',
+                    background: '#FAFAFA',
+                    borderRadius: 14,
+                    border: '1px solid rgba(0,0,0,0.04)',
+                    textDecoration: 'none',
+                    color: 'inherit',
+                  }}
+                >
+                  <span style={{ fontSize: 12, fontWeight: 800, color: '#b3b3b3', width: 20, textAlign: 'center', flexShrink: 0 }}>
+                    {i + 4}
+                  </span>
+                  <div
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                      overflow: 'hidden',
+                      background: '#fff',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <img src={p.image} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#9a9a9a', textTransform: 'uppercase' }}>{p.brand}</div>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, color: '#1a1a1a', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                    {p.keyIngredients && p.keyIngredients[0] && (
+                      <span style={{ fontSize: 9, fontWeight: 700, color: '#7C3AED', background: '#F3EEFF', borderRadius: 9999, padding: '2px 8px' }}>
+                        {p.keyIngredients[0].nameEn}
+                      </span>
+                    )}
+                    <span style={{ fontSize: 12, fontWeight: 800, color: '#1a1a1a' }}>${p.salePrice}</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ccc" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         )}
 

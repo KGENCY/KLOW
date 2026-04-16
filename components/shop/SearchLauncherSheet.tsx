@@ -210,7 +210,7 @@ export default function SearchLauncherSheet({
                   <p className="text-[11px] text-text-light text-center mt-6">
                     {t({
                       ko: 'KLOW에 없는 제품도 요청하면 찾아서 보내드려요',
-                      en: 'Missing from KLOW? Request it and we’ll source it',
+                      en: 'Missing from KLOW? Request it and we\'ll source it',
                       th: 'ไม่มีใน KLOW? ขอได้ เราจะหามาให้',
                     })}
                   </p>
