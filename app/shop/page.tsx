@@ -283,7 +283,7 @@ export default function ShopHome() {
               c.routines.slice(0, 1).map((r) => {
                 const routineProducts = r.products
                   .map((pid) => products.find((p) => p.id === pid))
-                  .filter(Boolean);
+                  .filter((p): p is typeof products[number] => !!p);
                 return (
                   <Link
                     key={r.id}
@@ -319,12 +319,12 @@ export default function ShopHome() {
                       <div className="flex gap-1.5 mb-3">
                         {routineProducts.slice(0, 4).map((p) => (
                           <div
-                            key={p!.id}
+                            key={p.id}
                             className="w-11 h-11 rounded-lg bg-white flex items-center justify-center overflow-hidden"
                           >
                             <Image
-                              src={p!.image}
-                              alt={p!.name}
+                              src={p.image}
+                              alt={p.name}
                               width={36}
                               height={36}
                               className="object-contain"

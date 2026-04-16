@@ -43,7 +43,7 @@ export default function BagPage() {
   // Wishlist items
   const wishlistItems = wishlist
     .map((id) => getProductById(id))
-    .filter(Boolean);
+    .filter((p): p is NonNullable<typeof p> => !!p);
 
   const cartCount = cart.reduce((sum, c) => sum + c.quantity, 0);
   const wishlistCount = wishlist.length;
@@ -332,7 +332,6 @@ export default function BagPage() {
           ) : (
             <section className="px-5 pt-4 space-y-3 pb-8">
               {wishlistItems.map((product) => {
-                if (!product) return null;
                 return (
                   <div
                     key={product.id}

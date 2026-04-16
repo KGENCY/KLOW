@@ -346,7 +346,7 @@ export default function DiscoverPage() {
             {allRoutines.slice(0, 6).map(({ creator, routine }, i) => {
               const preview = routine.products
                 .map((pid) => products.find((p) => p.id === pid))
-                .filter(Boolean)
+                .filter((p): p is typeof products[number] => !!p)
                 .slice(0, 3);
               return (
                 <Link
@@ -397,12 +397,12 @@ export default function DiscoverPage() {
                       <div className="flex items-center gap-1 mt-2">
                         {preview.map((p) => (
                           <div
-                            key={p!.id}
+                            key={p.id}
                             className="w-8 h-8 rounded-lg bg-surface-gray flex items-center justify-center overflow-hidden"
                           >
                             <Image
-                              src={p!.image}
-                              alt={p!.name}
+                              src={p.image}
+                              alt={p.name}
                               width={28}
                               height={28}
                               className="object-contain"

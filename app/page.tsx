@@ -52,9 +52,9 @@ function HomeFeed() {
   // onboarding test), preselect that theme pill so the feed lands on
   // exactly the care the user just chose.
   const initialTab = useMemo<FeedTab>(() => {
-    const t = searchParams?.get('theme');
-    if (t && FEED_THEMES.some((ft) => ft.id === t)) {
-      return { kind: 'theme', theme: t as VideoTheme };
+    const themeParam = searchParams?.get('theme');
+    if (themeParam && FEED_THEMES.some((ft) => ft.id === themeParam)) {
+      return { kind: 'theme', theme: themeParam as VideoTheme };
     }
     return { kind: 'foryou' };
   }, [searchParams]);
