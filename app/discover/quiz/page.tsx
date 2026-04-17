@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   QUESTIONS,
   AGE_GROUP_BY_INDEX,
@@ -11,7 +11,6 @@ import {
 import { RESULT_COPY } from '../explore-results';
 import { writeKlowState, useKlowState, type AgeGroup } from '../../../lib/klowUserState';
 import { useAppStore } from '@/store/useAppStore';
-import IntroStage from '../_components/IntroStage';
 import QuizStage from '../_components/QuizStage';
 import FreeTextStage from '../_components/FreeTextStage';
 import AnalyzingStage from '../_components/AnalyzingStage';
@@ -20,12 +19,13 @@ import ResultStage from '../_components/ResultStage';
 const QUIZ_LENGTH = QUESTIONS.length;
 const EXPLORE_RESULT_KEY = 'klow-explore-result';
 
-type PageState = 'intro' | 'quiz' | 'freetext' | 'analyzing' | 'result';
+type PageState = 'quiz' | 'freetext' | 'analyzing' | 'result';
 
 export default function DiscoverQuizPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const addToCart = useAppStore((s) => s.addToCart);
-  const [pageState, setPageState] = useState<PageState>('intro');
+  const [pageState, setPageState] = useState<PageState>('quiz');
   const [fading, setFading] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(() =>
@@ -44,9 +44,17 @@ export default function DiscoverQuizPage() {
       if (saved && !RESULT_COPY[saved as ResultTypeKey]) {
         localStorage.removeItem(EXPLORE_RESULT_KEY);
       }
+      if (searchParams?.get('skipped') === '1') {
+        const savedKey = localStorage.getItem(EXPLORE_RESULT_KEY) as ResultTypeKey | null;
+        if (savedKey && RESULT_COPY[savedKey]) {
+          setResultType(savedKey);
+          setPageState('result');
+        }
+      }
     } catch {
       /* noop */
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fadeToState = (next: PageState) => {
@@ -72,7 +80,7 @@ export default function DiscoverQuizPage() {
 
   const goBack = () => {
     if (currentQ === 0) {
-      fadeToState('intro');
+      router.push('/discover');
     } else {
       setSlideDir('prev');
       setCurrentQ((q) => q - 1);
@@ -132,19 +140,7 @@ export default function DiscoverQuizPage() {
     setCrosssellKeys([]);
     setFreeText('');
     setSlideDir('next');
-    fadeToState('intro');
-  };
-
-  const skipToResult = () => {
-    try {
-      const saved = localStorage.getItem(EXPLORE_RESULT_KEY) as ResultTypeKey | null;
-      if (saved && RESULT_COPY[saved]) {
-        setResultType(saved);
-        fadeToState('result');
-      }
-    } catch {
-      /* noop */
-    }
+    fadeToState('quiz');
   };
 
   const handleAddToCart = (productId: string) => {
@@ -176,9 +172,6 @@ export default function DiscoverQuizPage() {
   return (
     <main className="max-w-[480px] mx-auto min-h-screen relative bg-white shadow-[0_0_40px_rgba(0,0,0,0.04)] overflow-x-hidden font-sans">
       <div style={{ opacity: fading ? 0 : 1, transition: 'opacity 300ms ease' }}>
-        {pageState === 'intro' && (
-          <IntroStage onStart={() => fadeToState('quiz')} onSkip={skipToResult} />
-        )}
         {pageState === 'quiz' && (
           <QuizStage
             currentQ={currentQ}
