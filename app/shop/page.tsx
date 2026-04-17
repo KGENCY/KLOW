@@ -1,18 +1,80 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import ConciergeBanner from '@/components/shop/ConciergeBanner';
 import MySkinPicks from '@/components/shop/MySkinPicks';
 import SearchLauncherSheet from '@/components/shop/SearchLauncherSheet';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ChevronRight, Search } from 'lucide-react';
-import { creators, products, brands } from '@/data/mock';
+import { Search } from 'lucide-react';
+import { products, brands } from '@/data/mock';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
-import { useT, type Translatable, SKIN_TYPE_NAME, CONCERN_LABEL } from '@/lib/i18n';
+import { useT, type Translatable, SKIN_TYPE_NAME } from '@/lib/i18n';
 import { useAppStore } from '@/store/useAppStore';
+
+// Concern card → product-tag mapping. "Dullness" is mapped to the
+// exfoliation/texture tag since "brightening" isn't in the current
+// mock data but dullness == rough/dead skin clears with that tag.
+type ConcernFilterKey = 'hydration' | 'oil' | 'breakouts' | 'dullness';
+const CONCERN_TAGS: Record<ConcernFilterKey, string[]> = {
+  hydration: ['hydration'],
+  oil: ['pore'],
+  breakouts: ['acne'],
+  dullness: ['dead_skin', 'elasticity'],
+};
+const CONCERN_CARDS: {
+  key: ConcernFilterKey;
+  title: Translatable;
+  hint: Translatable;
+  glyph: ReactNode;
+}[] = [
+  {
+    key: 'hydration',
+    title: { ko: '수분', en: 'Hydration', th: 'เพิ่มความชุ่มชื้น' },
+    hint: { ko: '세안 후 당김이 있을 때', en: 'Feels tight after cleansing', th: 'รู้สึกแห้งตึงหลังล้างหน้า' },
+    glyph: (
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3c-3 4.5-6 7.5-6 11a6 6 0 0 0 12 0c0-3.5-3-6.5-6-11z" />
+      </svg>
+    ),
+  },
+  {
+    key: 'oil',
+    title: { ko: '유분 케어', en: 'Oil control', th: 'คุมความมัน' },
+    hint: { ko: '낮에 번들거림이 신경 쓰일 때', en: 'Gets shiny during the day', th: 'ผิวมันในช่วงกลางวัน' },
+    glyph: (
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    ),
+  },
+  {
+    key: 'breakouts',
+    title: { ko: '트러블', en: 'Breakouts', th: 'สิว' },
+    hint: { ko: '예기치 못한 트러블이 올라올 때', en: 'Unexpected breakouts', th: 'สิวขึ้นไม่คาดคิด' },
+    glyph: (
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 18h18" />
+        <path d="M7 18c0-4 3-7 5-7s5 3 5 7" />
+        <circle cx="12" cy="9" r="1.2" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    key: 'dullness',
+    title: { ko: '칙칙함', en: 'Dullness', th: 'ผิวหมองคล้ำ' },
+    hint: { ko: '피부가 지쳐 보이거나 고르지 않을 때', en: 'Skin looks tired or uneven', th: 'ผิวดูเหนื่อยหรือไม่สม่ำเสมอ' },
+    glyph: (
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.2 5.2l1.4 1.4M17.3 17.3l1.4 1.4M5.2 18.8l1.4-1.4M17.3 6.7l1.4-1.4" />
+      </svg>
+    ),
+  },
+];
 
 // ─────────────────────────────────────────────────────────
 // Custom category icons (clean line SVGs — no emoji)
@@ -125,13 +187,33 @@ const CATEGORIES: { key: string; label: Translatable; icon: ReactNode }[] = [
 export default function ShopHome() {
   const t = useT();
   const skinType = useAppStore((s) => s.skinType);
-  const concern = useAppStore((s) => s.concern);
+  const onboardedAt = useAppStore((s) => s.onboardedAt);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [activeConcern, setActiveConcern] = useState<ConcernFilterKey | null>(null);
 
-  const skinTypeT = skinType ? SKIN_TYPE_NAME[skinType] : undefined;
-  const skinTypeLabel = skinTypeT ? t(skinTypeT) : '';
-  const concernT = concern ? CONCERN_LABEL[concern] : undefined;
-  const concernLabel = concernT ? t(concernT) : '';
+  // MOST CHOSEN — reacts to the tapped concern card. When none is
+  // selected, show the first popular picks; otherwise filter by tag.
+  const mostChosen = useMemo(() => {
+    if (!activeConcern) return products.slice(0, 8);
+    const tags = CONCERN_TAGS[activeConcern];
+    const matched = products.filter((p) =>
+      p.concerns?.some((c) => tags.includes(c)),
+    );
+    return (matched.length ? matched : products).slice(0, 8);
+  }, [activeConcern]);
+
+  const trustMsgKey = skinType || activeConcern || onboardedAt;
+  const trustMsg = trustMsgKey
+    ? t({
+        ko: '답변과 피부 패턴을 참고한 결과예요',
+        en: 'Based on your answers and skin patterns',
+        th: 'อ้างอิงจากคำตอบและลักษณะผิว',
+      })
+    : t({
+        ko: '비슷한 피부 타입이 많이 고른 제품이에요',
+        en: 'Popular among similar skin types',
+        th: 'ยอดนิยมในกลุ่มผิวที่คล้ายกัน',
+      });
   return (
     <MobileFrame className="pb-24">
       {/* Top bar */}
@@ -192,169 +274,119 @@ export default function ShopHome() {
       {/* K-SKINCARE PICK — 내 피부 맞춤 섹션 (미온보딩 시 null) */}
       <MySkinPicks />
 
-      {/* Trending routines */}
-      <section className="px-5 pt-9">
-        <div className="flex items-end justify-between mb-4">
-          <div>
-            <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
-              {skinTypeLabel && concernLabel
-                ? t({
-                    ko: `${skinTypeLabel} ${concernLabel}`,
-                    en: `${skinTypeLabel} ${concernLabel}`,
-                    th: `${skinTypeLabel} ${concernLabel}`,
-                  })
-                : t({
-                    ko: '지금 뜨는 루틴',
-                    en: 'Trending routines',
-                    th: 'รูทีนยอดฮิต',
-                  })}
-            </h3>
-            <p className="text-[15px] font-extrabold tracking-tight text-text-black mt-0.5">
-              K-BEAUTY CREATOR&apos;S PICK
-            </p>
-          </div>
-          <Link
-            href="/creators"
-            className="text-[12px] text-text-gray font-semibold flex items-center gap-0.5"
-          >
-            {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })} <ArrowRight size={12} />
-          </Link>
+      {/* ─── SHOP BY YOUR CONCERN ──────────────────────────── */}
+      <section className="pt-9">
+        <div className="px-5 mb-3">
+          <p className="text-[11px] font-extrabold tracking-[0.16em] text-brand-mintInk uppercase">
+            {t({ ko: '고민별로 둘러보기', en: 'Shop by your concern', th: 'เลือกตามปัญหาผิว' })}
+          </p>
+          <h3 className="text-[20px] font-extrabold tracking-tight text-text-black mt-0.5">
+            {t({
+              ko: '비슷한 느낌이 드는 쪽을 골라보세요',
+              en: 'Pick what feels closest to you',
+              th: 'เลือกสิ่งที่ใกล้เคียงกับผิวคุณ',
+            })}
+          </h3>
         </div>
-
-        <div className="flex gap-3 overflow-x-auto -mx-5 px-5 no-scrollbar">
-          {creators.map((c, i) => (
-            <Link key={c.id} href={`/creator/${c.id}`} className="flex-shrink-0">
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2 + i * 0.08 }}
-                className="w-[180px]"
-              >
-                <div className="relative w-[180px] h-[230px] rounded-2xl overflow-hidden bg-surface-gray">
-                  <Image
-                    src={c.heroImage}
-                    alt={c.name}
-                    fill
-                    className="object-cover"
-                    sizes="180px"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                  <div className="absolute bottom-3 inset-x-3 text-white">
-                    <p className="text-[11px] opacity-80">{c.handle}</p>
-                    <p className="text-[15px] font-bold">{c.name}</p>
+        <div className="overflow-x-auto no-scrollbar">
+          <div className="flex gap-3 px-5">
+            {CONCERN_CARDS.map((c) => {
+              const active = activeConcern === c.key;
+              return (
+                <button
+                  key={c.key}
+                  type="button"
+                  onClick={() => setActiveConcern(active ? null : c.key)}
+                  className="shrink-0 w-[160px] text-left rounded-2xl p-4 transition-colors"
+                  style={{
+                    background: active ? '#F3EEFF' : '#F6F3FA',
+                    border: active ? '1.5px solid #7C3AED' : '1.5px solid transparent',
+                  }}
+                >
+                  <div
+                    className="w-11 h-11 rounded-xl flex items-center justify-center mb-3"
+                    style={{
+                      background: active ? '#FFFFFF' : '#FFFFFF',
+                      color: active ? '#7C3AED' : '#1A1A1A',
+                    }}
+                  >
+                    {c.glyph}
                   </div>
+                  <p className="text-[14px] font-extrabold text-text-black leading-tight">
+                    {t(c.title)}
+                  </p>
+                  <p className="text-[11.5px] text-text-gray mt-1 leading-snug">
+                    {t(c.hint)}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── MOST CHOSEN ───────────────────────────────────── */}
+      <section className="px-5 pt-9">
+        <div className="flex items-end justify-between mb-2">
+          <div>
+            <p className="text-[11px] font-extrabold tracking-[0.16em] text-brand-mintInk uppercase">
+              {t({ ko: '가장 많이 고른', en: 'Most chosen', th: 'ที่เลือกมากที่สุด' })}
+            </p>
+            <h3 className="text-[20px] font-extrabold tracking-tight text-text-black mt-0.5">
+              {t({
+                ko: '비슷한 피부를 가진 분들이 많이 구매해요',
+                en: 'Products users like you are buying',
+                th: 'สินค้าที่ผู้ใช้แบบเดียวกับคุณเลือก',
+              })}
+            </h3>
+          </div>
+        </div>
+        <p className="text-[11.5px] text-text-light mb-3">
+          {activeConcern
+            ? t({
+                ko: `‘${t(CONCERN_CARDS.find((c) => c.key === activeConcern)!.title)}’ 고민에 맞춘 결과`,
+                en: `Filtered by ‘${t(CONCERN_CARDS.find((c) => c.key === activeConcern)!.title)}’`,
+                th: `กรองจาก ‘${t(CONCERN_CARDS.find((c) => c.key === activeConcern)!.title)}’`,
+              })
+            : trustMsg}
+        </p>
+
+        <div className="grid grid-cols-2 gap-3">
+          {mostChosen.map((p, i) => (
+            <Link
+              key={p.id}
+              href={`/product/${p.id}`}
+              className="block"
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.04 * i, duration: 0.3 }}
+                className="relative"
+              >
+                <div className="relative w-full aspect-square rounded-2xl overflow-hidden bg-white border border-surface-line">
+                  <Image
+                    src={p.image}
+                    alt={p.name}
+                    fill
+                    sizes="(max-width: 480px) 50vw, 240px"
+                    className="object-contain p-4"
+                  />
+                  {i < 3 && (
+                    <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 bg-[#1A1A1A] text-white text-[10px] font-extrabold px-2 py-[3px] rounded-full">
+                      {t({ ko: '인기', en: 'Popular', th: 'ยอดนิยม' })}
+                    </span>
+                  )}
                 </div>
-                <p className="text-[13px] text-text-black font-semibold mt-2 leading-snug line-clamp-2">
-                  {c.routineTitle}
+                <p className="text-[10.5px] font-semibold text-text-light mt-2 line-clamp-1">
+                  {p.brand}
+                </p>
+                <p className="text-[12.5px] font-semibold text-text-black leading-snug line-clamp-2">
+                  {p.name}
                 </p>
               </motion.div>
             </Link>
           ))}
-        </div>
-      </section>
-
-      {/* 크리에이터 루틴 — (피부타입)(케어) 루틴 */}
-      <section className="pt-9">
-        <div className="flex items-center justify-between px-5 mb-4">
-          <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
-            {skinTypeLabel && concernLabel
-              ? t({
-                  ko: `${skinTypeLabel} ${concernLabel} 루틴`,
-                  en: `${skinTypeLabel} ${concernLabel} Routine`,
-                  th: `รูทีน ${skinTypeLabel} ${concernLabel}`,
-                })
-              : t({
-                  ko: '추천 루틴',
-                  en: 'Recommended Routines',
-                  th: 'รูทีนแนะนำ',
-                })}
-          </h3>
-          <Link
-            href="/creators"
-            className="text-[12px] text-text-gray font-semibold flex items-center gap-0.5"
-          >
-            {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}
-            <ChevronRight size={14} />
-          </Link>
-        </div>
-        <div className="overflow-x-auto no-scrollbar">
-          <div className="flex gap-3 px-5">
-            {creators.flatMap((c) =>
-              c.routines.slice(0, 1).map((r) => {
-                const routineProducts = r.products
-                  .map((pid) => products.find((p) => p.id === pid))
-                  .filter((p): p is typeof products[number] => !!p);
-                return (
-                  <Link
-                    key={r.id}
-                    href={`/creator/${c.id}?routine=${r.id}`}
-                    className="shrink-0 w-[220px]"
-                  >
-                    <motion.div
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="rounded-2xl bg-surface-gray p-4"
-                    >
-                      {/* 크리에이터 프로필 */}
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="relative w-8 h-8 rounded-full overflow-hidden bg-white">
-                          <Image
-                            src={c.profileImage}
-                            alt={c.name}
-                            fill
-                            className="object-cover"
-                            sizes="32px"
-                          />
-                        </div>
-                        <div>
-                          <p className="text-[12px] font-bold text-text-black">{c.name}</p>
-                          <p className="text-[10px] text-text-gray">{c.handle}</p>
-                        </div>
-                      </div>
-                      {/* 루틴 제목 */}
-                      <p className="text-[13px] font-bold text-text-black mb-3 line-clamp-2 leading-snug">
-                        {r.title}
-                      </p>
-                      {/* 제품 썸네일 */}
-                      <div className="flex gap-1.5 mb-3">
-                        {routineProducts.slice(0, 4).map((p) => (
-                          <div
-                            key={p.id}
-                            className="w-11 h-11 rounded-lg bg-white flex items-center justify-center overflow-hidden"
-                          >
-                            <Image
-                              src={p.image}
-                              alt={p.name}
-                              width={36}
-                              height={36}
-                              className="object-contain"
-                            />
-                          </div>
-                        ))}
-                        {routineProducts.length > 4 && (
-                          <div className="w-11 h-11 rounded-lg bg-white flex items-center justify-center text-[10px] font-bold text-text-gray">
-                            +{routineProducts.length - 4}
-                          </div>
-                        )}
-                      </div>
-                      {/* 가격 */}
-                      <span className="text-[11px] text-[#9CA3AF] line-through">
-                        ${r.originalTotal}
-                      </span>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-[12px] font-extrabold text-brand-saleRed">
-                          -{r.savedPercent}%
-                        </span>
-                        <span className="text-[14px] font-extrabold text-[#111827]">
-                          ${r.bundlePrice}
-                        </span>
-                      </div>
-                    </motion.div>
-                  </Link>
-                );
-              }),
-            )}
-          </div>
         </div>
       </section>
 

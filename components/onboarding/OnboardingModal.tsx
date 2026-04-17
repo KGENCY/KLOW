@@ -14,7 +14,6 @@ import {
 import {
   products as MOCK_PRODUCTS,
   creators as MOCK_CREATORS,
-  FEED_THEMES,
 } from '@/data/mock';
 
 // ─────────────────────────────────────────────────────────
@@ -330,12 +329,10 @@ export default function OnboardingModal({ onClose }: { onClose: () => void }) {
       skinType: skin!,
       concern: concern!,
     });
-    const matched = FEED_THEMES.find((ft) => ft.concernId === concern);
-    const themeQuery = matched ? `?theme=${matched.id}` : '';
     setTimeout(() => {
       setCommitting(false);
       onClose();
-      router.push(`/${themeQuery}`);
+      router.push('/shop');
     }, 1100);
   };
 
