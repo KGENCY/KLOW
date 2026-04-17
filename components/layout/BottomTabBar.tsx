@@ -2,14 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Store, Compass, ShoppingBag, User } from 'lucide-react';
+import { Store, Compass, ShoppingBag, User } from 'lucide-react';
 import { useT, type Translatable } from '@/lib/i18n';
 import { useAppStore } from '@/store/useAppStore';
 
-const tabs: { href: string; label: Translatable; icon: typeof Home; badge?: 'cart' }[] = [
+const tabs: { href: string; label: Translatable; icon: typeof Store; badge?: 'cart' }[] = [
   { href: '/shop', label: { ko: '샵', en: 'Shop', th: 'ช็อป' }, icon: Store },
   { href: '/discover', label: { ko: '탐색', en: 'Discover', th: 'สำรวจ' }, icon: Compass },
-  { href: '/', label: { ko: '피드', en: 'Feed', th: 'ฟีด' }, icon: Home },
   { href: '/bag', label: { ko: '장바구니', en: 'Cart', th: 'ตะกร้า' }, icon: ShoppingBag, badge: 'cart' },
   { href: '/my', label: { ko: 'MY', en: 'MY', th: 'MY' }, icon: User },
 ];
@@ -30,7 +29,7 @@ export default function BottomTabBar() {
 
   return (
     <nav className="fixed bottom-0 inset-x-0 max-w-[480px] mx-auto bg-white border-t border-surface-line z-40">
-      <div className="flex items-center justify-around py-2 pb-safe">
+      <div className="flex items-center py-2 pb-safe">
         {tabs.map((tab) => {
           const isActive = pathname === tab.href;
           const Icon = tab.icon;
@@ -38,7 +37,7 @@ export default function BottomTabBar() {
             <Link
               key={tab.href}
               href={tab.href}
-              className="relative flex flex-col items-center gap-1 py-2 px-3"
+              className="relative flex flex-1 flex-col items-center justify-center gap-1 py-2"
             >
               <div className="relative">
                 <Icon
