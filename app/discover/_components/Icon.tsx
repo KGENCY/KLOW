@@ -462,12 +462,12 @@ export function iconForEmoji(emoji: string): IconName {
 
 // Result-type hero icons
 export const RESULT_TYPE_ICON: Record<ResultTypeKey, IconName> = {
-  사막의공주: 'drop',
-  글로우천사: 'shine',
-  유리꽃장미: 'leaf',
-  새벽이슬천사: 'shield',
-  오아시스공주: 'wave',
-  달빛요정: 'flex',
+  사막의공주: 'drop',      // Hydration — Water Balance Keeper
+  글로우천사: 'mirror',    // Makeup — Smooth Base Creator
+  유리꽃장미: 'leaf',       // Sensitive — Calm Skin Protector
+  새벽이슬천사: 'spark',   // Brightening — Tone Corrector
+  오아시스공주: 'shield',  // All-care — Balanced Skin Seeker
+  달빛요정: 'flex',         // Anti-aging — Elasticity Builder
 };
 
 // Country code → short text badge (replaces flag emoji)

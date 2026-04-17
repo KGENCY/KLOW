@@ -50,74 +50,74 @@ const PRODUCT_COPY: Record<string, ProductCopy> = {
   // 세럼
   dol2: {
     painPoint: {
-      ko: '피부결이 울퉁불퉁하고 제품 흡수가 잘 안 되는 사람',
-      en: 'For uneven texture where products just won\'t absorb',
+      ko: '피부결이 고르지 않고 제품 흡수가 잘 안 되는 분께',
+      en: 'For users with uneven skin texture and poor absorption',
     },
     solution: {
-      ko: '스피큘이 각질층에 미세 자극을 줘서 흡수율을 극대화하고 콜라겐 생성을 촉진해요',
-      en: 'Spicules micro-stimulate the skin to maximize absorption and boost collagen production',
+      ko: '스피큘이 표면을 정돈하고 유효 성분 흡수율을 높여줘요.',
+      en: 'Refines surface texture and boosts absorption of active ingredients.',
     },
   },
   p8: {
     painPoint: {
-      ko: '트러블이 자주 올라오고 붉은기가 쉽게 안 가라앉는 사람',
-      en: 'For frequent breakouts and redness that won\'t calm down',
+      ko: '쉽게 붉어지고 자극받는 피부를 가진 분께',
+      en: 'For users with easily irritated, red-prone skin',
     },
     solution: {
-      ko: '센텔라 100% 추출물이 트러블과 붉은기를 빠르게 진정시키고 피부 재생을 도와줘요',
-      en: '100% Centella extract rapidly calms breakouts and redness while promoting skin repair',
+      ko: '염증을 진정시키며 장벽 회복을 도와줘요.',
+      en: 'Soothes inflammation while supporting barrier recovery.',
     },
   },
   // 크림
   dol3: {
     painPoint: {
-      ko: '수분 제품을 발라도 금방 날아가고 다시 건조해지는 사람',
-      en: 'For skin where hydrating products evaporate quickly and dryness returns',
+      ko: '속까지 건조함이 느껴지는 분께',
+      en: 'For users with deep dryness beneath the surface',
     },
     solution: {
-      ko: '세라마이드가 무너진 피부 장벽을 복구하고 수분을 가둬서 하루종일 촉촉하게 유지해요',
-      en: 'Ceramide repairs the damaged barrier and locks moisture in for all-day hydration',
+      ko: '수분을 가두고 피부 장벽을 다시 세워줘요.',
+      en: 'Helps lock in moisture and strengthen your skin barrier.',
     },
   },
   p6: {
     painPoint: {
-      ko: '속이 당기는데 무거운 크림은 싫고 가볍게 보습하고 싶은 사람',
-      en: 'For tight skin that hates heavy cream — you want light hydration',
+      ko: '속당김은 있는데 무거운 크림이 부담되는 분께',
+      en: 'For users whose skin feels tight but hates heavy cream',
     },
     solution: {
-      ko: '겔 타입 텍스처가 답답함 없이 흡수되면서 속당김을 잡아줘요',
-      en: 'Gel-type texture absorbs without heaviness, instantly relieving tightness',
+      ko: '가볍게 즉각 수분을 채워주며 속당김을 잡아줘요.',
+      en: 'Delivers instant hydration without any heaviness.',
     },
   },
   p9: {
     painPoint: {
-      ko: '피부가 예민해서 자극 없이 진정시키면서 보습하고 싶은 사람',
-      en: 'For sensitive skin needing irritation-free calming and moisture',
+      ko: '쉽게 예민해지는 피부를 가진 분께',
+      en: 'For users with easily irritated skin',
     },
     solution: {
-      ko: '시카 성분이 자극받은 피부를 빠르게 진정시키면서 유수분 밸런스를 잡아줘요',
-      en: 'Cica ingredients quickly calm irritation while balancing oil and moisture',
+      ko: '자극을 진정시키며 유수분 밸런스를 잡아줘요.',
+      en: 'Soothes irritation while balancing oil and moisture.',
     },
   },
   // 클렌저
   p4: {
     painPoint: {
-      ko: '세안 후 피부가 당기거나 건조해져서 순한 클렌저를 찾는 사람',
-      en: 'For skin that feels tight and dry after cleansing — you need gentler',
+      ko: '세안 후 피부가 당기는 분께',
+      en: 'For users whose skin feels tight after cleansing',
     },
     solution: {
-      ko: '독도 심층수와 약산성 포뮬라가 피부 장벽을 지키면서 노폐물만 깔끔하게 제거해요',
-      en: 'Dokdo deep-sea water with low-pH formula cleanses without stripping the barrier',
+      ko: '장벽을 해치지 않고 부드럽게 노폐물만 정리해요.',
+      en: 'Cleanses without stripping the barrier, keeping skin calm.',
     },
   },
   p7: {
     painPoint: {
-      ko: '아침에 밤사이 쌓인 피지를 순하게 정리하고 싶은 사람',
-      en: 'For a gentle morning cleanse that clears overnight oil buildup',
+      ko: '모공 속 피지와 메이크업 잔여물이 고민인 분께',
+      en: 'For users struggling with makeup breakdown and pore buildup',
     },
     solution: {
-      ko: 'BHA와 티트리가 모공 속 피지를 녹이면서 약산성으로 자극 없이 깨끗하게 세정해요',
-      en: 'BHA and Tea Tree dissolve pore sebum at low pH — no irritation',
+      ko: '약산성 포뮬라로 자극 없이 피지를 녹여 매끈한 베이스를 만들어줘요.',
+      en: 'Balances oil and refines pores at low pH for a smoother base.',
     },
   },
 };
@@ -200,8 +200,8 @@ export default function ResultStage({
     <div style={{ position: 'relative', height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', background: '#FFFFFF' }}>
       <div className="hide-scrollbar" style={{ flex: 1, overflowY: 'auto', paddingBottom: '160px' }}>
 
-        {/* Header */}
-        <div style={{ background: theme.bg, padding: '32px 24px 24px', textAlign: 'center' }}>
+        {/* Hero */}
+        <div style={{ background: theme.bg, padding: '32px 24px 28px', textAlign: 'center' }}>
           <div style={{
             width: 72, height: 72, margin: '0 auto 14px', borderRadius: '50%',
             background: '#FFFFFF', border: `1px solid ${theme.border}`,
@@ -219,8 +219,150 @@ export default function ResultStage({
           </div>
         </div>
 
+        {/* Insight card */}
+        <div style={{ padding: '18px 16px 0' }}>
+          <div
+            style={{
+              background: '#FFFFFF',
+              border: `1px solid ${theme.border}`,
+              borderRadius: 20,
+              padding: '18px 18px 16px',
+              boxShadow: '0 4px 16px rgba(124,58,237,0.05)',
+              opacity: 0,
+              animation: 'fadeUp16 500ms ease-out 0.65s forwards',
+            }}
+          >
+            <div style={{
+              fontSize: 11, color: theme.accent, fontWeight: 800,
+              letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 10,
+            }}>
+              {t({ ko: '내 피부 이야기', en: 'Your skin story' })}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {result.copy.map((line, i) => (
+                <div
+                  key={i}
+                  style={{
+                    fontSize: 13.5, color: i === result.copy.length - 1 ? '#1a1a1a' : '#4a4a4a',
+                    fontWeight: i === result.copy.length - 1 ? 700 : 500,
+                    lineHeight: 1.55, letterSpacing: '-0.01em',
+                  }}
+                >
+                  {t(line)}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Good vs Bad */}
+        <div style={{ padding: '14px 16px 0', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <div
+            style={{
+              background: theme.light,
+              border: `1px solid ${theme.border}`,
+              borderRadius: 16,
+              padding: '14px 14px 12px',
+              opacity: 0,
+              animation: 'fadeUp16 450ms ease-out 0.85s forwards',
+            }}
+          >
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10,
+            }}>
+              <span style={{
+                width: 18, height: 18, borderRadius: '50%',
+                background: theme.accent, color: '#FFFFFF',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12l5 5L20 7" />
+                </svg>
+              </span>
+              <span style={{
+                fontSize: 11, fontWeight: 800, color: theme.accent,
+                letterSpacing: '0.08em', textTransform: 'uppercase',
+              }}>
+                {t({ ko: '이건 좋아요', en: 'Do this' })}
+              </span>
+            </div>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {result.good.map((item, i) => (
+                <li
+                  key={i}
+                  style={{
+                    fontSize: 12.5, color: '#1a1a1a', fontWeight: 600,
+                    lineHeight: 1.4, paddingLeft: 12, position: 'relative',
+                  }}
+                >
+                  <span style={{
+                    position: 'absolute', left: 0, top: 8, width: 4, height: 4,
+                    borderRadius: '50%', background: theme.accent,
+                  }} />
+                  {t(item)}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div
+            style={{
+              background: '#FFFFFF',
+              border: '1px solid #EFEAF7',
+              borderRadius: 16,
+              padding: '14px 14px 12px',
+              opacity: 0,
+              animation: 'fadeUp16 450ms ease-out 0.95s forwards',
+            }}
+          >
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10,
+            }}>
+              <span style={{
+                width: 18, height: 18, borderRadius: '50%',
+                background: '#F5F3FA', color: '#8A80A5',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              }}>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </span>
+              <span style={{
+                fontSize: 11, fontWeight: 800, color: '#8A80A5',
+                letterSpacing: '0.08em', textTransform: 'uppercase',
+              }}>
+                {t({ ko: '이건 피해요', en: 'Avoid' })}
+              </span>
+            </div>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {result.bad.map((item, i) => (
+                <li
+                  key={i}
+                  style={{
+                    fontSize: 12.5, color: '#4a4a4a', fontWeight: 600,
+                    lineHeight: 1.4, paddingLeft: 12, position: 'relative',
+                  }}
+                >
+                  <span style={{
+                    position: 'absolute', left: 0, top: 8, width: 4, height: 4,
+                    borderRadius: '50%', background: '#B3ABC1',
+                  }} />
+                  {t(item)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Divider before product section */}
+        <div style={{
+          margin: '28px 16px 0',
+          height: 1,
+          background: 'linear-gradient(to right, transparent, #EFEAF7, transparent)',
+        }} />
+
         {/* Category keyword pills */}
-        <div style={{ padding: '16px 16px 4px', display: 'flex', gap: 8 }}>
+        <div style={{ padding: '20px 16px 4px', display: 'flex', gap: 8 }}>
           {CAT_FILTERS.map((cf) => (
             <button
               key={cf.key}
@@ -252,7 +394,7 @@ export default function ResultStage({
         <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           {catProducts.map((product, idx) => {
             const copy = PRODUCT_COPY[product.id];
-            const delay = 0.7 + idx * 0.15;
+            const delay = 1.15 + idx * 0.12;
 
             return (
               <div
@@ -311,7 +453,7 @@ export default function ResultStage({
                   </div>
                 </Link>
 
-                {/* 설명.png style card */}
+                {/* Why this fits */}
                 <div style={{
                   margin: '14px 18px 0', padding: '14px 16px',
                   background: '#FAFAFA', borderRadius: 12,
@@ -320,12 +462,19 @@ export default function ResultStage({
                   borderRight: '1px solid rgba(0,0,0,0.04)',
                   borderBottom: '1px solid rgba(0,0,0,0.04)',
                 }}>
-                  {/* Purple quoted text */}
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#7C3AED', lineHeight: 1.5 }}>
-                    &ldquo;{copy ? t(copy.painPoint) : product.tip}&rdquo;
+                  <div style={{
+                    fontSize: 10, color: '#7C3AED', fontWeight: 800,
+                    letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 6,
+                  }}>
+                    {t({ ko: '왜 맞는지', en: 'Why this fits' })}
                   </div>
 
-                  {/* Gray solution text */}
+                  {/* Pain point line (“For users with …”) */}
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1a', lineHeight: 1.5 }}>
+                    {copy ? t(copy.painPoint) : product.tip}
+                  </div>
+
+                  {/* Functional explanation */}
                   <div style={{ fontSize: 12, color: '#6b6b6b', lineHeight: 1.55, marginTop: 6 }}>
                     {copy ? t(copy.solution) : (product.keyIngredients?.[0]?.effect ? t(product.keyIngredients[0].effect) : product.tip)}
                   </div>

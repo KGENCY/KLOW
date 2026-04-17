@@ -88,7 +88,7 @@ export default function DiscoverQuizPage() {
   };
 
   const submitQuiz = () => {
-    const scores: Record<string, number> = { 속건조: 0, 유분: 0, 민감: 0, 탄력: 0 };
+    const scores: Record<string, number> = {};
     const cs: string[] = [];
 
     answers.forEach((ai, qi) => {
