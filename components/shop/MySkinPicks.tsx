@@ -6,7 +6,18 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Check } from 'lucide-react';
 import { products, type ProductCategoryKey } from '@/data/mock';
 import { useAppStore } from '@/store/useAppStore';
-import { useT, SKIN_TYPE_NAME, CONCERN_LABEL } from '@/lib/i18n';
+import { useT, SKIN_TYPE_NAME, CONCERN_LABEL, type Translatable } from '@/lib/i18n';
+
+const CATEGORY_LABELS: Record<ProductCategoryKey, Translatable> = {
+  cleanser: { ko: '클렌저', en: 'Cleanser', th: 'คลีนเซอร์' },
+  toner: { ko: '토너', en: 'Toner', th: 'โทเนอร์' },
+  serum: { ko: '세럼', en: 'Serum', th: 'เซรั่ม' },
+  cream: { ko: '크림', en: 'Cream', th: 'ครีม' },
+  mist: { ko: '미스트', en: 'Mist', th: 'มิสต์' },
+  suncream: { ko: '선크림', en: 'Sunscreen', th: 'กันแดด' },
+  mask: { ko: '마스크', en: 'Mask', th: 'มาสก์' },
+  etc: { ko: '기타', en: 'Other', th: 'อื่นๆ' },
+};
 
 type Props = {
   categoryFilter?: ProductCategoryKey | null;
@@ -62,9 +73,9 @@ export default function MySkinPicks({ categoryFilter = null }: Props) {
         </h3>
       </div>
 
-      {/* 2-row horizontal scroll with price info */}
+      {/* 1-row horizontal scroll with price info */}
       <div className="overflow-x-auto no-scrollbar">
-        <div className="grid grid-rows-2 grid-flow-col auto-cols-[148px] gap-x-3 gap-y-4 px-5">
+        <div className="flex gap-3 px-5">
           {picks.map((p, i) => {
             const hasDiscount = p.discount > 0 && p.salePrice < p.price;
             return (
@@ -93,30 +104,22 @@ export default function MySkinPicks({ categoryFilter = null }: Props) {
                     </div>
                   </div>
 
-                  <p className="text-[10.5px] font-semibold text-text-light mt-2 line-clamp-1">
+                  <p className="text-[10.5px] font-semibold text-text-light mt-2 truncate">
                     {p.brand}
                   </p>
-                  <p className="text-[12px] text-text-black font-semibold leading-snug line-clamp-2 min-h-[30px]">
+                  <p className="text-[12px] text-text-black font-semibold leading-snug truncate">
                     {p.name}
                   </p>
 
-                  {/* Price block — strikethrough original / discount% / sale */}
-                  <div className="mt-1">
+                  <div className="flex items-baseline gap-1 mt-1">
                     {hasDiscount && (
-                      <p className="text-[10px] text-[#9CA3AF] line-through leading-none">
-                        ${p.price.toFixed(2)}
-                      </p>
-                    )}
-                    <div className="flex items-baseline gap-1 mt-0.5">
-                      {hasDiscount && (
-                        <span className="text-[12px] font-extrabold text-brand-saleRed">
-                          {p.discount}%
-                        </span>
-                      )}
-                      <span className="text-[13px] font-extrabold text-text-black">
-                        ${p.salePrice.toFixed(2)}
+                      <span className="text-[12px] font-extrabold text-brand-saleRed">
+                        {p.discount}%
                       </span>
-                    </div>
+                    )}
+                    <span className="text-[13px] font-extrabold text-text-black">
+                      ${p.salePrice.toFixed(2)}
+                    </span>
                   </div>
                 </motion.div>
               </Link>
@@ -125,16 +128,28 @@ export default function MySkinPicks({ categoryFilter = null }: Props) {
         </div>
       </div>
 
-      {/* See all — prominent full-width pill below the scroll */}
-      <div className="px-5 mt-5">
-        <Link
-          href={`/shop/category/${categoryFilter ?? 'cleanser'}`}
-          className="flex items-center justify-center gap-1.5 w-full h-11 rounded-full border border-[#E5D9FF] bg-[#FAF7FF] text-[13px] font-bold text-[#6B46E5] hover:bg-[#F3EEFF] transition-colors"
-        >
-          {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}
-          <ArrowRight size={14} strokeWidth={2.4} />
-        </Link>
-      </div>
+      {/* See all — prominent full-width card below the scroll */}
+      {(() => {
+        const categoryLabel = categoryFilter ? t(CATEGORY_LABELS[categoryFilter]) : '';
+        const buttonText = categoryFilter
+          ? t({
+              ko: `${categoryLabel} 전체 보기`,
+              en: `See all ${categoryLabel}`,
+              th: `ดู${categoryLabel}ทั้งหมด`,
+            })
+          : t({ ko: '전체 보기', en: 'See all', th: 'ดูทั้งหมด' });
+        return (
+          <div className="px-5 mt-5">
+            <Link
+              href={`/shop/category/${categoryFilter ?? 'cleanser'}`}
+              className="flex items-center justify-center gap-2 w-full h-10 px-5 rounded-2xl bg-[#F5F2F9] border border-[#EAE4F7] text-[13px] font-bold text-text-black hover:border-[#C8BCF0] transition-all"
+            >
+              <span>{buttonText}</span>
+              <ArrowRight size={14} strokeWidth={2.6} className="text-text-black" />
+            </Link>
+          </div>
+        );
+      })()}
     </section>
   );
 }

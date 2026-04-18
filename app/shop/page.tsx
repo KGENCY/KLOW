@@ -179,7 +179,7 @@ export default function ShopHome() {
   return (
     <MobileFrame className="pb-24">
       {/* Top bar */}
-      <header className="relative flex items-center justify-center px-5 pt-5 pb-2">
+      <header className="relative flex items-center justify-start px-5 pt-5 pb-2">
         <Image
           src="/KLOW 텍스트로고.png"
           alt="KLOW"
@@ -188,6 +188,18 @@ export default function ShopHome() {
           priority
           className="h-[38px] w-auto object-contain"
         />
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          aria-label={t({ ko: '검색 열기', en: 'Open search', th: 'เปิดค้นหา' })}
+          className="absolute right-7 top-1/2 -translate-y-1/4 w-12 h-12 rounded-full flex items-center justify-center text-[#4B2F8A] transition-colors"
+          style={{
+            background: 'linear-gradient(135deg, #F3EEFF 0%, #E9E0FB 100%)',
+            boxShadow: '0 2px 10px -2px rgba(124,58,237,0.2)',
+          }}
+        >
+          <Search size={22} strokeWidth={2.4} />
+        </button>
       </header>
 
       {/* Hero — KLOW 컨시어지 배너 */}
@@ -195,19 +207,12 @@ export default function ShopHome() {
         <ConciergeBanner />
       </section>
 
-      {/* Category strip — horizontal drag, tap to filter MySkinPicks; See all → /shop/category/cleanser */}
-      <section className="mt-5">
+      {/* Category strip — sticky to top when scrolled; tap to filter MySkinPicks */}
+      <section className="sticky top-0 z-30 bg-white mt-5 pt-3 pb-3 border-b border-[#F3EFFA]">
         <div className="flex items-end justify-between px-5 mb-2">
           <h3 className="text-[15px] font-extrabold tracking-tight text-text-black">
             {t({ ko: '카테고리', en: 'Categories', th: 'หมวดหมู่' })}
           </h3>
-          <Link
-            href="/shop/category/cleanser"
-            className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-text-gray"
-          >
-            {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}
-            <ArrowRight size={12} />
-          </Link>
         </div>
         <div className="overflow-x-auto no-scrollbar">
           <div className="flex gap-3 px-5">
@@ -291,9 +296,9 @@ export default function ShopHome() {
           </div>
         </div>
 
-        {/* 2-row horizontal product grid */}
+        {/* 1-row horizontal product grid */}
         <div className="overflow-x-auto no-scrollbar mt-4">
-          <div className="grid grid-rows-2 grid-flow-col auto-cols-[148px] gap-x-3 gap-y-4 px-5">
+          <div className="flex gap-3 px-5">
             {concernProducts.map((p, i) => {
               const hasDiscount = p.discount > 0 && p.salePrice < p.price;
               return (
@@ -318,28 +323,21 @@ export default function ShopHome() {
                         </span>
                       )}
                     </div>
-                    <p className="text-[10.5px] font-semibold text-text-light mt-2 line-clamp-1">
+                    <p className="text-[10.5px] font-semibold text-text-light mt-2 truncate">
                       {p.brand}
                     </p>
-                    <p className="text-[12px] text-text-black font-semibold leading-snug line-clamp-2 min-h-[30px]">
+                    <p className="text-[12px] text-text-black font-semibold leading-snug truncate">
                       {p.name}
                     </p>
-                    <div className="mt-1">
+                    <div className="flex items-baseline gap-1 mt-1">
                       {hasDiscount && (
-                        <p className="text-[10px] text-[#9CA3AF] line-through leading-none">
-                          ${p.price.toFixed(2)}
-                        </p>
-                      )}
-                      <div className="flex items-baseline gap-1 mt-0.5">
-                        {hasDiscount && (
-                          <span className="text-[12px] font-extrabold text-brand-saleRed">
-                            {p.discount}%
-                          </span>
-                        )}
-                        <span className="text-[13px] font-extrabold text-text-black">
-                          ${p.salePrice.toFixed(2)}
+                        <span className="text-[12px] font-extrabold text-brand-saleRed">
+                          {p.discount}%
                         </span>
-                      </div>
+                      )}
+                      <span className="text-[13px] font-extrabold text-text-black">
+                        ${p.salePrice.toFixed(2)}
+                      </span>
                     </div>
                   </motion.div>
                 </Link>
@@ -349,15 +347,27 @@ export default function ShopHome() {
         </div>
 
         {/* See all — pass current concern as query so category page can pre-filter */}
-        <div className="px-5 mt-5">
-          <Link
-            href={`/shop/category/cleanser?concern=${activeConcern}`}
-            className="flex items-center justify-center gap-1.5 w-full h-11 rounded-full border border-[#E5D9FF] bg-[#FAF7FF] text-[13px] font-bold text-[#6B46E5] hover:bg-[#F3EEFF] transition-colors"
-          >
-            {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}
-            <ArrowRight size={14} strokeWidth={2.4} />
-          </Link>
-        </div>
+        {(() => {
+          const chip = CONCERN_CHIPS.find((c) => c.key === activeConcern);
+          const label = chip ? t(chip.label) : '';
+          return (
+            <div className="px-5 mt-5">
+              <Link
+                href={`/shop/category/cleanser?concern=${activeConcern}`}
+                className="flex items-center justify-center gap-2 w-full h-10 px-5 rounded-2xl bg-white border border-[#EAE4F7] text-[13px] font-bold text-text-black hover:border-[#C8BCF0] transition-all"
+              >
+                <span>
+                  {t({
+                    ko: `${label} 고민 전체 보기`,
+                    en: `See all for ${label}`,
+                    th: `ดูทั้งหมดสำหรับ${label}`,
+                  })}
+                </span>
+                <ArrowRight size={14} strokeWidth={2.6} className="text-[#7C3AED]" />
+              </Link>
+            </div>
+          );
+        })()}
       </section>
 
       {/* ─── KLOW 할인제품 ──────────────────────────────────── */}
@@ -378,7 +388,7 @@ export default function ShopHome() {
         </div>
 
         <div className="overflow-x-auto no-scrollbar">
-          <div className="grid grid-rows-2 grid-flow-col auto-cols-[128px] gap-x-3 gap-y-4 px-5">
+          <div className="flex gap-3 px-5">
             {discountPicks.map((p, i) => (
               <Link key={p.id} href={`/product/${p.id}`} className="block">
                 <motion.div
@@ -399,12 +409,20 @@ export default function ShopHome() {
                       -{p.discount}%
                     </span>
                   </div>
-                  <p className="text-[10px] font-semibold text-text-light mt-1.5 line-clamp-1">
+                  <p className="text-[10px] font-semibold text-text-light mt-1.5 truncate">
                     {p.brand}
                   </p>
-                  <p className="text-[11.5px] font-semibold text-text-black leading-snug line-clamp-2">
+                  <p className="text-[11.5px] font-semibold text-text-black leading-snug truncate">
                     {p.name}
                   </p>
+                  <div className="flex items-baseline gap-1 mt-1">
+                    <span className="text-[11px] font-extrabold text-[#E11D74]">
+                      {p.discount}%
+                    </span>
+                    <span className="text-[12px] font-extrabold text-text-black">
+                      ${p.salePrice.toFixed(2)}
+                    </span>
+                  </div>
                 </motion.div>
               </Link>
             ))}
@@ -438,48 +456,6 @@ export default function ShopHome() {
           </div>
         </div>
       </section>
-
-      {/* Floating search button — opens launcher sheet */}
-      <button
-        type="button"
-        onClick={() => setSearchOpen(true)}
-        aria-label={t({
-          ko: '검색 열기',
-          en: 'Open search',
-          th: 'เปิดค้นหา',
-        })}
-        className="fixed bottom-28 z-30"
-        style={{
-          right: 'max(1.75rem, calc(50% - 240px + 1.75rem))',
-        }}
-      >
-        <motion.span
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.4, type: 'spring', stiffness: 260, damping: 20 }}
-          whileTap={{ scale: 0.92 }}
-          className="relative inline-flex w-[68px] h-[68px] rounded-full items-center justify-center text-white"
-          style={{
-            background:
-              'linear-gradient(135deg, #A78BFA 0%, #7C3AED 55%, #5B21B6 100%)',
-            boxShadow:
-              '0 18px 36px -10px rgba(124,58,237,0.55), 0 6px 14px -6px rgba(91,33,182,0.45)',
-          }}
-        >
-          {/* Soft halo */}
-          <span
-            className="absolute inset-0 rounded-full"
-            style={{ boxShadow: '0 0 0 8px rgba(167,139,250,0.18)' }}
-          />
-          {/* Pulsing ring */}
-          <motion.span
-            className="absolute inset-0 rounded-full border-2 border-white/45"
-            animate={{ scale: [1, 1.22, 1], opacity: [0.6, 0, 0.6] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <Search size={28} strokeWidth={2.6} />
-        </motion.span>
-      </button>
 
       <SearchLauncherSheet open={searchOpen} onClose={() => setSearchOpen(false)} />
     </MobileFrame>
