@@ -1,20 +1,19 @@
 // ── Types ─────────────────────────────────────────────────────
 
-import type { AgeGroup } from '../../lib/klowUserState';
-import type { Translatable } from '../../lib/i18n';
+import type { AgeGroup } from '@/lib/klowUserState';
+import type { Translatable } from '@/lib/i18n';
 export type { AgeGroup };
 
 export interface QuizOption {
   emoji: string;
   text: Translatable;
   score?: Record<string, number>;
-  crosssell?: string | null;
 }
 
 export interface QuizQuestion {
   label: Translatable;
   question: Translatable;
-  type?: 'CROSSSELL_DATA' | 'AGE_DATA';
+  type?: 'AGE_DATA';
   options: QuizOption[];
 }
 
@@ -47,20 +46,6 @@ export interface ResultCopy {
   star: { male: string; female: string };
   products: ResultProduct[];
   videos: ResultVideo[];
-}
-
-export interface CrosssellProduct {
-  id: string;
-  brand: string;
-  name: Translatable;
-  emoji: string;
-  price: string;
-}
-
-export interface CrosssellCopyItem {
-  emoji: string;
-  title: Translatable;
-  sub: Translatable;
 }
 
 export type ResultTypeKey =

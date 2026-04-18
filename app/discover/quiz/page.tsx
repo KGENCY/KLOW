@@ -9,7 +9,7 @@ import {
   type ResultTypeKey,
 } from '../explore-data';
 import { RESULT_COPY } from '../explore-results';
-import { writeKlowState, useKlowState, type AgeGroup } from '../../../lib/klowUserState';
+import { writeKlowState, useKlowState } from '@/lib/klowUserState';
 import { useAppStore } from '@/store/useAppStore';
 import QuizStage from '../_components/QuizStage';
 import FreeTextStage from '../_components/FreeTextStage';
@@ -32,11 +32,8 @@ export default function DiscoverQuizPage() {
     Array(QUIZ_LENGTH).fill(null),
   );
   const [resultType, setResultType] = useState<ResultTypeKey | null>(null);
-  const [crosssellKeys, setCrosssellKeys] = useState<string[]>([]);
-  const [freeText, setFreeText] = useState('');
   const [slideDir, setSlideDir] = useState<'next' | 'prev'>('next');
-  const [klowState, updateKlowState] = useKlowState();
-  const [showLoginToast, setShowLoginToast] = useState(false);
+  const [, updateKlowState] = useKlowState();
 
   useEffect(() => {
     try {
@@ -89,15 +86,12 @@ export default function DiscoverQuizPage() {
 
   const submitQuiz = () => {
     const scores: Record<string, number> = {};
-    const cs: string[] = [];
 
     answers.forEach((ai, qi) => {
       if (ai === null) return;
       const q = QUESTIONS[qi];
       const opt = q.options[ai];
-      if (q.type === 'CROSSSELL_DATA') {
-        if (opt.crosssell) cs.push(opt.crosssell);
-      } else if (q.type === 'AGE_DATA') {
+      if (q.type === 'AGE_DATA') {
         const age = AGE_GROUP_BY_INDEX[ai];
         if (age) writeKlowState({ ageGroup: age });
       } else if (opt.score) {
@@ -109,7 +103,6 @@ export default function DiscoverQuizPage() {
 
     const type = getResultType(scores);
     setResultType(type);
-    setCrosssellKeys(cs.filter(Boolean));
     try {
       localStorage.setItem(EXPLORE_RESULT_KEY, type);
     } catch {
@@ -118,8 +111,7 @@ export default function DiscoverQuizPage() {
     fadeToState('freetext');
   };
 
-  const handleFreeTextSubmit = (text: string) => {
-    setFreeText(text);
+  const handleFreeTextSubmit = () => {
     fadeToState('analyzing');
   };
 
@@ -137,19 +129,8 @@ export default function DiscoverQuizPage() {
     setAnswers(Array(QUIZ_LENGTH).fill(null));
     setCurrentQ(0);
     setResultType(null);
-    setCrosssellKeys([]);
-    setFreeText('');
     setSlideDir('next');
     fadeToState('quiz');
-  };
-
-  const handleAddToCart = (productId: string) => {
-    if (!klowState.isLoggedIn) {
-      setShowLoginToast(true);
-      setTimeout(() => setShowLoginToast(false), 2200);
-      return;
-    }
-    addToCart([productId]);
   };
 
   const handleBuyNow = (productId: string) => {
@@ -161,8 +142,6 @@ export default function DiscoverQuizPage() {
     updateKlowState({ quizCompleted: true, skinType: resultType });
     fadeToState('result');
   };
-
-  const ageGroup: AgeGroup = klowState.ageGroup ?? 'twenties';
 
   return (
     <main className="max-w-[480px] mx-auto min-h-screen relative bg-white shadow-[0_0_40px_rgba(0,0,0,0.04)] overflow-x-hidden font-sans">
@@ -190,11 +169,6 @@ export default function DiscoverQuizPage() {
         {pageState === 'result' && resultType && (
           <ResultStage
             resultType={resultType}
-            ageGroup={ageGroup}
-            crosssellKeys={crosssellKeys}
-            isLoggedIn={klowState.isLoggedIn ?? false}
-            showLoginToast={showLoginToast}
-            onAddToCart={handleAddToCart}
             onBuyNow={handleBuyNow}
             onReset={resetAll}
           />

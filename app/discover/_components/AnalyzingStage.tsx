@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Lottie from 'lottie-react';
 import { useT, type Translatable } from '@/lib/i18n';
-import faceScanAnimation from '../../../public/animations/face-scan.json';
+import faceScanAnimation from '@/public/animations/face-scan.json';
 
 const MESSAGES: Translatable[] = [
   { ko: '피부 상태 분석 중…', en: 'Analyzing your skin…' },

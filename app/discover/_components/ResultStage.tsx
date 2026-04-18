@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { RESULT_THEME, type ResultTypeKey } from '../explore-data';
 import { RESULT_COPY } from '../explore-results';
-import type { AgeGroup } from '../../../lib/klowUserState';
 import { useT } from '@/lib/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { Icon, RESULT_TYPE_ICON } from './Icon';
@@ -126,18 +125,12 @@ const PRODUCT_COPY: Record<string, ProductCopy> = {
 
 type Props = {
   resultType: ResultTypeKey;
-  ageGroup: AgeGroup;
-  crosssellKeys: string[];
-  isLoggedIn: boolean;
-  showLoginToast: boolean;
-  onAddToCart: (productId: string) => void;
   onBuyNow: (productId: string) => void;
   onReset: () => void;
 };
 
 export default function ResultStage({
   resultType,
-  showLoginToast,
   onBuyNow,
   onReset,
 }: Props) {
@@ -514,17 +507,6 @@ export default function ResultStage({
           </div>
         )}
 
-        {/* Login toast */}
-        {showLoginToast && (
-          <div style={{
-            position: 'fixed', bottom: 210, left: '50%', transform: 'translateX(-50%)',
-            background: '#1a1a1a', color: 'white', padding: '12px 20px',
-            borderRadius: 9999, fontSize: 13, fontWeight: 600, zIndex: 100,
-            whiteSpace: 'nowrap', boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
-          }}>
-            {t({ ko: '로그인하고 장바구니에 담아보세요', en: 'Sign in to add to your cart' })}
-          </div>
-        )}
       </div>
 
       {/* Fixed reset */}

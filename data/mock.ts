@@ -119,7 +119,7 @@ export type Review = {
 // ─────────────────────────────────────────────────────────
 // 닥터오아시스랩 — 실제 자사몰 제품 (c1 지우 루틴)
 // ─────────────────────────────────────────────────────────
-export const droasislabProducts: Product[] = [
+const droasislabProducts: Product[] = [
   {
     id: 'dol1',
     step: 1,
@@ -359,7 +359,7 @@ const stub = (
   ...partial,
 });
 
-export const dummyProducts: Product[] = [
+const dummyProducts: Product[] = [
   stub({
     id: 'p4',
     step: 1,
@@ -1114,20 +1114,6 @@ export const reviews: Review[] = [
 export const getReviewsByProduct = (productId: string): Review[] =>
   reviews.filter((r) => r.productId === productId);
 
-export const getCreatorByProduct = (productId: string): Creator | undefined =>
-  creators.find((c) =>
-    c.routines.some((r) => r.products.includes(productId)),
-  );
-
-export const getRoutineById = (
-  creator: Creator,
-  routineId?: string,
-): Routine | undefined =>
-  routineId
-    ? creator.routines.find((r) => r.id === routineId)
-    : creator.routines.find((r) => r.timeOfDay === 'morning') ??
-      creator.routines[0];
-
 // ─────────────────────────────────────────────────────────
 // 브랜드
 // ─────────────────────────────────────────────────────────
@@ -1142,7 +1128,7 @@ export type Brand = {
 // Videos (숏폼 피드용)
 //   * 실제 영상 재생은 하지 않고 썸네일 + 재생 표시만 사용.
 // ─────────────────────────────────────────────────────────
-export type VideoTheme =
+type VideoTheme =
   | 'acne'
   | 'whitening'
   | 'brightening'
@@ -1351,9 +1337,6 @@ export const getVideosByProduct = (productId: string): Video[] =>
 
 export const getVideosByCreator = (creatorId: string): Video[] =>
   videos.filter((v) => v.creatorId === creatorId);
-
-export const getVideosByTheme = (theme: VideoTheme): Video[] =>
-  videos.filter((v) => v.themes.includes(theme));
 
 export const getRecommendedVideos = (skinType: string): Video[] =>
   videos

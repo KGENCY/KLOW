@@ -1,16 +1,10 @@
 // ── Result data for the Discover quiz ─────────────────────
 // Separated from explore-data.ts for readability.
-// Contains: RESULT_COPY, AGE_COPY, KEY_INGREDIENTS,
-//           AGE_GROUP_LABEL, CROSSSELL_COPY, CROSSSELL_PRODUCTS
+// Contains: RESULT_COPY, AGE_COPY, KEY_INGREDIENTS, AGE_GROUP_LABEL
 
-import type { Translatable } from '../../lib/i18n';
-import type { AgeGroup } from '../../lib/klowUserState';
-import type {
-  ResultTypeKey,
-  ResultCopy,
-  CrosssellCopyItem,
-  CrosssellProduct,
-} from './explore-data';
+import type { Translatable } from '@/lib/i18n';
+import type { AgeGroup } from '@/lib/klowUserState';
+import type { ResultTypeKey, ResultCopy } from './explore-data';
 
 // ── Age group labels ────────────────────────────────────────
 
@@ -308,48 +302,4 @@ export const RESULT_COPY: Record<ResultTypeKey, ResultCopy> = {
       { influencer: '@mint.kbeauty', country: TH, caption: { ko: '콜라겐 제품 실사용 후기', en: 'Collagen product honest review' }, duration: '0:49' },
     ],
   },
-};
-
-// ── Crosssell copy & products ───────────────────────────────
-
-export const CROSSSELL_COPY: Record<string, CrosssellCopyItem> = {
-  dry_scalp: {
-    emoji: '🌵',
-    title: { ko: '두피도 건조하다고 하셨죠?', en: 'You said your scalp feels dry too?' },
-    sub: { ko: '두피 수분 케어 제품 추천해요', en: 'Hydrating scalp care picks for you' },
-  },
-  oily_scalp: {
-    emoji: '🛢',
-    title: { ko: '두피 기름이 고민이라고 하셨죠?', en: 'You said oily scalp was a concern?' },
-    sub: { ko: '지성 두피 전용 제품이에요', en: 'Built for oily scalps' },
-  },
-  damaged_hair: {
-    emoji: '🌾',
-    title: { ko: '머릿결 손상이 고민이라고 하셨죠?', en: 'You said damaged hair was a concern?' },
-    sub: { ko: '손상모 집중 케어 추천이에요', en: 'Intensive repair for damaged hair' },
-  },
-  body_basic: {
-    emoji: '🧴',
-    title: { ko: '바디 케어 시작해보실래요?', en: 'Ready to start body care?' },
-    sub: { ko: '매일 1분으로 달라지는 루틴이에요', en: 'A 1-minute daily routine that changes everything' },
-  },
-};
-
-export const CROSSSELL_PRODUCTS: Record<string, CrosssellProduct[]> = {
-  dry_scalp: [
-    { id: 'dsc-lador-mist', brand: 'LADOR', name: { ko: '두피 히알루론 미스트', en: 'Scalp Hyaluronic Mist' }, emoji: '💧', price: '$15' },
-    { id: 'dsc-aromatica-tonic', brand: 'AROMATICA', name: { ko: '로즈마리 두피 토닉', en: 'Rosemary Scalp Tonic' }, emoji: '🌿', price: '$18' },
-  ],
-  oily_scalp: [
-    { id: 'dsc-lador-scaler', brand: 'LADOR', name: { ko: '티트리 두피 스케일러', en: 'Tea Tree Scalp Scaler' }, emoji: '🌱', price: '$14' },
-    { id: 'dsc-aromatica-teatree', brand: 'AROMATICA', name: { ko: '티트리 샴푸', en: 'Tea Tree Shampoo' }, emoji: '🫧', price: '$16' },
-  ],
-  damaged_hair: [
-    { id: 'dsc-lador-treatment', brand: 'LADOR', name: { ko: '단백질 헤어 트리트먼트', en: 'Protein Hair Treatment' }, emoji: '✨', price: '$12' },
-    { id: 'dsc-miseenscene-serum', brand: 'MISE EN SCENE', name: { ko: '퍼펙트 세럼', en: 'Perfect Serum' }, emoji: '💛', price: '$10' },
-  ],
-  body_basic: [
-    { id: 'dsc-illiyoon-body', brand: 'ILLIYOON', name: { ko: '세라마이드 바디 로션', en: 'Ceramide Body Lotion' }, emoji: '🧴', price: '$14' },
-    { id: 'dsc-roundlab-body', brand: 'ROUND LAB', name: { ko: '독도 바디워시', en: '1025 Dokdo Body Wash' }, emoji: '🫧', price: '$12' },
-  ],
 };

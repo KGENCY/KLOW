@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Lottie from 'lottie-react';
 import { useT } from '@/lib/i18n';
 import { Icon } from './Icon';
-import faceScanAnimation from '../../../public/animations/face-scan.json';
+import faceScanAnimation from '@/public/animations/face-scan.json';
 
 type Props = {
   onStart: () => void;
