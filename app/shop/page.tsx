@@ -283,8 +283,8 @@ export default function ShopHome() {
                   onClick={() => setActiveConcern(c.key)}
                   className="shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-full text-[12px] font-bold transition-all"
                   style={{
-                    background: active ? '#7C5CE5' : '#F3EEFF',
-                    color: active ? '#FFFFFF' : '#7C5CE5',
+                    background: active ? '#7C5CE5' : '#F5F2F9',
+                    color: active ? '#FFFFFF' : '#1A1A1A',
                     border: active ? '1px solid #7C5CE5' : '1px solid transparent',
                   }}
                 >
@@ -354,7 +354,7 @@ export default function ShopHome() {
             <div className="px-5 mt-5">
               <Link
                 href={`/shop/category/cleanser?concern=${activeConcern}`}
-                className="flex items-center justify-center gap-2 w-full h-10 px-5 rounded-2xl bg-white border border-[#EAE4F7] text-[13px] font-bold text-text-black hover:border-[#C8BCF0] transition-all"
+                className="flex items-center justify-center gap-2 w-full h-10 px-5 rounded-2xl bg-[#F5F2F9] border border-[#EAE4F7] text-[13px] font-bold text-text-black hover:border-[#C8BCF0] transition-all"
               >
                 <span>
                   {t({
@@ -363,7 +363,7 @@ export default function ShopHome() {
                     th: `ดูทั้งหมดสำหรับ${label}`,
                   })}
                 </span>
-                <ArrowRight size={14} strokeWidth={2.6} className="text-[#7C3AED]" />
+                <ArrowRight size={14} strokeWidth={2.6} className="text-text-black" />
               </Link>
             </div>
           );
