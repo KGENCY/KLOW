@@ -348,10 +348,10 @@ export default function ShopHome() {
           </div>
         </div>
 
-        {/* See all */}
+        {/* See all — pass current concern as query so category page can pre-filter */}
         <div className="px-5 mt-5">
           <Link
-            href="/discover"
+            href={`/shop/category/cleanser?concern=${activeConcern}`}
             className="flex items-center justify-center gap-1.5 w-full h-11 rounded-full border border-[#E5D9FF] bg-[#FAF7FF] text-[13px] font-bold text-[#6B46E5] hover:bg-[#F3EEFF] transition-colors"
           >
             {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}

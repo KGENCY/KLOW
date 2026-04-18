@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import MobileFrame from '@/components/layout/MobileFrame';
 import { products } from '@/data/mock';
@@ -29,14 +29,35 @@ const REASON_LABEL: Record<string, Translatable> = {
   dead_skin: { ko: '#각질', en: '#exfoliate', th: '#ผลัดเซลล์' },
 };
 
+// Concern query param → concern tags stored on products
+const CONCERN_QUERY_TAGS: Record<string, string[]> = {
+  hydration: ['hydration'],
+  antiaging: ['anti-aging', 'elasticity'],
+  pore: ['pore'],
+  acne: ['acne'],
+  glow: ['brightening', 'dead_skin'],
+};
+
+const CONCERN_QUERY_LABEL: Record<string, Translatable> = {
+  hydration: { ko: '수분', en: 'Hydration', th: 'ชุ่มชื้น' },
+  antiaging: { ko: '안티에이징', en: 'Antiaging', th: 'ลดริ้วรอย' },
+  pore: { ko: '모공', en: 'Pore', th: 'รูขุมขน' },
+  acne: { ko: '트러블', en: 'Acne', th: 'สิว' },
+  glow: { ko: '광채', en: 'Glow', th: 'ผิวกระจ่าง' },
+};
+
 export default function ShopCategoryPage() {
   const t = useT();
   const tko = useTKo();
   const params = useParams<{ key: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const initialKey: ShopCategoryKey = isShopCategoryKey(params?.key)
     ? params!.key
     : 'cleanser';
+  const concernQuery = searchParams?.get('concern') ?? null;
+  const activeConcern =
+    concernQuery && CONCERN_QUERY_TAGS[concernQuery] ? concernQuery : null;
 
   const [activeMain, setActiveMain] = useState<ShopCategoryKey>(initialKey);
   const [activeSub, setActiveSub] = useState<string>('all');
@@ -47,8 +68,13 @@ export default function ShopCategoryPage() {
   }, [initialKey]);
 
   const baseList = useMemo(() => {
-    return products.filter((p) => p.categoryKey === activeMain);
-  }, [activeMain]);
+    const byCategory = products.filter((p) => p.categoryKey === activeMain);
+    if (!activeConcern) return byCategory;
+    const tags = CONCERN_QUERY_TAGS[activeConcern];
+    return byCategory.filter((p) =>
+      p.concerns?.some((c) => tags.includes(c)),
+    );
+  }, [activeMain, activeConcern]);
 
   const subKeywords = useMemo(() => {
     const set = new Set<string>();
@@ -64,7 +90,12 @@ export default function ShopCategoryPage() {
   const handleSelectMain = (key: ShopCategoryKey) => {
     setActiveMain(key);
     setActiveSub('all');
-    router.replace(`/shop/category/${key}`, { scroll: false });
+    const qs = activeConcern ? `?concern=${activeConcern}` : '';
+    router.replace(`/shop/category/${key}${qs}`, { scroll: false });
+  };
+
+  const clearConcern = () => {
+    router.replace(`/shop/category/${activeMain}`, { scroll: false });
   };
 
   return (
@@ -120,6 +151,20 @@ export default function ShopCategoryPage() {
 
         {/* 우측 콘텐츠 */}
         <div className="flex-1 min-w-0 flex flex-col">
+          {/* Concern filter chip (from ?concern= query) */}
+          {activeConcern && CONCERN_QUERY_LABEL[activeConcern] && (
+            <div className="px-4 pt-3">
+              <button
+                type="button"
+                onClick={clearConcern}
+                className="inline-flex items-center gap-1 h-7 pl-3 pr-2 rounded-full text-[11.5px] font-bold bg-[#7C5CE5] text-white"
+              >
+                #{t(CONCERN_QUERY_LABEL[activeConcern])}
+                <span aria-hidden className="text-[13px] leading-none">×</span>
+              </button>
+            </div>
+          )}
+
           {/* 서브 키워드 */}
           {subKeywords.length > 0 && (
             <div className="border-b border-[#EFE6FF]">
