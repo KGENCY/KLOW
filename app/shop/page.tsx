@@ -7,71 +7,50 @@ import MySkinPicks from '@/components/shop/MySkinPicks';
 import SearchLauncherSheet from '@/components/shop/SearchLauncherSheet';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Search } from 'lucide-react';
+import { ArrowRight, Droplet, Sparkles, CircleDot, Sun, AlertCircle, Search } from 'lucide-react';
 import { products, brands, type ProductCategoryKey } from '@/data/mock';
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { useT, type Translatable } from '@/lib/i18n';
 
-// Concern card → product-tag mapping. "Dullness" is mapped to the
-// exfoliation/texture tag since "brightening" isn't in the current
-// mock data but dullness == rough/dead skin clears with that tag.
-type ConcernFilterKey = 'hydration' | 'oil' | 'breakouts' | 'dullness';
+// ─── Concern chips (compact: small icon left + text right) ──────
+type ConcernFilterKey = 'hydration' | 'antiaging' | 'pore' | 'acne' | 'glow';
 const CONCERN_TAGS: Record<ConcernFilterKey, string[]> = {
   hydration: ['hydration'],
-  oil: ['pore'],
-  breakouts: ['acne'],
-  dullness: ['dead_skin', 'elasticity'],
+  antiaging: ['anti-aging', 'elasticity'],
+  pore: ['pore'],
+  acne: ['acne'],
+  glow: ['brightening', 'dead_skin'],
 };
-const CONCERN_CARDS: {
+const CONCERN_CHIPS: {
   key: ConcernFilterKey;
-  title: Translatable;
-  hint: Translatable;
-  glyph: ReactNode;
+  label: Translatable;
+  icon: ReactNode;
 }[] = [
   {
     key: 'hydration',
-    title: { ko: '수분', en: 'Hydration', th: 'เพิ่มความชุ่มชื้น' },
-    hint: { ko: '세안 후 당김이 있을 때', en: 'Feels tight after cleansing', th: 'รู้สึกแห้งตึงหลังล้างหน้า' },
-    glyph: (
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 3c-3 4.5-6 7.5-6 11a6 6 0 0 0 12 0c0-3.5-3-6.5-6-11z" />
-      </svg>
-    ),
+    label: { ko: '수분', en: 'Hydration', th: 'ชุ่มชื้น' },
+    icon: <Droplet size={13} strokeWidth={2.2} />,
   },
   {
-    key: 'oil',
-    title: { ko: '유분 케어', en: 'Oil control', th: 'คุมความมัน' },
-    hint: { ko: '낮에 번들거림이 신경 쓰일 때', en: 'Gets shiny during the day', th: 'ผิวมันในช่วงกลางวัน' },
-    glyph: (
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="8" />
-        <circle cx="12" cy="12" r="3" />
-      </svg>
-    ),
+    key: 'antiaging',
+    label: { ko: '안티에이징', en: 'Antiaging', th: 'ลดริ้วรอย' },
+    icon: <Sparkles size={13} strokeWidth={2.2} />,
   },
   {
-    key: 'breakouts',
-    title: { ko: '트러블', en: 'Breakouts', th: 'สิว' },
-    hint: { ko: '예기치 못한 트러블이 올라올 때', en: 'Unexpected breakouts', th: 'สิวขึ้นไม่คาดคิด' },
-    glyph: (
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 18h18" />
-        <path d="M7 18c0-4 3-7 5-7s5 3 5 7" />
-        <circle cx="12" cy="9" r="1.2" fill="currentColor" />
-      </svg>
-    ),
+    key: 'pore',
+    label: { ko: '모공', en: 'Pore', th: 'รูขุมขน' },
+    icon: <CircleDot size={13} strokeWidth={2.2} />,
   },
   {
-    key: 'dullness',
-    title: { ko: '칙칙함', en: 'Dullness', th: 'ผิวหมองคล้ำ' },
-    hint: { ko: '피부가 지쳐 보이거나 고르지 않을 때', en: 'Skin looks tired or uneven', th: 'ผิวดูเหนื่อยหรือไม่สม่ำเสมอ' },
-    glyph: (
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.2 5.2l1.4 1.4M17.3 17.3l1.4 1.4M5.2 18.8l1.4-1.4M17.3 6.7l1.4-1.4" />
-      </svg>
-    ),
+    key: 'acne',
+    label: { ko: '트러블', en: 'Acne', th: 'สิว' },
+    icon: <AlertCircle size={13} strokeWidth={2.2} />,
+  },
+  {
+    key: 'glow',
+    label: { ko: '광채', en: 'Glow', th: 'ผิวกระจ่าง' },
+    icon: <Sun size={13} strokeWidth={2.2} />,
   },
 ];
 
@@ -175,18 +154,16 @@ const CATEGORIES: { key: ProductCategoryKey; label: Translatable; icon: ReactNod
 export default function ShopHome() {
   const t = useT();
   const [searchOpen, setSearchOpen] = useState(false);
-  const [activeConcern, setActiveConcern] = useState<ConcernFilterKey | null>(null);
+  const [activeConcern, setActiveConcern] = useState<ConcernFilterKey>('hydration');
   const [activeCategory, setActiveCategory] = useState<ProductCategoryKey | null>(null);
 
-  // MOST CHOSEN — reacts to the tapped concern card. When none is
-  // selected, show the first popular picks; otherwise filter by tag.
-  const mostChosen = useMemo(() => {
-    if (!activeConcern) return products.slice(0, 10);
+  // Concern products — filtered by active concern tag
+  const concernProducts = useMemo(() => {
     const tags = CONCERN_TAGS[activeConcern];
     const matched = products.filter((p) =>
       p.concerns?.some((c) => tags.includes(c)),
     );
-    return (matched.length ? matched : products).slice(0, 10);
+    return (matched.length ? matched : products).slice(0, 12);
   }, [activeConcern]);
 
   // KLOW 할인제품 — 할인율 큰 순
@@ -218,8 +195,20 @@ export default function ShopHome() {
         <ConciergeBanner />
       </section>
 
-      {/* Category strip — horizontal drag, tap to filter MySkinPicks */}
+      {/* Category strip — horizontal drag, tap to filter MySkinPicks; See all → /shop/category/cleanser */}
       <section className="mt-5">
+        <div className="flex items-end justify-between px-5 mb-2">
+          <h3 className="text-[15px] font-extrabold tracking-tight text-text-black">
+            {t({ ko: '카테고리', en: 'Categories', th: 'หมวดหมู่' })}
+          </h3>
+          <Link
+            href="/shop/category/cleanser"
+            className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-text-gray"
+          >
+            {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}
+            <ArrowRight size={12} />
+          </Link>
+        </div>
         <div className="overflow-x-auto no-scrollbar">
           <div className="flex gap-3 px-5">
             {CATEGORIES.map((c, i) => {
@@ -262,7 +251,7 @@ export default function ShopHome() {
       {/* K-SKINCARE PICK — 내 피부 맞춤 섹션 (미온보딩 시 null) */}
       <MySkinPicks categoryFilter={activeCategory} />
 
-      {/* ─── SHOP BY YOUR CONCERN ──────────────────────────── */}
+      {/* ─── SHOP BY YOUR CONCERN — compact chips + 2-row products + See all ──────────────── */}
       <section className="pt-9">
         <div className="px-5 mb-3">
           <p className="text-[11px] font-extrabold tracking-[0.16em] text-brand-mintInk uppercase">
@@ -276,84 +265,98 @@ export default function ShopHome() {
             })}
           </h3>
         </div>
-        <div className="px-5">
-          <div className="grid grid-cols-4 gap-2">
-            {CONCERN_CARDS.map((c) => {
+
+        {/* Compact keyword chips */}
+        <div className="overflow-x-auto no-scrollbar">
+          <div className="flex gap-1.5 px-5 whitespace-nowrap">
+            {CONCERN_CHIPS.map((c) => {
               const active = activeConcern === c.key;
               return (
                 <button
                   key={c.key}
                   type="button"
-                  onClick={() => setActiveConcern(active ? null : c.key)}
-                  className="flex flex-col items-center justify-center gap-1.5 rounded-2xl py-3 transition-colors"
+                  onClick={() => setActiveConcern(c.key)}
+                  className="shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-full text-[12px] font-bold transition-all"
                   style={{
-                    background: active ? '#F3EEFF' : '#F6F3FA',
-                    border: active ? '1.5px solid #7C3AED' : '1.5px solid transparent',
+                    background: active ? '#7C5CE5' : '#F3EEFF',
+                    color: active ? '#FFFFFF' : '#7C5CE5',
+                    border: active ? '1px solid #7C5CE5' : '1px solid transparent',
                   }}
                 >
-                  <div
-                    className="w-9 h-9 rounded-lg flex items-center justify-center bg-white"
-                    style={{ color: active ? '#7C3AED' : '#1A1A1A' }}
-                  >
-                    {c.glyph}
-                  </div>
-                  <p
-                    className="text-[12px] font-extrabold leading-tight"
-                    style={{ color: active ? '#6B46E5' : '#1A1A1A' }}
-                  >
-                    {t(c.title)}
-                  </p>
+                  {c.icon}
+                  {t(c.label)}
                 </button>
               );
             })}
           </div>
         </div>
-      </section>
 
-      {/* ─── MOST CHOSEN ───────────────────────────────────── */}
-      <section className="pt-9">
-        <div className="px-5 mb-3">
-          <p className="text-[11px] font-extrabold tracking-[0.16em] text-brand-mintInk uppercase">
-            {t({ ko: '가장 많이 고른', en: 'Most chosen', th: 'ที่เลือกมากที่สุด' })}
-          </p>
+        {/* 2-row horizontal product grid */}
+        <div className="overflow-x-auto no-scrollbar mt-4">
+          <div className="grid grid-rows-2 grid-flow-col auto-cols-[148px] gap-x-3 gap-y-4 px-5">
+            {concernProducts.map((p, i) => {
+              const hasDiscount = p.discount > 0 && p.salePrice < p.price;
+              return (
+                <Link key={p.id} href={`/product/${p.id}`} className="block">
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.03 * i, duration: 0.28 }}
+                    className="w-[148px]"
+                  >
+                    <div className="relative w-[148px] h-[148px] rounded-2xl overflow-hidden bg-white border border-surface-line">
+                      <Image
+                        src={p.image}
+                        alt={p.name}
+                        fill
+                        sizes="148px"
+                        className="object-contain p-3"
+                      />
+                      {hasDiscount && (
+                        <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-brand-coral text-white text-[10px] font-extrabold px-1.5 py-[2px] rounded-full">
+                          -{p.discount}%
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[10.5px] font-semibold text-text-light mt-2 line-clamp-1">
+                      {p.brand}
+                    </p>
+                    <p className="text-[12px] text-text-black font-semibold leading-snug line-clamp-2 min-h-[30px]">
+                      {p.name}
+                    </p>
+                    <div className="mt-1">
+                      {hasDiscount && (
+                        <p className="text-[10px] text-[#9CA3AF] line-through leading-none">
+                          ${p.price.toFixed(2)}
+                        </p>
+                      )}
+                      <div className="flex items-baseline gap-1 mt-0.5">
+                        {hasDiscount && (
+                          <span className="text-[12px] font-extrabold text-brand-saleRed">
+                            {p.discount}%
+                          </span>
+                        )}
+                        <span className="text-[13px] font-extrabold text-text-black">
+                          ${p.salePrice.toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  </motion.div>
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="overflow-x-auto no-scrollbar">
-          <div
-            className="grid grid-rows-2 grid-flow-col auto-cols-[128px] gap-x-3 gap-y-4 px-5"
+        {/* See all */}
+        <div className="px-5 mt-5">
+          <Link
+            href="/discover"
+            className="flex items-center justify-center gap-1.5 w-full h-11 rounded-full border border-[#E5D9FF] bg-[#FAF7FF] text-[13px] font-bold text-[#6B46E5] hover:bg-[#F3EEFF] transition-colors"
           >
-            {mostChosen.map((p, i) => (
-              <Link key={p.id} href={`/product/${p.id}`} className="block">
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.03 * i, duration: 0.28 }}
-                  className="relative w-[128px]"
-                >
-                  <div className="relative w-[128px] h-[128px] rounded-2xl overflow-hidden bg-white border border-surface-line">
-                    <Image
-                      src={p.image}
-                      alt={p.name}
-                      fill
-                      sizes="128px"
-                      className="object-contain p-3"
-                    />
-                    {i < 3 && (
-                      <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-[#1A1A1A] text-white text-[9.5px] font-extrabold px-1.5 py-[2px] rounded-full">
-                        {t({ ko: '인기', en: 'Popular', th: 'ยอดนิยม' })}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[10px] font-semibold text-text-light mt-1.5 line-clamp-1">
-                    {p.brand}
-                  </p>
-                  <p className="text-[11.5px] font-semibold text-text-black leading-snug line-clamp-2">
-                    {p.name}
-                  </p>
-                </motion.div>
-              </Link>
-            ))}
-          </div>
+            {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}
+            <ArrowRight size={14} strokeWidth={2.4} />
+          </Link>
         </div>
       </section>
 
@@ -482,4 +485,3 @@ export default function ShopHome() {
     </MobileFrame>
   );
 }
-

@@ -13,9 +13,9 @@ type Props = {
 };
 
 // ─────────────────────────────────────────────────────────
-// MySkinPicks — "{concern}에 집중한 TODAY'S PICK"
-// 닥터오아시스랩 제품을 항상 상단에 노출하고, 카드는 영상이 아닌
-// 정지 이미지를 사용해 제품 사진이 또렷하게 보이도록 한다.
+// MySkinPicks — "PICK FOR DRY · HYDRATION SKIN"
+// 2행(two-row) 가로 스크롤, 카드에 원가(strikethrough) / 할인률 / 판매가
+// 를 노출하고 스크롤 아래 "See all" 버튼으로 전체 보기를 제공한다.
 // ─────────────────────────────────────────────────────────
 export default function MySkinPicks({ categoryFilter = null }: Props) {
   const skinType = useAppStore((s) => s.skinType);
@@ -25,10 +25,6 @@ export default function MySkinPicks({ categoryFilter = null }: Props) {
 
   if (!skinType || !onboardedAt) return null;
 
-  // 추천 로직:
-  //  1) 닥터오아시스랩 제품을 무조건 상단에 노출 (광고 파트너)
-  //  2) 그 다음으로 내 피부 타입에 추천된 제품
-  //  3) 부족하면 나머지 제품으로 채움 — 총 5개
   const isDOL = (p: (typeof products)[number]) => p.brand === 'Dr. OASIS LAB';
   const pool = categoryFilter
     ? products.filter((p) => p.categoryKey === categoryFilter)
@@ -40,18 +36,17 @@ export default function MySkinPicks({ categoryFilter = null }: Props) {
   const fallback = pool.filter(
     (p) => !isDOL(p) && !matched.includes(p),
   );
-  const picks = [...dolPicks, ...matched, ...fallback].slice(0, 8);
+  const picks = [...dolPicks, ...matched, ...fallback].slice(0, 12);
   if (!picks.length) return null;
 
-  // Translate skin type name + concern label using shared lookup
   const skinTypeT = SKIN_TYPE_NAME[skinType];
   const skinTypeLabel = skinTypeT ? t(skinTypeT) : skinType;
   const concernT = concern ? CONCERN_LABEL[concern] : undefined;
   const concernLabel = concernT ? t(concernT) : null;
 
   return (
-    <section className="px-5 pt-9">
-      <div className="flex items-end justify-between mb-4">
+    <section className="pt-9">
+      <div className="flex items-end justify-between mb-4 px-5">
         <h3 className="text-[19px] font-extrabold tracking-tight text-text-black">
           {concernLabel
             ? t({
@@ -65,53 +60,80 @@ export default function MySkinPicks({ categoryFilter = null }: Props) {
                 th: `PICK สำหรับผิว${skinTypeLabel}`,
               })}
         </h3>
-        <Link
-          href="/discover"
-          className="text-[12px] text-text-gray font-semibold flex items-center gap-0.5"
-        >
-          {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}{' '}
-          <ArrowRight size={12} />
-        </Link>
       </div>
 
-      <div className="flex gap-3 overflow-x-auto -mx-5 px-5 no-scrollbar">
-        {picks.map((p, i) => (
-          <Link
-            key={p.id}
-            href={`/product/${p.id}`}
-            className="flex-shrink-0"
-          >
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.12 + i * 0.05 }}
-              className="w-[138px]"
-            >
-              <div className="relative w-[138px] h-[170px] rounded-2xl overflow-hidden bg-white border border-surface-line">
-                <Image
-                  src={p.image}
-                  alt={p.name}
-                  fill
-                  sizes="138px"
-                  className="object-contain p-3"
-                />
+      {/* 2-row horizontal scroll with price info */}
+      <div className="overflow-x-auto no-scrollbar">
+        <div className="grid grid-rows-2 grid-flow-col auto-cols-[148px] gap-x-3 gap-y-4 px-5">
+          {picks.map((p, i) => {
+            const hasDiscount = p.discount > 0 && p.salePrice < p.price;
+            return (
+              <Link
+                key={p.id}
+                href={`/product/${p.id}`}
+                className="block"
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.03 * i, duration: 0.28 }}
+                  className="w-[148px]"
+                >
+                  <div className="relative w-[148px] h-[148px] rounded-2xl overflow-hidden bg-white border border-surface-line">
+                    <Image
+                      src={p.image}
+                      alt={p.name}
+                      fill
+                      sizes="148px"
+                      className="object-contain p-3"
+                    />
+                    <div className="absolute top-2 left-2 inline-flex items-center gap-1 klow-gradient text-white text-[9px] font-extrabold px-1.5 py-[2px] rounded-full shadow-[0_4px_10px_rgba(167,139,250,0.35)]">
+                      <Check size={9} strokeWidth={3.2} />
+                      {t({ ko: '딱 맞아요', en: 'Perfect match', th: 'เหมาะมาก' })}
+                    </div>
+                  </div>
 
-                {/* "딱 맞아요" chip */}
-                <div className="absolute top-2 left-2 inline-flex items-center gap-1 klow-gradient text-white text-[9px] font-extrabold px-1.5 py-[2px] rounded-full shadow-[0_4px_10px_rgba(167,139,250,0.35)]">
-                  <Check size={9} strokeWidth={3.2} />
-                  {t({ ko: '딱 맞아요', en: 'Perfect match', th: 'เหมาะมาก' })}
-                </div>
-              </div>
+                  <p className="text-[10.5px] font-semibold text-text-light mt-2 line-clamp-1">
+                    {p.brand}
+                  </p>
+                  <p className="text-[12px] text-text-black font-semibold leading-snug line-clamp-2 min-h-[30px]">
+                    {p.name}
+                  </p>
 
-              <p className="text-[10.5px] font-semibold text-text-light mt-2 line-clamp-1">
-                {p.brand}
-              </p>
-              <p className="text-[12px] text-text-black font-semibold leading-snug line-clamp-2">
-                {p.name}
-              </p>
-            </motion.div>
-          </Link>
-        ))}
+                  {/* Price block — strikethrough original / discount% / sale */}
+                  <div className="mt-1">
+                    {hasDiscount && (
+                      <p className="text-[10px] text-[#9CA3AF] line-through leading-none">
+                        ${p.price.toFixed(2)}
+                      </p>
+                    )}
+                    <div className="flex items-baseline gap-1 mt-0.5">
+                      {hasDiscount && (
+                        <span className="text-[12px] font-extrabold text-brand-saleRed">
+                          {p.discount}%
+                        </span>
+                      )}
+                      <span className="text-[13px] font-extrabold text-text-black">
+                        ${p.salePrice.toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* See all — prominent full-width pill below the scroll */}
+      <div className="px-5 mt-5">
+        <Link
+          href="/discover"
+          className="flex items-center justify-center gap-1.5 w-full h-11 rounded-full border border-[#E5D9FF] bg-[#FAF7FF] text-[13px] font-bold text-[#6B46E5] hover:bg-[#F3EEFF] transition-colors"
+        >
+          {t({ ko: '전체보기', en: 'See all', th: 'ดูทั้งหมด' })}
+          <ArrowRight size={14} strokeWidth={2.4} />
+        </Link>
       </div>
     </section>
   );
