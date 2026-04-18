@@ -48,14 +48,14 @@ export default function MySkinPicks() {
           <h3 className="text-[20px] font-extrabold tracking-tight text-text-black">
             {concernLabel
               ? t({
-                  ko: `${concernLabel}에 집중한 TODAY'S PICK`,
-                  en: `TODAY'S PICK focused on ${concernLabel.toLowerCase()}`,
-                  th: `TODAY'S PICK เน้น${concernLabel}`,
+                  ko: `${skinTypeLabel} · ${concernLabel} SKIN PICK`,
+                  en: `PICK FOR ${skinTypeLabel.toUpperCase()} · ${concernLabel.toUpperCase()} SKIN`,
+                  th: `PICK สำหรับผิว${skinTypeLabel} · ${concernLabel}`,
                 })
               : t({
-                  ko: "내 피부를 위한 TODAY'S PICK",
-                  en: "TODAY'S PICK for your skin",
-                  th: "TODAY'S PICK สำหรับผิวคุณ",
+                  ko: `${skinTypeLabel} SKIN PICK`,
+                  en: `PICK FOR ${skinTypeLabel.toUpperCase()} SKIN`,
+                  th: `PICK สำหรับผิว${skinTypeLabel}`,
                 })}
           </h3>
           <p className="text-[12px] text-text-gray mt-0.5">

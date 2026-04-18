@@ -153,11 +153,6 @@ export default function DiscoverQuizPage() {
   };
 
   const handleBuyNow = (productId: string) => {
-    if (!klowState.isLoggedIn) {
-      setShowLoginToast(true);
-      setTimeout(() => setShowLoginToast(false), 2200);
-      return;
-    }
     addToCart([productId]);
     router.push('/bag');
   };

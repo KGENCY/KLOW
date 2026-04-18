@@ -225,7 +225,7 @@ export default function SearchLauncherSheet({
                           })}
                         </button>
                       )}
-                      <p className="text-[12.5px] text-text-gray mt-3 leading-snug">
+                      <p className="text-[14px] text-text-gray mt-3 leading-snug">
                         {t({
                           ko: 'KLOW가 직접 파악해서 보내드릴게요!',
                           en: "KLOW will track it down and deliver it to you!",

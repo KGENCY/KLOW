@@ -470,12 +470,12 @@ export default function ResultStage({
                   </div>
 
                   {/* Pain point line (“For users with …”) */}
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1a', lineHeight: 1.5 }}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: '#7C3AED', lineHeight: 1.5 }}>
                     {copy ? t(copy.painPoint) : product.tip}
                   </div>
 
                   {/* Functional explanation */}
-                  <div style={{ fontSize: 12, color: '#6b6b6b', lineHeight: 1.55, marginTop: 6 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: '#4a4a4a', lineHeight: 1.55, marginTop: 6 }}>
                     {copy ? t(copy.solution) : (product.keyIngredients?.[0]?.effect ? t(product.keyIngredients[0].effect) : product.tip)}
                   </div>
 
